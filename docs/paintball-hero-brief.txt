@@ -1,0 +1,54 @@
+# Brief given to Claude Opus 5.5, effort high, 16/11/2026
+
+** Brief for Paintball Hero
+
+My son would like Claude to build a first person shooter game in this folder. Nobody dies and it is not graphically violent. The proposition is that it is a paintball capture the flag game of a player vs the computer. There can be more than one computer player and some teams can be allies, independent or against the human player.
+
+The motivation is that many FPS games are graphicaly violent. But clearly the core game mechanics of running around, shooting at things, finding artifacts and accumulating points that can be traded for upgrades is by itself fun and done the right way need not be violent. For example in the Lego console games which follow this scheme the characters do not die.
+
+We think a paintball setting can offer the same experience but in a wholesome way.
+
+We have saved a scan of some of the design ideas for the field of play into paintball-hero.pdf. Ask if you don't get the intent.
+
+I'm sure there are many gaming elements that we haven't thought of so run them by us as the spec is developed.
+
+This will be browser based game served on this machine. We might later make it a Tauri app that can be installed on ipad, macOS, windows or ubuntu. So keep that in mind when you offer and recommend an appropriate technology stack.
+
+You will spec, plan and review the build but not do the coding, that will be done in another Claude session. You will remain as the  orchestrator and review each stage as it is built.
+
+** Project Documents
+Use Standard Technical English STE100 with no jargon for documentation and questions for us.
+- Create an AGENTS.md so that each build phase with it's own conversation knows the goal and the ground rules
+- Write a SPEC.md
+To do this prompt us for questions that need answering upfront
+
+The builder will be a less powerful model so provide extra detail rather than allow a lot of room for on the fly build time decisions. However the build session is allowed to ask us questions for non-specified matters rather than guess what I would want.
+
+- Write a build PLAN.md
+Write a phased build plan which should have completion check boxes so that I can track progress.
+
+- Create a README.md for the game.
+
+** UX:
+- Make it attractive
+- It is for young kids, so slightly cartoonish characters is good.
+- Make it easy to play
+- Give three levels, easy, medium and hard.
+- Have a daytime and night time mode with flash lights and night vision.
+- paintball guns can have automatic or single shot modes
+- paint grenades are allowed too.
+- Use standard PC keyboard game controls, e.g. WASD keys for moving etc
+- As an alternative allow moving and firing from the mouse too
+- Sounds can be turned on and off
+
+** Code quality and guidelines
+- create a public github repo
+- Good practice applies from the first line, don't defer to a later pass
+- The build will follow development best practice, using code reuse where appropriate avoiding duplication and ensuring human developer maintainability. 
+- The build session is to follow this best practice from the start with reviews and tests as the build progresses. 
+- One implementation per algorithm
+- Never fork a second copy of techniques
+- give any new repeated snippet a single home the moment it appears twice.
+- Close every phase with a short reuse and duplication review of the new code, and refactor on the spot before the phase commit. A repeat build done this way needs no separate refactor sweep.
+
+On return to this orchestrator session, we will end each build phase with a code-review that this session will do and raise any necessary follow-up refactors.

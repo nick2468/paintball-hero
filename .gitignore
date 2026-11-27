@@ -1,0 +1,17 @@
+# Claude Code: per-machine settings stay local
+.claude/settings.local.json
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors and logs
+.vscode/
+.idea/
+*.log
