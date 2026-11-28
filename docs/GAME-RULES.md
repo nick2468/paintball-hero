@@ -102,20 +102,23 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
 
 14. How many teams are in a game? What colours are they?
 
-    >
+    > There are 2 teams: red and blue. The red team has the players and some AI
+    > players. The blue team is only AI.
 
 15. How many players are on each team?
 
-    >
+    > Each team has 6 players. The red team has 1 real player and 5 AI players. The
+    > blue team has 6 AI players.
 
 16. Some teams can be your **allies** (they help you), **independent** (they play for
     themselves) or **against you**. How does each kind of team act?
 
-    >
+    > There are no allies or independent teams. There are just two teams, red and
+    > blue, playing against each other.
 
 17. Does every team have its own flag and base?
 
-    >
+    > Yes. Red and blue each have their own flag and base.
 
 ---
 
