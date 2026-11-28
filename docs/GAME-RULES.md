@@ -89,11 +89,12 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
 13. How long should one game last?
 
     > The time limit is 1 hour. If no team has 3 captures when the time runs out, the
-    > team with the most points wins.
+    > team with the most points wins. If both teams have the same points, it is a
+    > tie and nobody wins.
     >
     > Points: when your team loses points, the other team gets that many points. For
-    > example, if your flag is taken, your team loses 15 points and the other team
-    > gets 15 points.
+    > example, if your flag is taken, your team loses 15 points and the team that
+    > captured it gets 15 points.
 
 ---
 
