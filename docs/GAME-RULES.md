@@ -233,24 +233,28 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 
 32. How do you earn points? List everything that gives points.
 
-    >
+    > - You freeze an enemy player: your team gets 10 points (and they lose 10).
+    > - You capture the enemy flag: your team gets 15 points (and they lose 15).
+    > - An enemy paints their own teammate: your team gets 5 points (and they lose 5).
+    > - An enemy respawns at their flag: your team gets 5 points (and they lose 5).
 
 33. What can you buy with points? (For example: better guns, more health, faster
     running, new colours.)
 
-    >
+    > Nothing. Points are only for winning.
 
 34. Where and when can you buy upgrades? (For example: only at your base.)
 
-    >
+    > There are no upgrades to buy.
 
 35. Do upgrades stay for the next game, or does every game start fresh?
 
-    >
+    > There are no upgrades, so every game starts fresh. At the start of every game,
+    > each team has 25 points.
 
 36. Are there special items to find on the field? What do they do?
 
-    >
+    > No, there are no special items on the field.
 
 ---
 
