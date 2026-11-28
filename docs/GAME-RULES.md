@@ -166,7 +166,12 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 
 24. What kinds of paintball gun are there?
 
+    > Each character has their own gun:
     >
+    > - Squad leader: semi-automatic pistol
+    > - Soldier: sub-machine gun
+    > - Medic: rifle
+    > - Support gunner: machine gun
 
 25. A gun can fire one shot at a time, or keep firing while you hold the button. Can
     every gun do both?
