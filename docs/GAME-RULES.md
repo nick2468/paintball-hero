@@ -109,6 +109,10 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
 
     > Each team has 6 players. The red team has 1 real player and 5 AI players. The
     > blue team has 6 AI players.
+    >
+    > Each team has: 1 squad leader, 3 soldiers, 1 medic and 1 support gunner. The
+    > support gunner can give you twice as much ammo as a soldier can: a soldier
+    > gives you 15 paintballs, and a support gunner gives you 30.
 
 16. Some teams can be your **allies** (they help you), **independent** (they play for
     themselves) or **against you**. How does each kind of team act?
@@ -128,28 +132,33 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 
 18. What can the squad leader do that the others cannot?
 
-    >
+    > The squad leader can tell you to defend or to attack. You cannot get items from
+    > the squad leader.
 
 19. What can the soldier do that the others cannot?
 
-    >
+    > There are 3 soldiers, and you are one of them. One of the other soldiers can
+    > give you grenades, and the other one can give you ammo.
 
 20. What can the medic do that the others cannot?
 
-    >
+    > The medic can heal you when you are frozen. The medic can also give you
+    > brushes.
 
 21. Are some characters faster, stronger, or able to carry more paint?
 
-    >
+    > From fastest to slowest: soldiers are the fastest, then medics, then squad
+    > leaders. Support gunners are the slowest.
 
 22. You pick your character at the base (your drawing shows a selection rack). Can you
     change your character during a game?
 
-    >
+    > There is no character selection. You are always a soldier.
 
 23. Do computer players on your team use the other characters?
 
-    >
+    > Yes. On the red team, the squad leader, the medic, the support gunner and the
+    > other 2 soldiers are all AI.
 
 ---
 
