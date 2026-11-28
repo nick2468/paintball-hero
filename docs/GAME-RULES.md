@@ -176,19 +176,40 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 25. A gun can fire one shot at a time, or keep firing while you hold the button. Can
     every gun do both?
 
-    >
+    > No. Only the sub-machine gun and the machine gun can do both: press the button
+    > once to fire 1 shot, or double-tap the button and hold it to keep firing. It
+    > stops when you let go. The pistol and
+    > the rifle can only fire one shot at a time.
 
 26. How do paint grenades work? How many can you carry?
 
+    > You can carry only 3 grenades. When you have 0 left, you can go to the soldier
+    > who gives grenades to refill.
     >
+    > When a grenade lands, it goes off 3 seconds later. When it goes off:
+    >
+    > - If you are standing on top of it or right next to it, you lose 35% health.
+    > - If you are standing close to it, you lose 25% health.
+    >
+    > If your grenade hits your own team, it does no damage and your team does not
+    > lose any points.
 
 27. How do you get more paint? (Your drawing shows an ammo box at the base.)
 
+    > You can go back to the ammo box at your base at any time. It fills your paint
+    > right up. You can carry up to 50 paintballs. Or you can go to the
+    > soldier who gives ammo, if he is available.
     >
+    > If a character who gives items is frozen, you cannot get items from them while
+    > they are frozen. This is the same for every character who gives items.
 
 28. Should paint stay on walls, floors and players after it hits them?
 
+    > Paint does not stay on floors or walls. It stays on players until:
     >
+    > - they brush it off, or
+    > - they respawn at the flag, or
+    > - the medic heals them when they are frozen.
 
 ---
 
