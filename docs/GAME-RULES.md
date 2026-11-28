@@ -15,11 +15,18 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
 
 1. In one or two sentences, what is Paintball Hero?
 
-   >
+   > Paintball Hero is an FPS game where you are a rifleman trying to capture the
+   > opposite team's flag while being under fire by paintballs from the opposite team,
+   > who are trying to stop you. They are also trying to capture your flag. This means
+   > that your squad leader will tell you to defend or attack, depending on whether
+   > your team has the advantage or not. There are six members in a squad, and each
+   > member can give you a useful item in battle (e.g. medics can give you brushes).
+   > They are brushes because when you get hit by paint in the real world, paint
+   > can't hurt you.
 
 2. What is the most fun part of the game?
 
-   >
+   > The funnest part is bringing the other team's flag back to your side and winning.
 
 ---
 
@@ -27,29 +34,35 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
 
 3. What happens when paint hits you? Do you lose health, or are you out straight away?
 
-   >
+   > When you spawn on the map you start with 100% health. When you get hit, it goes
+   > down 10%.
 
 4. How many hits can you take before you are out?
 
-   >
+   > Once you are down to 0% (10 hits), you are out.
 
 5. When you are out, what happens? (For example: go back to your base, wait a few
    seconds, or lose a life.)
 
-   >
+   > You will freeze, and there will be options to respawn at the flag or wait for a
+   > medic to heal you. If you respawn at the flag, your team loses 5 points.
 
 6. On your drawing, the circle in the corner has a "3". Is that lives, grenades or
    something else?
 
-   >
+   > It is grenades.
 
 7. Can you get your health back? How? (For example: a medic, food, or a health box.)
 
-   >
+   > You can use the brushes that the medic gave you to heal yourself in the battle.
+   > While you do that, you can't shoot your weapon, and it takes 5 seconds to heal.
+   > One brush heals you up 10%. You can carry up to 3 brushes, and you can refill
+   > them at the medic every minute and a half.
 
 8. Can paint hit your own team? What happens if it does?
 
-   >
+   > If it hits your own team, your teammate's health does not go down, but your team
+   > loses 5 points.
 
 ---
 
