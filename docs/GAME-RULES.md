@@ -70,23 +70,30 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
 
 9. How do you capture the enemy flag? Do you carry it back to your own base?
 
-   >
+   > To pick it up, you need to stay in the circle around it in the enemy base for 10
+   > seconds. Then you carry it back to your own base.
 
 10. Must your own flag be at your base before you can score?
 
-    >
+    > No, it does not. But if your flag is taken, your team will lose 15 points.
 
 11. What happens to the flag if paint hits the player who carries it?
 
-    >
+    > The flag drops on the ground, and any team can pick it up. But if nobody picks
+    > it up for 10 seconds, it respawns at its own team's flag pole.
 
 12. How does a game end? (For example: first to 3 captures, a time limit, or both.)
 
-    >
+    > The first team to capture the flag 3 times wins.
 
 13. How long should one game last?
 
+    > The time limit is 1 hour. If no team has 3 captures when the time runs out, the
+    > team with the most points wins.
     >
+    > Points: when your team loses points, the other team gets that many points. For
+    > example, if your flag is taken, your team loses 15 points and the other team
+    > gets 15 points.
 
 ---
 
