@@ -217,15 +217,15 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 
 29. Your drawing shows food next to ammo and health. What does food do?
 
-    >
+    > There is no food in the game. That spot shows your brushes instead.
 
 30. Where do you find food?
 
-    >
+    > There is no food. (Brushes come from the medic. See question 7.)
 
 31. What happens if you run out of food?
 
-    >
+    > There is no food.
 
 ---
 
