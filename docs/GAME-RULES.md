@@ -306,7 +306,7 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 42. What changes between easy, medium and hard? (For example: smarter enemies, more
     enemies, less paint, or less health.)
 
-    >
+    > There is no easy, medium or hard. There is only one level: normal.
 
 ---
 
