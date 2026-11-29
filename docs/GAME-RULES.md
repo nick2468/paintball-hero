@@ -379,6 +379,10 @@ Add anything here that the questions did not ask about.
 > | S | Jump |
 > | F | Shoot (tap or hold) |
 > | G | Throw a grenade |
+> | Space, twice | Ask a character for an item |
+>
+> To ask a character for an item, point your mouse at them and press the Space
+> bar twice.
 
 **The look**
 
