@@ -284,16 +284,20 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 39. Your drawing shows rocks, logs, brick walls, barrels, crates and bushes. Can paint
     go through any of them? Can any of them break?
 
-    >
+    > No. Paint cannot go through any of them, and none of them can break.
 
 40. Can you climb on things, jump over them, or hide inside them?
 
+    > You can jump over everything except the bushes.
     >
+    > You can hide in the bushes. The enemy can't see you until you fire.
 
 41. Are there any other things on the field? (For example: towers, tunnels, water, or
     a river.)
 
-    >
+    > - 2 towers that players can climb up into: 1 on each side of the river.
+    > - A river across the center of the map, with a bridge over it. The bridge is
+    >   the only way to get from one side to the other.
 
 ---
 
