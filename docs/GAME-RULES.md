@@ -387,3 +387,7 @@ Add anything here that the questions did not ask about.
 **The look**
 
 > The game is 3D and cartoony.
+
+**The guns**
+
+> Every gun has a see-through tube that shows the paintballs inside it.
