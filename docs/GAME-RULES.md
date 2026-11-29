@@ -390,4 +390,5 @@ Add anything here that the questions did not ask about.
 
 **The guns**
 
-> Every gun has a see-through tube that shows the paintballs inside it.
+> Every gun has a see-through tube that shows the paintballs inside it. The rifle
+> has no scope.
