@@ -262,11 +262,24 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 
 37. Is there one field or more than one? Describe each one.
 
-    >
+    > There is only one field. See my drawing: [field-map.jpeg](field-map.jpeg).
+    > (Question 38 describes it.)
 
 38. Where are the bases? (For example: at each end, or in the corners.)
 
+    > The bases are at each end of the field. See my drawing:
+    > [field-map.jpeg](field-map.jpeg).
     >
+    > From left to right the field is: far-red, red flag, No Man's Land (with
+    > defense and obstacles in the middle), blue flag, far-blue.
+    >
+    > Each base has 2 sections. The flag section (red flag or blue flag) is where
+    > the team normally spawns. But once an enemy player enters it, the team has to
+    > spawn in the far section (far-red or far-blue) instead. That way they won't
+    > interfere too much when the enemy team tries to capture the flag.
+    >
+    > Spawning goes back to normal when the enemy player leaves the flag section or
+    > gets frozen.
 
 39. Your drawing shows rocks, logs, brick walls, barrels, crates and bushes. Can paint
     go through any of them? Can any of them break?
