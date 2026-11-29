@@ -392,3 +392,12 @@ Add anything here that the questions did not ask about.
 
 > Every gun has a see-through tube that shows the paintballs inside it. The rifle
 > has no scope.
+
+**Example pictures**
+
+These are examples that Claude drew from my rules and drawings. They show the idea,
+not the final game.
+
+- [The game screen](mockups/game-screen.svg)
+- [The red team characters](mockups/characters.svg)
+- [The guns](mockups/guns.svg)
