@@ -354,4 +354,32 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 
 Add anything here that the questions did not ask about.
 
->
+**Carrying the flag**
+
+> You cannot shoot while you carry the flag.
+
+**The squad leader's orders**
+
+> The AI players follow the squad leader's orders to attack or defend.
+
+**The screen**
+
+> - At the top of the screen you can see the score and the timer.
+> - In the bottom-left corner there is a cross-hair (the one in the top-right
+>   corner of my drawing). It shows your grenades, ammo, health and brushes.
+
+**Controls**
+
+> | Key | What it does |
+> | --- | --- |
+> | W | Move forward |
+> | X | Move back |
+> | A | Move left |
+> | D | Move right |
+> | S | Jump |
+> | F | Shoot (tap or hold) |
+> | G | Throw a grenade |
+
+**The look**
+
+> The game is 3D and cartoony.
