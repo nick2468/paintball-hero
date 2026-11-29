@@ -314,15 +314,15 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 
 43. What is different at night?
 
-    >
+    > There is no night. The game is always in the day.
 
 44. Does your flashlight let enemies see where you are?
 
-    >
+    > There is no night, so there is no flashlight.
 
 45. How do you get night-vision goggles? Do they run out?
 
-    >
+    > There is no night, so there are no night-vision goggles.
 
 ---
 
