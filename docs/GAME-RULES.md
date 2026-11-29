@@ -330,20 +330,23 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 
 46. What happens when you win? What happens when you lose?
 
-    >
+    > When you win, there is a victory dance (see question 47). Otherwise nothing
+    > special happens. After the game, you can choose whether to play another game
+    > or not.
 
 47. Is there a celebration, a victory dance or a trophy?
 
-    >
+    > Yes. When you win, there is a victory dance and a banner that shows you won.
 
 48. Should the game have music? What kind?
 
-    >
+    > Yes. There is victory music when you win. There is no music during the game.
 
 49. What sounds do you want? (For example: the splat of paint, or a cheer when you
     capture a flag.)
 
-    >
+    > - A splat when paint hits something.
+    > - A cheer when you capture a flag.
 
 ---
 
