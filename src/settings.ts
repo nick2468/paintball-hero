@@ -1,0 +1,180 @@
+// Every tuning number, key and colour for Paintball Hero lives in this file.
+// No other file may hold these numbers. See docs/SPEC.md sections 3.1, 5.1, 12.1 and 14.
+//
+// Values marked "James" were set by James in docs/GAME-RULES.md.
+// The others are starting values. James can change them after he plays the game.
+//
+// Units: distances are in steps (1 step = 1 metre), times are in seconds,
+// health is in percent, speeds are in steps per second.
+
+/** Team colours (SPEC 3.1). */
+export const teamColours = {
+  red: '#C0392B',
+  blue: '#2F6FD0',
+} as const;
+
+/** The rules of one game (SPEC 14). */
+export const game = {
+  timeLimitSeconds: 60 * 60, // James: 60 minutes
+  capturesToWin: 3, // James
+  startingPoints: 25, // James
+} as const;
+
+/** Points that move between teams (SPEC 8 and 14). All set by James. */
+export const points = {
+  freeze: 10,
+  flagTaken: 15,
+  friendlyPaint: 5,
+  respawn: 5,
+} as const;
+
+/** Health (SPEC 3.3 and 14). */
+export const health = {
+  full: 100,
+  lostPerPaintballHit: 10, // James
+} as const;
+
+/** The most a character can carry (SPEC 3.4 and 14). All set by James. */
+export const load = {
+  mostPaintballs: 50,
+  mostGrenades: 3,
+  mostBrushes: 3,
+} as const;
+
+/** Brushes (SPEC 7.1 and 14). All set by James. */
+export const brush = {
+  healPercent: 10,
+  useSeconds: 5,
+} as const;
+
+/** Grenades (SPEC 5.4 and 14). */
+export const grenade = {
+  fuseSeconds: 3, // James
+  nearSteps: 3, // James: 0 to 3 steps
+  nearLoss: 35, // James
+  farSteps: 5, // James: over 3 to 5 steps
+  farLoss: 25, // James
+  throwDistanceSteps: 15,
+} as const;
+
+/** Givers and the ammo box (SPEC 7.2, 7.3 and 14). */
+export const givers = {
+  waitSeconds: 90, // James: 1.5 minutes
+  ammoSoldierPaintballs: 15, // James
+  supportGunnerPaintballs: 30, // James
+  askDistanceSteps: 3,
+  askDoublePressSeconds: 0.4,
+  ammoBoxReachSteps: 2,
+} as const;
+
+/** The medic healing a frozen teammate (SPEC 6 and 14). */
+export const medicHeal = {
+  seconds: 3,
+  reachSteps: 2,
+} as const;
+
+/** Flags (SPEC 9 and 14). */
+export const flag = {
+  pickUpSeconds: 10, // James
+  droppedGoesHomeSeconds: 10, // James
+  circleRadiusSteps: 4,
+} as const;
+
+/** The field (SPEC 4.1 and 14). Area lengths run west to east. */
+export const field = {
+  lengthSteps: 120,
+  widthSteps: 70,
+  areaLengthsSteps: {
+    farRed: 13,
+    redFlag: 22,
+    noMansLand: 50,
+    blueFlag: 22,
+    farBlue: 13,
+  },
+} as const;
+
+/** Movement speeds in steps per second (SPEC 3.2). The order was set by James. */
+export const speeds = {
+  soldier: 5.0,
+  medic: 4.5,
+  squadLeader: 4.0,
+  supportGunner: 3.5,
+} as const;
+
+/** Jumping and climbing (SPEC 4.5, 12.3 and 14). */
+export const movement = {
+  jumpHeightSteps: 1.3,
+  ladderClimbSeconds: 2,
+} as const;
+
+/** Paintballs in flight (SPEC 5.3 and 14). */
+export const paintball = {
+  speedStepsPerSecond: 40,
+  gravityStepsPerSecondSquared: 9.8,
+} as const;
+
+/** One gun (SPEC 5.1). */
+export interface GunSettings {
+  readonly name: string;
+  readonly automatic: boolean;
+  readonly shotsPerSecond: number;
+  readonly spreadDegrees: number;
+}
+
+/** The 4 guns (SPEC 5.1). Fire modes set by James. Rates and spread are starting values. */
+export const guns = {
+  pistol: {
+    name: 'Semi-automatic pistol',
+    automatic: false,
+    shotsPerSecond: 3,
+    spreadDegrees: 1.5,
+  },
+  subMachineGun: { name: 'Sub-machine gun', automatic: true, shotsPerSecond: 8, spreadDegrees: 3 },
+  rifle: { name: 'Rifle', automatic: false, shotsPerSecond: 1.5, spreadDegrees: 0.5 },
+  machineGun: { name: 'Machine gun', automatic: true, shotsPerSecond: 10, spreadDegrees: 4 },
+} as const satisfies Record<string, GunSettings>;
+
+/** Automatic fire: press again within this time and hold (SPEC 5.2). */
+export const autoFireDoublePressSeconds = 0.3;
+
+/** AI players (SPEC 11 and 14). */
+export const ai = {
+  orderCheckSeconds: 5,
+  sightDistanceSteps: 40,
+  viewDegrees: 120,
+  extraSpreadDegrees: 4,
+  frozenWaitSeconds: 20,
+} as const;
+
+/** The actions a player can do with a key (SPEC 12.1). */
+export type Action =
+  | 'moveForward'
+  | 'moveBack'
+  | 'moveLeft'
+  | 'moveRight'
+  | 'jump'
+  | 'shoot'
+  | 'throwGrenade'
+  | 'useBrush'
+  | 'askGiver'
+  | 'pause'
+  | 'toggleSound';
+
+/**
+ * The starting keys (SPEC 12.1). Values are KeyboardEvent.code names.
+ * The left mouse button also shoots. Esc also pauses, and cannot be changed.
+ * B for "use a brush" is a starting choice: James has not picked this key yet (SPEC 15).
+ */
+export const defaultKeys: Readonly<Record<Action, string>> = {
+  moveForward: 'KeyW',
+  moveBack: 'KeyX',
+  moveLeft: 'KeyA',
+  moveRight: 'KeyD',
+  jump: 'KeyS',
+  shoot: 'KeyF',
+  throwGrenade: 'KeyG',
+  useBrush: 'KeyB',
+  askGiver: 'Space',
+  pause: 'KeyP',
+  toggleSound: 'KeyM',
+};
