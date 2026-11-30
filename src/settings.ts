@@ -78,6 +78,8 @@ export const flag = {
   pickUpSeconds: 10, // James
   droppedGoesHomeSeconds: 10, // James
   circleRadiusSteps: 4,
+  /** A character picks up a dropped flag when it is this close to their centre. */
+  touchReachSteps: 0.8,
 } as const;
 
 /** The field (SPEC 4.1 and 14). Area lengths run west to east. */
