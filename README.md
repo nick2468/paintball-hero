@@ -1,0 +1,55 @@
+# Paintball Hero
+
+Paintball Hero is a 3D, first-person capture-the-flag game that you play in a web
+browser. You are a soldier on the red team. Your squad of 6 must capture the blue
+team's flag 3 times before they capture yours.
+
+Nobody gets hurt. When paint hits you, you lose health. At 0% you freeze, until a medic
+heals you or you respawn. Brushes clean the paint off.
+
+![The game screen](docs/mockups/game-screen.svg)
+
+## Who made it
+
+James designed the game: the rules, the field, the characters and the guns. He built it
+with his dad and with Claude.
+
+## How to play
+
+| Key | What it does |
+| --- | --- |
+| W, A, X, D | Move forward, left, back and right |
+| S | Jump |
+| Mouse | Aim |
+| F or left mouse button | Shoot (tap, or double-tap and hold for automatic fire) |
+| G | Throw a grenade |
+| B | Use a brush |
+| Space, twice | Ask a teammate for an item |
+| P | Pause |
+| M | Sound on or off |
+
+You can change the keys on the controls screen.
+
+The full rules are in [docs/GAME-RULES.md](docs/GAME-RULES.md).
+
+## How to run it
+
+The game is not built yet. When it is, you will need [Node.js](https://nodejs.org/)
+version 20 or later. Then:
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your web browser.
+
+## How it is being built
+
+- [docs/SPEC.md](docs/SPEC.md) describes the whole game in detail.
+- [docs/PLAN.md](docs/PLAN.md) is the build plan, in phases.
+- [AGENTS.md](AGENTS.md) holds the rules for each Claude session that builds a phase.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
