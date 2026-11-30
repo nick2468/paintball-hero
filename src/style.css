@@ -1,0 +1,25 @@
+/* Page styles. Phase 1 shows a sky-blue page with the game name. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: #87ceeb;
+  font-family: system-ui, sans-serif;
+}
+
+#app {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 3rem;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+}
