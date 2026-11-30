@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { buildField } from './field/field';
-import { palette } from './field/palette';
+import { palette } from './draw/palette';
 import { field } from './settings';
 
 const sunHeight = 90;
@@ -35,7 +35,9 @@ function addLights(scene: THREE.Scene, centre: THREE.Vector3): void {
 
 /** What the game needs from the 3D view. */
 export interface View {
-  /** The camera sees through the player's eyes. */
+  /** Everything that is drawn. */
+  readonly scene: THREE.Scene;
+  /** The camera sees through the player's eyes. Things added to it move with it. */
   readonly camera: THREE.PerspectiveCamera;
   /** Starts drawing. Calls onFrame with the seconds since the last frame, before each draw. */
   start(onFrame: (seconds: number) => void): void;
@@ -60,6 +62,7 @@ export function createView(container: HTMLElement): View {
 
   const camera = new THREE.PerspectiveCamera(fieldOfViewDegrees, 1, 0.05, 1000);
   camera.rotation.order = 'YXZ'; // Turn left and right first, then look up and down.
+  scene.add(camera); // So that things added to the camera, such as the player's gun, draw.
 
   function fitToContainer(): void {
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -70,6 +73,7 @@ export function createView(container: HTMLElement): View {
   window.addEventListener('resize', fitToContainer);
 
   return {
+    scene,
     camera,
     start(onFrame) {
       const clock = new THREE.Clock();
