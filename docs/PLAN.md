@@ -154,22 +154,22 @@ Test: unit tests for every rule in SPEC 9 and the points that go back in SPEC 8.
 
 Goal: givers, the ammo box, brushes and grenades work.
 
-- [ ] Brushes: heal 10% over 5 seconds, clean paint (7.1).
-- [ ] Ask a giver with Space twice, with the 1.5-minute wait per giver (7.2).
-- [ ] The ammo box (7.3).
-- [ ] Grenades: throw, 3-second fuse, 35% and 25% zones, no harm to teammates (5.4).
-- [ ] Medic heals frozen teammates (6).
-- [ ] Bushes hide characters until they fire (7.6).
-- [ ] Progress rings around the aiming dot (10.2) for using a brush (5 seconds) and
+- [x] Brushes: heal 10% over 5 seconds, clean paint (7.1).
+- [x] Ask a giver with Space twice, with the 1.5-minute wait per giver (7.2).
+- [x] The ammo box (7.3).
+- [x] Grenades: throw, 3-second fuse, 35% and 25% zones, no harm to teammates (5.4).
+- [x] Medic heals frozen teammates (6).
+- [x] Bushes hide characters until they fire (7.6).
+- [x] Progress rings around the aiming dot (10.2) for using a brush (5 seconds) and
       climbing a ladder (2 seconds). Use the same ring as the flag pick-up in phase 7.
-- [ ] Burst sound (13.2).
+- [x] Burst sound (13.2).
 
 Test: unit tests for each giver, the wait timer, a full load, a frozen giver, grenade
 distances, and bush hiding.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
 
 ## Phase 9 - AI players
 
