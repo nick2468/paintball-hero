@@ -58,3 +58,53 @@ test('12 characters are on the field: 11 models, and the player as an arm and gu
   await expect(view).toHaveAttribute('data-character-models', '11');
   expect(errors).toEqual([]);
 });
+
+/** Reads a character's health from the dev-only test helpers. */
+async function healthOf(page: Page, id: string): Promise<number> {
+  return page.evaluate((who) => {
+    const found = window.paintballHeroTest?.characters().find((c) => c.id === who);
+    return found ? found.health : -1;
+  }, id);
+}
+
+test('shooting an enemy takes their health, and uses paintballs', async ({ page }) => {
+  const errors = watchErrors(page);
+  const view = await openGame(page);
+  // Stand a blue soldier 8 steps in front of the player, who faces east.
+  await page.evaluate(() => window.paintballHeroTest?.place('blue-thirdSoldier', 26, 35));
+
+  // Tap F until a paintball hits. Each shot strays a little, so some may miss.
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press('KeyF');
+        return healthOf(page, 'blue-thirdSoldier');
+      },
+      { timeout: 20000, intervals: [400] },
+    )
+    .toBeLessThan(100);
+  expect(Number(await view.getAttribute('data-player-paintballs'))).toBeLessThan(50);
+  expect(errors).toEqual([]);
+});
+
+test('the player freezes at 0% health and can respawn', async ({ page }) => {
+  const errors = watchErrors(page);
+  const view = await openGame(page);
+  const frozen = page.locator('#frozen');
+  await expect(frozen).toBeHidden();
+
+  for (let i = 0; i < 10; i++) {
+    await page.evaluate(() => window.paintballHeroTest?.hit('red-thirdSoldier', 'blue'));
+  }
+  await expect(view).toHaveAttribute('data-player-health', '0');
+  await expect(frozen).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'You are frozen!' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Wait for a medic' }).click();
+  await expect(page.getByText('Waiting for a medic…')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Respawn at the flag (-5 points)' }).click();
+  await expect(frozen).toBeHidden();
+  await expect(view).toHaveAttribute('data-player-health', '100');
+  expect(errors).toEqual([]);
+});

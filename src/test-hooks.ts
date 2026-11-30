@@ -1,0 +1,56 @@
+// Helpers for the browser tests. They exist only on the dev server (npm run dev), never in
+// the finished game (npm run build).
+
+import type { TeamName } from './field/layout';
+import type { GameState } from './game';
+
+export interface TestHooks {
+  /** Each character's id, team, position, health and frozen state. */
+  characters(): {
+    id: string;
+    team: TeamName;
+    x: number;
+    z: number;
+    health: number;
+    frozen: boolean;
+  }[];
+  /** Moves a character to a spot. */
+  place(id: string, x: number, z: number): void;
+  /** Hits a character with a paintball from a team, as if it had flown into them. */
+  hit(id: string, team: TeamName): void;
+}
+
+declare global {
+  interface Window {
+    paintballHeroTest?: TestHooks;
+  }
+}
+
+export function addTestHooks(
+  get: () => GameState,
+  set: (state: GameState) => void,
+  hit: (id: string, team: TeamName) => void,
+): void {
+  if (!import.meta.env.DEV) return;
+  window.paintballHeroTest = {
+    characters: () =>
+      get().fighters.map((f) => ({
+        id: f.info.id,
+        team: f.info.team,
+        x: f.mover.position.x,
+        z: f.mover.position.z,
+        health: f.status.health,
+        frozen: f.status.frozen,
+      })),
+    place(id, x, z) {
+      const state = get();
+      set({
+        ...state,
+        fighters: state.fighters.map((f) =>
+          f.info.id === id ? { ...f, mover: { ...f.mover, position: { x, z } } } : f,
+        ),
+      });
+    },
+    hit,
+  };
+}
