@@ -135,20 +135,20 @@ go below 0. A browser test checks that the HUD shows "Red 25" and "60:00".
 
 Goal: flags can be taken, dropped, returned and captured.
 
-- [ ] Pick up at the pole after 10 seconds in the circle, with the progress ring (9.1,
+- [x] Pick up at the pole after 10 seconds in the circle, with the progress ring (9.1,
       10.2).
-- [ ] Spawn rules when an enemy is in the flag area (9.2).
-- [ ] Capture, and win after 3 captures (9.3).
-- [ ] Dropped flags: touch to pick up, carry own flag home, go home after 10 seconds,
+- [x] Spawn rules when an enemy is in the flag area (9.2).
+- [x] Capture, and win after 3 captures (9.3).
+- [x] Dropped flags: touch to pick up, carry own flag home, go home after 10 seconds,
       points go back (8, 9.4).
-- [ ] Flag carrier cannot shoot, throw or brush (7.4).
-- [ ] Cheer sound (13.2).
+- [x] Flag carrier cannot shoot, throw or brush (7.4).
+- [x] Cheer sound (13.2).
 
 Test: unit tests for every rule in SPEC 9 and the points that go back in SPEC 8.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
 
 ## Phase 8 - Items, brushes and grenades
 
