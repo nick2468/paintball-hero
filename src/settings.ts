@@ -91,6 +91,41 @@ export const field = {
     blueFlag: 22,
     farBlue: 13,
   },
+  fenceHeightSteps: 1,
+} as const;
+
+/** The river and the bridge (SPEC 4.2). */
+export const river = {
+  widthSteps: 5,
+  bridgeLengthSteps: 9,
+  bridgeWidthSteps: 4,
+  bridgeCentreNorthSouthStep: 35,
+} as const;
+
+/** Flag poles, ammo boxes and spawn points (SPEC 4.3 and 4.4). */
+export const base = {
+  flagPoleHeightSteps: 3,
+  redFlagPole: { x: 24, z: 35 },
+  blueFlagPole: { x: 96, z: 35 },
+  ammoBoxFromPoleSteps: 5,
+  normalSpawnBehindPoleSteps: 6,
+  spawnMarkRadiusSteps: 2,
+} as const;
+
+/** Towers (SPEC 4.5). */
+export const tower = {
+  sizeSteps: 4,
+  platformHeightSteps: 4,
+} as const;
+
+/** Obstacle sizes in steps (SPEC 4.6). */
+export const obstacleSizes = {
+  wall: { lengthSteps: 4, thicknessSteps: 0.4, heightSteps: 1 },
+  log: { lengthSteps: 3.5, acrossSteps: 0.6 },
+  crate: { sizeSteps: 1 },
+  barrel: { acrossSteps: 0.6, heightSteps: 0.9 },
+  rock: { acrossSteps: 1.5, heightSteps: 1 },
+  bush: { acrossSteps: 2, heightSteps: 1.6 },
 } as const;
 
 /** Movement speeds in steps per second (SPEC 3.2). The order was set by James. */

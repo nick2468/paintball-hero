@@ -3,8 +3,15 @@ import { defineConfig } from 'vitest/config';
 // One config for the dev server, the build and the unit tests.
 export default defineConfig({
   server: {
-    port: 5173,
+    // The game has its own port. 5173 is Vite's default, and other projects on the same
+    // computer often use it already.
+    port: 5180,
     strictPort: true,
+  },
+  build: {
+    // Three.js alone is about 600 kB. That is normal for a 3D game, so warn only above
+    // 1000 kB. Splitting Three.js into its own file would not make the download smaller.
+    chunkSizeWarningLimit: 1000,
   },
   test: {
     include: ['tests/unit/**/*.test.ts'],

@@ -34,20 +34,20 @@ and finds "Paintball Hero".
 
 Goal: the whole field in 3D, seen from above, with shadows.
 
-- [ ] Build the grass, areas, border lines and tints (SPEC 4.1).
-- [ ] Build the river and the bridge (4.2).
-- [ ] Build the flag poles, flags, flag circles and ammo boxes (4.3).
-- [ ] Build the spawn point marks (4.4) and the 4 towers (4.5).
-- [ ] Build the 6 obstacle types and place them as in `docs/mockups/field.svg` (4.6).
-- [ ] Add the trees, the fence, sunlight and shadows (13.1).
-- [ ] Add a temporary camera that looks down at the whole field.
+- [x] Build the grass, areas, border lines and tints (SPEC 4.1).
+- [x] Build the river and the bridge (4.2).
+- [x] Build the flag poles, flags, flag circles and ammo boxes (4.3).
+- [x] Build the spawn point marks (4.4) and the 4 towers (4.5).
+- [x] Build the 6 obstacle types and place them as in `docs/mockups/field.svg` (4.6).
+- [x] Add the trees, the fence, sunlight and shadows (13.1).
+- [x] Add a temporary camera that looks down at the whole field.
 
 Test: a unit test checks that no obstacle is inside a flag circle, a spawn point or the
 bridge. A browser test opens the page and checks that the 3D view draws with no errors.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
 
 ## Phase 3 - Moving around
 
