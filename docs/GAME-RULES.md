@@ -373,7 +373,12 @@ Add anything here that the questions did not ask about.
 
 **Carrying the flag**
 
-> You cannot shoot while you carry the flag.
+> You cannot shoot while you carry the flag. You move at your normal speed.
+
+**Starting a game**
+
+> At the start of a game, every player has a full load: 50 paintballs, 3 grenades,
+> 3 brushes and 100% health.
 
 **The squad leader's orders**
 
@@ -399,6 +404,7 @@ Add anything here that the questions did not ask about.
 > | Space, twice | Ask a character for an item |
 > | Mouse | Aim |
 > | Left mouse button | Shoot (tap or hold), the same as F |
+> | P | Pause the game |
 >
 > Players can change the keys to different ones if they want.
 >
