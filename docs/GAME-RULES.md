@@ -295,7 +295,10 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 41. Are there any other things on the field? (For example: towers, tunnels, water, or
     a river.)
 
-    > - 2 towers that players can climb up into: 1 on each side of the river.
+    > - 4 towers that players can climb up into: 2 right next to the bridge (1 on
+    >   each side of the river), and 1 between each far area and its flag area.
+    > - Obstacles are scattered all around the map. The walls and logs are
+    >   vertical.
     > - A river across the center of the map, with a bridge over it. The bridge is
     >   the only way to get from one side to the other.
 
@@ -398,6 +401,7 @@ Add anything here that the questions did not ask about.
 These are examples that Claude drew from my rules and drawings. They show the idea,
 not the final game.
 
+- [The field from above](mockups/field.svg)
 - [The game screen](mockups/game-screen.svg)
 - [The red team characters](mockups/characters.svg)
 - [The guns](mockups/guns.svg)
