@@ -2,6 +2,7 @@
 // the 3D view. The rules live in src/game.ts; this file only joins things up.
 
 import './style.css';
+import { showFrozenLook } from './characters/frost';
 import { buildCharacter, type CharacterModel } from './characters/model';
 import { buildViewmodel } from './characters/viewmodel';
 import { FlyingPaint, showPaintOn, Splashes } from './combat/paint-view';
@@ -133,12 +134,14 @@ view.start((seconds) => {
     model.object.rotation.y = f.yaw;
     model.gun.setPaintballs(f.load.paintballs);
     showPaintOn(model.object, f.status.paint);
+    showFrozenLook(model.object, f.status.frozen, true);
   }
   flyingPaint.show(game.paintballs);
   splashes.update(seconds);
 
   const me = fighter(game, you.id);
   viewmodel.gun.setPaintballs(me.load.paintballs);
+  showFrozenLook(viewmodel.object, me.status.frozen, false);
   const eye = eyes(me);
   view.camera.position.set(eye.x, eye.y, eye.z);
   view.camera.rotation.set(look.pitch, look.yaw, 0);

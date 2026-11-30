@@ -13,7 +13,7 @@ import { fly, launch, type Paintball, type Target } from './combat/paintballs';
 import type { Point3 } from './combat/rays';
 import { pullTrigger, restingTrigger, type TriggerState } from './combat/trigger';
 import { bases, type TeamName } from './field/layout';
-import { type MoveInput, type MoverState, startState, step } from './movement';
+import { facing, type MoveInput, type MoverState, startState, step } from './movement';
 import { body, guns } from './settings';
 
 /** One character during a game. */
@@ -212,8 +212,8 @@ export function respawn(
 }
 
 /**
- * A paintball from a team hits a character in the chest, as if it had flown into them.
- * The browser tests use this.
+ * A paintball from a team hits the front of a character's chest, as if it had flown into
+ * them. The browser tests use this.
  */
 export function paintHit(
   state: GameState,
@@ -224,7 +224,12 @@ export function paintHit(
   const fighters = state.fighters.map((f) => {
     if (f.info.id !== characterId) return f;
     const p = f.mover.position;
-    const at = { x: p.x, y: f.mover.feetY + body.heightSteps * 0.6, z: p.z };
+    const front = facing(f.yaw);
+    const at = {
+      x: p.x + front.x * body.radiusSteps,
+      y: f.mover.feetY + body.heightSteps * 0.6,
+      z: p.z + front.z * body.radiusSteps,
+    };
     const ball = {
       team,
       shooterId: '',
