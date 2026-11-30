@@ -19,7 +19,9 @@ Goal: an empty game page that runs, with all the tools in place.
 - [ ] Make `src/settings.ts` with every value from SPEC section 14, the keys from
       12.1 and the team colours from 3.1.
 - [ ] Show a sky-blue page with the text "Paintball Hero".
-- [ ] Add a `.gitignore` for `node_modules/` and `dist/`.
+- [ ] Check that `.gitignore` covers `node_modules/` and `dist/` (it already does),
+      and add anything new that the tools make, such as Playwright test reports.
+- [ ] Set `"engines": { "node": ">=24" }` in `package.json`.
 
 Test: a unit test reads one value from `src/settings.ts`. A browser test opens the page
 and finds "Paintball Hero".

@@ -35,7 +35,7 @@ The full rules are in [docs/GAME-RULES.md](docs/GAME-RULES.md).
 ## How to run it
 
 The game is not built yet. When it is, you will need [Node.js](https://nodejs.org/)
-version 20 or later. Then:
+version 24 or later. Then:
 
 ```bash
 npm install

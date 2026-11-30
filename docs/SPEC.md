@@ -306,12 +306,17 @@ scope. Use `docs/mockups/guns.svg` as the guide.
 | Event | Team that loses points | Points |
 | --- | --- | --- |
 | A character freezes an enemy | The frozen character's team | 10 |
-| An enemy picks up your flag (from the flag pole or from the ground) | Your team | 15 |
+| An enemy takes your flag from its flag pole | Your team | 15 |
 | A character paints a teammate | The shooter's team | 5 |
 | A character respawns at the flag | The respawned character's team | 5 |
 
+- The 15 points for a flag move once, when the flag leaves its pole. If the flag is
+  dropped and an enemy picks it up from the ground, no more points move.
 - If a dropped flag goes back home (it respawns at its pole, or its own team carries it
-  back), the 15 points go back to the flag's team.
+  back), the points that moved when it left its pole go back to the flag's team. (This
+  can be fewer than 15, because of the zero limit above.)
+- A capture moves no more points. The captured flag goes back to its pole, and the
+  15 points stay with the capturing team.
 - Points cannot buy anything. Points only decide the winner when time runs out.
 
 ## 9. Capture the flag
@@ -574,8 +579,8 @@ with a comment that points to this list.
 4. How long does a frozen AI player wait for a medic before it respawns? The spec uses
    20 seconds.
 
-**For Dad (technical):** see the pull request "Spec, plan and AGENTS.md" and
-`AGENTS.md`, section "Technology".
+**For Dad (technical):** none. Dad answered them on 30 November 2026. The answers
+are in `AGENTS.md`, section 4 ("Technology").
 
 ## 16. Ideas for later versions
 

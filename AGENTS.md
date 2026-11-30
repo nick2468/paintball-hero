@@ -5,8 +5,8 @@ all of it before you write any code.
 
 ## 1. The goal
 
-Paintball Hero is a 3D, first-person capture-the-flag game that runs in a web browser
-on this computer. It is for young players. Nobody dies and nothing is violent: paint
+Paintball Hero is a 3D, first-person capture-the-flag game that runs in a web browser,
+served from the computer you build on (Dad's Windows PC or James's Mac). It is for young players. Nobody dies and nothing is violent: paint
 makes characters freeze, and brushes clean the paint off.
 
 James (age 12) designed the game. Dad checks the work.
@@ -29,8 +29,9 @@ If the rules and the brief disagree about gameplay, the rules win.
    done, and do only that phase.
 2. **Work on a branch.** Name it `build/phase-N-short-name`. Never work on `main`.
 3. **Open a pull request. Never merge.** `main` is protected. Dad merges.
-4. **Never put personal details in any file.** No full names, emails, school or
-   address. Call James "James" only.
+4. **Never put personal details about James or the family in any file.** No full
+   names, emails, school or address. Call James "James" only. The one exception is
+   the copyright holder in `LICENSE`, which Dad chose.
 5. **Do not guess.** If the spec does not answer a question, stop and ask. Ask James
    about gameplay. Ask Dad about technical matters. Add each answer to the spec in the
    same pull request.
@@ -42,8 +43,15 @@ If the rules and the brief disagree about gameplay, the rules win.
 
 ## 4. Technology
 
-The stack below is the orchestrator's recommendation. Dad has the final word. Until
-Dad answers, use it.
+Dad approved this stack on 30 November 2026. Use Node.js 24 (the current long-term
+support version) or later. Node.js 20 is past its end of life. Set `"engines": {
+"node": ">=24" }` in `package.json`.
+
+Other decisions Dad approved:
+- Save changed keys in the browser's local storage.
+- No Tauri work in version 1. Avoid browser-only shortcuts where it is easy, so that
+  a Tauri app can come later.
+- Builder branches are named `build/phase-N-short-name`, one phase per pull request.
 
 | Part | Use | Why |
 | --- | --- | --- |
