@@ -100,7 +100,11 @@ export const river = {
   bridgeLengthSteps: 9,
   bridgeWidthSteps: 4,
   bridgeCentreNorthSouthStep: 35,
+  bridgeDeckTopSteps: 0.35,
 } as const;
+
+/** Rails on the bridge and around tower platforms stand this high above the floor. */
+export const railHeightSteps = 1;
 
 /** Flag poles, ammo boxes and spawn points (SPEC 4.3 and 4.4). */
 export const base = {
@@ -116,6 +120,10 @@ export const base = {
 export const tower = {
   sizeSteps: 4,
   platformHeightSteps: 4,
+  legThicknessSteps: 0.3,
+  ladderWidthSteps: 0.8,
+  /** How close to the foot or top of a ladder a character must be to start climbing. */
+  ladderReachSteps: 0.8,
 } as const;
 
 /** Obstacle sizes in steps (SPEC 4.6). */
@@ -142,10 +150,32 @@ export const movement = {
   ladderClimbSeconds: 2,
 } as const;
 
+/** How fast things fall, in steps per second per second. Paintballs and jumps use it. */
+export const gravityStepsPerSecondSquared = 9.8;
+
+/**
+ * The body of every character, for collisions and the first-person camera.
+ * These are starting values (SPEC 14).
+ */
+export const body = {
+  radiusSteps: 0.35,
+  heightSteps: 1.8,
+  eyeHeightSteps: 1.6,
+  /** Characters step up onto anything this low without jumping, such as the bridge deck. */
+  stepUpSteps: 0.4,
+} as const;
+
+/** The mouse (SPEC 12.1). A starting value: how far the view turns for each pixel. */
+export const mouse = {
+  turnRadiansPerPixel: 0.0025,
+  /** The most the player can look up or down, in degrees. */
+  mostLookUpDownDegrees: 85,
+} as const;
+
 /** Paintballs in flight (SPEC 5.3 and 14). */
 export const paintball = {
   speedStepsPerSecond: 40,
-  gravityStepsPerSecondSquared: 9.8,
+  gravityStepsPerSecondSquared,
 } as const;
 
 /** One gun (SPEC 5.1). */

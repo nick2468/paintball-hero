@@ -119,11 +119,21 @@ export const flagCircleRadius = flag.circleRadiusSteps;
 
 // --- Towers (SPEC 4.5) ---
 
+export type Side = 'north' | 'south' | 'east' | 'west';
+
+/** One step towards each side of the field. North is smaller z, west is smaller x. */
+export const sideDirections: Readonly<Record<Side, Point>> = {
+  north: { x: 0, z: -1 },
+  south: { x: 0, z: 1 },
+  east: { x: 1, z: 0 },
+  west: { x: -1, z: 0 },
+};
+
 export interface Tower {
   readonly name: string;
   readonly centre: Point;
   /** The side of the tower that has the ladder. */
-  readonly ladderSide: 'north' | 'south' | 'east' | 'west';
+  readonly ladderSide: Side;
 }
 
 const halfTower = tower.sizeSteps / 2;
@@ -155,6 +165,64 @@ export const towers: readonly Tower[] = [
 /** The ground area a tower covers. */
 export function towerFootprint(t: Tower): Rect {
   return rectAround(t.centre, tower.sizeSteps, tower.sizeSteps);
+}
+
+/** How far each leg's centre stands in from the tower's outer edge. Rails line up with it. */
+const legInset = tower.legThicknessSteps / 2;
+
+/** The centres of a tower's 4 corner legs. */
+export function towerLegCentres(t: Tower): Point[] {
+  const half = halfTower - legInset;
+  return [-1, 1].flatMap((sx) =>
+    [-1, 1].map((sz) => ({ x: t.centre.x + sx * half, z: t.centre.z + sz * half })),
+  );
+}
+
+export const towerRailThicknessSteps = 0.12;
+
+/**
+ * The ground areas covered by the rail around a tower platform. The rail runs between the
+ * legs on all 4 sides, with a gap on the ladder side so characters can climb on and off.
+ */
+export function platformRailPieces(t: Tower): Rect[] {
+  const half = halfTower - legInset;
+  const gap = tower.ladderWidthSteps + 0.2;
+  const piece = half - gap / 2; // The length of each rail piece beside the gap.
+  const thick = towerRailThicknessSteps;
+  const rects: Rect[] = [];
+  for (const [side, d] of Object.entries(sideDirections)) {
+    const sideCentre = { x: t.centre.x + d.x * half, z: t.centre.z + d.z * half };
+    const alongX = d.z !== 0; // North and south rails run along x.
+    const pieces =
+      side === t.ladderSide
+        ? [-1, 1].map((sign) => ({ shift: sign * (gap / 2 + piece / 2), length: piece }))
+        : [{ shift: 0, length: half * 2 }];
+    for (const { shift, length } of pieces) {
+      rects.push(
+        alongX
+          ? rectAround({ x: sideCentre.x + shift, z: sideCentre.z }, length, thick)
+          : rectAround({ x: sideCentre.x, z: sideCentre.z + shift }, thick, length),
+      );
+    }
+  }
+  return rects;
+}
+
+/** How far the ladder stands out from the side of the tower. */
+export const ladderOutSteps = 0.1;
+
+/** Where a character stands to climb up: on the ground, in front of the ladder. */
+export function ladderFoot(t: Tower): Point {
+  const d = sideDirections[t.ladderSide];
+  const out = halfTower + ladderOutSteps + tower.ladderReachSteps;
+  return { x: t.centre.x + d.x * out, z: t.centre.z + d.z * out };
+}
+
+/** Where a character stands to climb down: on the platform, at the top of the ladder. */
+export function ladderTop(t: Tower): Point {
+  const d = sideDirections[t.ladderSide];
+  const inside = halfTower - tower.ladderReachSteps;
+  return { x: t.centre.x + d.x * inside, z: t.centre.z + d.z * inside };
 }
 
 // --- Obstacles (SPEC 4.6) ---

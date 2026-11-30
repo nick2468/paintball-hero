@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import type { Point } from '../geometry';
-import { river } from '../settings';
+import { railHeightSteps as railHeight, river } from '../settings';
 import { bridge, riverCentreLine } from './layout';
 import { markHeight, material, solid } from './meshes';
 import { palette } from './palette';
@@ -11,9 +11,7 @@ import { buildRailing } from './railing';
 const pointsPerCurve = 24;
 const sandEachSide = 0.6;
 const deckThickness = 0.3;
-const deckTop = 0.35;
 const plankGap = 1;
-const railHeight = 1;
 const railThickness = 0.15;
 const postSpacing = 1.5;
 
@@ -61,6 +59,7 @@ function flatOnGround(
 }
 
 function buildBridge(parent: THREE.Object3D): void {
+  const deckTop = river.bridgeDeckTopSteps;
   const length = bridge.maxX - bridge.minX;
   const width = bridge.maxZ - bridge.minZ;
   const centreX = (bridge.minX + bridge.maxX) / 2;
