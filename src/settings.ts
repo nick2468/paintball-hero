@@ -165,6 +165,17 @@ export const body = {
   stepUpSteps: 0.4,
 } as const;
 
+/**
+ * How much drawing work the game does (SPEC 14). Tune these only after measuring the frame
+ * rate: open the game with ?fps at the end of the address (PLAN phase 5).
+ */
+export const graphics = {
+  /** The detail of the shadows: the shadow map is this many pixels across. */
+  shadowMapSizePixels: 4096,
+  /** The most screen sharpness (pixel ratio). Infinity means the screen's own. */
+  mostPixelRatio: Infinity,
+} as const;
+
 /** The mouse (SPEC 12.1). A starting value: how far the view turns for each pixel. */
 export const mouse = {
   turnRadiansPerPixel: 0.0025,

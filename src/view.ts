@@ -4,11 +4,10 @@
 import * as THREE from 'three';
 import { buildField } from './field/field';
 import { palette } from './draw/palette';
-import { field } from './settings';
+import { field, graphics } from './settings';
 
 const sunHeight = 90;
 const sunDistance = 60; // How far north-west of the field centre the sun stands.
-const shadowMapSize = 4096;
 const shadowReach = 80; // Half the size of the area that gets shadows.
 const fieldOfViewDegrees = 70;
 
@@ -20,7 +19,7 @@ function addLights(scene: THREE.Scene, centre: THREE.Vector3): void {
   sun.position.set(centre.x - sunDistance, sunHeight, centre.z - sunDistance);
   sun.target.position.copy(centre);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(shadowMapSize, shadowMapSize);
+  sun.shadow.mapSize.set(graphics.shadowMapSizePixels, graphics.shadowMapSizePixels);
   const cam = sun.shadow.camera;
   cam.left = -shadowReach;
   cam.right = shadowReach;
@@ -49,7 +48,7 @@ const longestFrameSeconds = 0.1;
 /** Makes the 3D view inside the given element. */
 export function createView(container: HTMLElement): View {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, graphics.mostPixelRatio));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   container.appendChild(renderer.domElement);
