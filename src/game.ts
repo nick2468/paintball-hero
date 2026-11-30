@@ -14,6 +14,7 @@ import type { Point3 } from './combat/rays';
 import { pullTrigger, restingTrigger, type TriggerState } from './combat/trigger';
 import { bases, type TeamName } from './field/layout';
 import { facing, type MoveInput, type MoverState, startState, step } from './movement';
+import { losePointsFor, type Score, startingScore } from './points';
 import { body, guns } from './settings';
 
 /** One character during a game. */
@@ -32,6 +33,9 @@ export interface GameState {
   readonly time: number;
   readonly fighters: readonly Fighter[];
   readonly paintballs: readonly Paintball[];
+  readonly score: Score;
+  /** Captures for each team (SPEC 9.3). Phase 7 counts them. */
+  readonly captures: Readonly<Record<TeamName, number>>;
 }
 
 /** Things that happened, for sounds, pictures and (later) points. */
@@ -44,9 +48,14 @@ export type GameEvent =
       readonly team: TeamName;
       readonly characterId: string | null;
     }
-  | { readonly kind: 'froze'; readonly characterId: string; readonly byTeam: TeamName }
+  | {
+      readonly kind: 'froze';
+      readonly characterId: string;
+      readonly team: TeamName;
+      readonly byTeam: TeamName;
+    }
   | { readonly kind: 'friendlyPaint'; readonly shooterTeam: TeamName }
-  | { readonly kind: 'respawned'; readonly characterId: string };
+  | { readonly kind: 'respawned'; readonly characterId: string; readonly team: TeamName };
 
 /** What the player does this frame. */
 export interface PlayerInput extends MoveInput {
@@ -70,7 +79,13 @@ function newFighter(info: Character): Fighter {
 }
 
 export function newGame(): GameState {
-  return { time: 0, fighters: makeTeams().map(newFighter), paintballs: [] };
+  return {
+    time: 0,
+    fighters: makeTeams().map(newFighter),
+    paintballs: [],
+    score: startingScore,
+    captures: { red: 0, blue: 0 },
+  };
 }
 
 /** Where a character's eyes are. Paintballs start here, and the player's camera sits here. */
@@ -149,12 +164,23 @@ function updatePlayer(
 function applyHit(f: Fighter, ball: Paintball, at: Point3, events: GameEvent[]): Fighter {
   const result: HitResult = hitByPaintball(f.status, f.info.team, splashOn(f, at, ball.team));
   if (result.kind === 'froze') {
-    events.push({ kind: 'froze', characterId: f.info.id, byTeam: ball.team });
+    events.push({ kind: 'froze', characterId: f.info.id, team: f.info.team, byTeam: ball.team });
   }
   if (result.kind === 'friendlyPaint') {
     events.push({ kind: 'friendlyPaint', shooterTeam: ball.team });
   }
   return { ...f, status: result.status };
+}
+
+/** Moves points for the things that happened (SPEC 8). */
+function scored(score: Score, events: readonly GameEvent[]): Score {
+  let s = score;
+  for (const e of events) {
+    if (e.kind === 'froze') s = losePointsFor(s, e.team, 'freeze').score;
+    if (e.kind === 'friendlyPaint') s = losePointsFor(s, e.shooterTeam, 'friendlyPaint').score;
+    if (e.kind === 'respawned') s = losePointsFor(s, e.team, 'respawn').score;
+  }
+  return s;
 }
 
 /** Moves the game on by a short time. AI players stand still until phase 9. */
@@ -184,7 +210,10 @@ export function update(
       );
     }
   }
-  return { state: { time, fighters, paintballs: flying }, events };
+  return {
+    state: { ...state, time, fighters, paintballs: flying, score: scored(state.score, events) },
+    events,
+  };
 }
 
 /**
@@ -208,7 +237,9 @@ export function respawn(
       trigger: restingTrigger,
     };
   });
-  return { state: { ...state, fighters }, events: [{ kind: 'respawned', characterId }] };
+  const team = fighter(state, characterId).info.team;
+  const events: GameEvent[] = [{ kind: 'respawned', characterId, team }];
+  return { state: { ...state, fighters, score: scored(state.score, events) }, events };
 }
 
 /**
@@ -240,7 +271,7 @@ export function paintHit(
     events.push({ kind: 'splat', at, team, characterId });
     return applyHit(f, ball, at, events);
   });
-  return { state: { ...state, fighters }, events };
+  return { state: { ...state, fighters, score: scored(state.score, events) }, events };
 }
 
 /** Finds a character by id. */

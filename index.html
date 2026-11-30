@@ -7,7 +7,28 @@
   </head>
   <body>
     <div id="view"></div>
-    <h1 class="title">Paintball Hero</h1>
+    <div id="hud" class="hud">
+      <p id="hud-order" class="hud-order"></p>
+      <div class="hud-top">
+        <div class="hud-score">
+          <span id="hud-red" class="hud-red"></span>
+          <span id="hud-clock" class="hud-clock"></span>
+          <span id="hud-blue" class="hud-blue"></span>
+        </div>
+        <div class="hud-captures">
+          <span id="hud-captures-red" class="captures red" title="Red captures"></span>
+          <span id="hud-captures-blue" class="captures blue" title="Blue captures"></span>
+        </div>
+      </div>
+      <p id="hud-message" class="hud-message" hidden></p>
+      <div class="hud-dot"></div>
+      <div class="hud-load" aria-label="Your load">
+        <div class="quarter"><b id="hud-grenades"></b><span>grenades</span></div>
+        <div class="quarter"><b id="hud-ammo"></b><span>ammo</span></div>
+        <div class="quarter"><b id="hud-health"></b><span>health</span></div>
+        <div class="quarter"><b id="hud-brushes"></b><span>brushes</span></div>
+      </div>
+    </div>
     <p id="hint" class="hint">
       Click to play.<br />
       W A X D to move, S to jump, mouse to look, F or left mouse button to shoot. Esc lets go of the

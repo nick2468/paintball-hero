@@ -2,21 +2,18 @@
 // - Respawn at the flag: the player respawns at once. Their team loses 5 points.
 // - Wait for a medic: the player stays frozen, and can still choose to respawn at any time.
 
+import { byId } from './page';
+
 export interface FrozenScreen {
   show(): void;
   hide(): void;
 }
 
 export function makeFrozenScreen(onRespawn: () => void): FrozenScreen {
-  const find = <T extends HTMLElement>(id: string): T => {
-    const element = document.getElementById(id);
-    if (!element) throw new Error(`The page has no #${id}.`);
-    return element as T;
-  };
-  const screen = find<HTMLElement>('frozen');
-  const waiting = find<HTMLElement>('frozen-waiting');
-  const respawn = find<HTMLButtonElement>('frozen-respawn');
-  const wait = find<HTMLButtonElement>('frozen-wait');
+  const screen = byId('frozen');
+  const waiting = byId('frozen-waiting');
+  const respawn = byId<HTMLButtonElement>('frozen-respawn');
+  const wait = byId<HTMLButtonElement>('frozen-wait');
 
   respawn.addEventListener('click', onRespawn);
   wait.addEventListener('click', () => {

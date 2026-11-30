@@ -1,4 +1,10 @@
 /* Page styles. The 3D view fills the whole window. The game name sits on top. */
+:root {
+  /* Light team colours, easy to read on the dark HUD. */
+  --hud-red: #ff7a6e;
+  --hud-blue: #7fb2ff;
+}
+
 html,
 body {
   margin: 0;
@@ -18,17 +24,6 @@ body {
 
 #view canvas {
   display: block;
-}
-
-.title {
-  position: fixed;
-  top: 16px;
-  left: 20px;
-  margin: 0;
-  color: #ffffff;
-  font-size: 2rem;
-  text-shadow: 0 2px 6px rgb(0 0 0 / 40%);
-  pointer-events: none;
 }
 
 .hint {
@@ -118,4 +113,180 @@ body {
     14px ui-monospace,
     monospace;
   pointer-events: none;
+}
+
+/* The HUD (SPEC 10.1). It never catches clicks, so clicks reach the game. */
+.hud {
+  position: fixed;
+  inset: 0;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.hud-order {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 45%);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.hud-top {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+
+.hud-score {
+  display: flex;
+  gap: 22px;
+  padding: 8px 22px;
+  border: 1px solid rgb(255 255 255 / 80%);
+  border-radius: 999px;
+  background: rgb(31 31 30 / 78%);
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-red {
+  color: var(--hud-red);
+}
+
+.hud-blue {
+  color: var(--hud-blue);
+}
+
+.hud-captures {
+  display: flex;
+  gap: 18px;
+}
+
+.captures {
+  display: flex;
+  gap: 4px;
+}
+
+/* A small flag: a pole with a cloth. Empty until the team captures. */
+.capture-flag {
+  position: relative;
+  width: 14px;
+  height: 16px;
+  border-left: 2px solid #ffffff;
+}
+
+.capture-flag::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 8px;
+  border: 1.5px solid currentcolor;
+  background: transparent;
+}
+
+.captures.red {
+  color: var(--hud-red);
+}
+
+.captures.blue {
+  color: var(--hud-blue);
+}
+
+.capture-flag.won::after {
+  background: currentcolor;
+}
+
+.hud-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid rgb(0 0 0 / 70%);
+  border-radius: 50%;
+  background: #ffffff;
+  transform: translate(-50%, -50%);
+}
+
+.hud-message {
+  position: absolute;
+  top: calc(50% - 70px);
+  left: 50%;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 55%);
+  font-size: 1.3rem;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+
+.hud-message[hidden] {
+  display: none;
+}
+
+/* The load circle: a circle split into 4 parts by a cross (James's drawing). */
+.hud-load {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 140px;
+  height: 140px;
+  overflow: hidden;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: rgb(31 31 30 / 72%);
+}
+
+.quarter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-color: rgb(255 255 255 / 70%);
+  border-style: solid;
+  border-width: 0;
+  line-height: 1.1;
+}
+
+.quarter:nth-child(1) {
+  border-width: 0 1px 1px 0;
+  padding: 12px 0 0 10px;
+}
+
+.quarter:nth-child(2) {
+  border-width: 0 0 1px;
+  padding: 12px 10px 0 0;
+}
+
+.quarter:nth-child(3) {
+  border-width: 0 1px 0 0;
+  padding: 0 0 12px 10px;
+}
+
+.quarter:nth-child(4) {
+  padding: 0 10px 12px 0;
+}
+
+.quarter b {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.quarter span {
+  color: #d3d1c7;
+  font-size: 0.7rem;
 }

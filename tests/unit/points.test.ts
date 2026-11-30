@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import {
+  clock,
+  flagPointsBack,
+  losePoints,
+  losePointsFor,
+  orderFor,
+  secondsLeft,
+  startingScore,
+} from '../../src/points';
+
+describe('points', () => {
+  it('starts each team on 25', () => {
+    expect(startingScore).toEqual({ red: 25, blue: 25 });
+  });
+
+  // Every row of the points table in SPEC 8.
+  it.each([
+    ['freeze', 10],
+    ['flagTaken', 15],
+    ['friendlyPaint', 5],
+    ['respawn', 5],
+  ] as const)('moves %s points from the losing team to the other team', (reason, amount) => {
+    const r = losePointsFor(startingScore, 'red', reason);
+    expect(r.moved).toBe(amount);
+    expect(r.score).toEqual({ red: 25 - amount, blue: 25 + amount });
+  });
+
+  it('works the other way round too', () => {
+    expect(losePointsFor(startingScore, 'blue', 'freeze').score).toEqual({ red: 35, blue: 15 });
+  });
+
+  it('never takes a team below 0, and moves only what the team has', () => {
+    const r = losePoints({ red: 3, blue: 47 }, 'red', 10);
+    expect(r.score).toEqual({ red: 0, blue: 50 });
+    expect(r.moved).toBe(3);
+  });
+
+  it('moves nothing from a team with 0 points', () => {
+    const r = losePoints({ red: 0, blue: 50 }, 'red', 5);
+    expect(r.score).toEqual({ red: 0, blue: 50 });
+    expect(r.moved).toBe(0);
+  });
+
+  it('keeps the total the same', () => {
+    const r = losePoints({ red: 12, blue: 38 }, 'blue', 15);
+    expect(r.score.red + r.score.blue).toBe(50);
+  });
+
+  it('gives flag points back when a dropped flag goes home', () => {
+    const taken = losePointsFor(startingScore, 'red', 'flagTaken');
+    expect(flagPointsBack(taken.score, 'red', taken.moved)).toEqual(startingScore);
+  });
+
+  it('gives back only the points that moved, when the zero limit cut them', () => {
+    const taken = losePointsFor({ red: 6, blue: 44 }, 'red', 'flagTaken');
+    expect(taken.moved).toBe(6);
+    expect(flagPointsBack(taken.score, 'red', taken.moved)).toEqual({ red: 6, blue: 44 });
+  });
+});
+
+describe('the squad leader order', () => {
+  it('says defend when the team has fewer points', () => {
+    expect(orderFor('red', { red: 20, blue: 30 })).toBe('defend');
+  });
+  it('says attack when the team has the same points or more', () => {
+    expect(orderFor('red', { red: 25, blue: 25 })).toBe('attack');
+    expect(orderFor('blue', { red: 20, blue: 30 })).toBe('attack');
+  });
+});
+
+describe('the timer', () => {
+  it('starts at 60:00', () => {
+    expect(clock(secondsLeft(0))).toBe('60:00');
+    expect(clock(secondsLeft(0.4))).toBe('60:00');
+  });
+  it('counts down', () => {
+    expect(clock(secondsLeft(1))).toBe('59:59');
+    expect(clock(secondsLeft(55 * 60 + 55))).toBe('4:05');
+  });
+  it('stops at 0:00', () => {
+    expect(clock(secondsLeft(99999))).toBe('0:00');
+  });
+});

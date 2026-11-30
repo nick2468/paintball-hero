@@ -21,13 +21,15 @@ import {
 } from './game';
 import { startControls } from './input';
 import { makeFrozenScreen } from './screens/frozen';
+import { makeHud } from './screens/hud';
+import { byId } from './screens/page';
+import { orderFor, secondsLeft } from './points';
 import { loudnessAt, playClick, playShot, playSplat, startSound } from './sound';
 import { addTestHooks } from './test-hooks';
 import { createView } from './view';
 
-const container = document.querySelector<HTMLElement>('#view');
-const hint = document.querySelector<HTMLElement>('#hint');
-if (!container || !hint) throw new Error('The page is missing #view or #hint.');
+const container = byId('view');
+const hint = byId('hint');
 
 let game: GameState = newGame();
 const found = game.fighters.find((f) => f.info.isPlayer)?.info;
@@ -37,6 +39,7 @@ const you = found;
 const view = createView(container);
 const controls = startControls(container, you.startYaw);
 const frameCounter = startFrameCounter();
+const hud = makeHud();
 
 // Every other character gets a model. The player sees their own arm and gun instead.
 const models = new Map<string, CharacterModel>();
@@ -102,6 +105,7 @@ addTestHooks(
   () => game,
   (state) => (game = state),
   (id: string, team: TeamName) => handle(paintHit(game, id, team)),
+  (text) => hud.message(text),
 );
 
 container.dataset.characters = String(game.fighters.length);
@@ -146,6 +150,14 @@ view.start((seconds) => {
   view.camera.position.set(eye.x, eye.y, eye.z);
   view.camera.rotation.set(look.pitch, look.yaw, 0);
 
+  hud.show({
+    score: game.score,
+    secondsLeft: secondsLeft(game.time),
+    captures: game.captures,
+    load: me.load,
+    health: me.status.health,
+    order: orderFor(you.team, game.score),
+  });
   hint.hidden = controls.locked() || me.status.frozen;
   // Browser tests read these.
   container.dataset.playerX = me.mover.position.x.toFixed(2);
