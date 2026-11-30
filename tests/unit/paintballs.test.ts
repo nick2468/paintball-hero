@@ -88,14 +88,39 @@ describe('paintballs', () => {
     expect(landing?.at.x).toBeCloseTo(26 - 0.35, 1);
   });
 
-  it('stops at an obstacle, even a bush', () => {
-    const bush = obstacles.find((o) => o.kind === 'bush');
-    if (!bush) throw new Error('No bush');
-    const from = { x: bush.centre.x - 5, y: 1, z: bush.centre.z };
+  it('stops at an obstacle, such as a wall', () => {
+    const wall = obstacles.find((o) => o.kind === 'wall');
+    if (!wall) throw new Error('No wall');
+    const from = { x: wall.centre.x - 5, y: 0.5, z: wall.centre.z };
     const ball = launch('red', 'me', from, east, 0, 0, noStray);
     const landing = flyUntilLanded(ball);
     expect(landing?.characterId).toBeNull();
-    expect(landing?.at.x).toBeLessThan(bush.centre.x);
-    expect(landing?.at.y).toBeGreaterThan(0.5);
+    expect(landing?.at.x).toBeLessThan(wall.centre.x);
+    expect(landing?.at.y).toBeGreaterThan(0.3);
+  });
+
+  // James: paint goes through bushes, like leaves.
+  const bush = obstacles.find((o) => o.kind === 'bush');
+  if (!bush) throw new Error('No bush');
+  const inBush = { centreX: bush.centre.x, centreZ: bush.centre.z, radius: 0.35, bottom: 0 };
+
+  it('goes through a bush', () => {
+    const from = { x: bush.centre.x - 5, y: 1, z: bush.centre.z };
+    const ball = launch('red', 'me', from, east, 0, 0, noStray);
+    const landing = flyUntilLanded(ball);
+    expect(landing?.at.x ?? Infinity).toBeGreaterThan(bush.centre.x + 1);
+  });
+
+  it('lets a character inside a bush shoot out', () => {
+    const eye = { x: bush.centre.x, y: 1.6, z: bush.centre.z };
+    const ball = launch('red', 'me', eye, east, 0, 0, noStray);
+    expect(fly([ball], 1 / 60, []).landed).toEqual([]);
+  });
+
+  it('lets an enemy paint a character inside a bush', () => {
+    const hider: Target = { id: 'hider', body: { ...inBush, top: 1.8 } };
+    const from = { x: bush.centre.x - 6, y: 1.2, z: bush.centre.z };
+    const ball = launch('blue', 'enemy', from, east, 0, 0, noStray);
+    expect(flyUntilLanded(ball, [hider])?.characterId).toBe('hider');
   });
 });

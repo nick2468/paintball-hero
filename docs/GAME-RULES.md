@@ -300,6 +300,10 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
     go through any of them? Can any of them break?
 
     > No. Paint cannot go through any of them, and none of them can break.
+    >
+    > Except bushes: paint goes through bushes, like leaves. You can shoot out of a
+    > bush, and you can be hit when you are in one. The bushes are taller than a
+    > player, so you are hidden from head to foot. (James, 30 November 2026.)
 
 40. Can you climb on things, jump over them, or hide inside them?
 

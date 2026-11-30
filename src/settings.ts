@@ -133,7 +133,8 @@ export const obstacleSizes = {
   crate: { sizeSteps: 1 },
   barrel: { acrossSteps: 0.6, heightSteps: 0.9 },
   rock: { acrossSteps: 1.5, heightSteps: 1 },
-  bush: { acrossSteps: 2, heightSteps: 1.6 },
+  // Taller than a character (1.8), so a character standing inside is hidden (James).
+  bush: { acrossSteps: 2, heightSteps: 2.2 },
 } as const;
 
 /** Movement speeds in steps per second (SPEC 3.2). The order was set by James. */

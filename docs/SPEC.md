@@ -170,11 +170,12 @@ spawn points and the bridge.
 | Crate | 1 by 1 by 1 | Wood with an X on each side |
 | Barrel | 0.6 across, 0.9 high | Blue, in pairs |
 | Rock | About 1.5 across, 1 high | Grey |
-| Bush | 2 across, 1.6 high | Green. See 7.6 |
+| Bush | 2 across, 2.2 high | Green. Taller than a character. See 7.6 |
 
 - Walls and logs lie along the north-south direction (from the top of the map to the
   bottom, looking down). They do not stand on end.
-- Paint cannot go through any obstacle. No obstacle can break.
+- Paint cannot go through any obstacle, except bushes. Paint goes through bushes, like
+  leaves (James, 30 November 2026). No obstacle can break.
 - Characters can jump over every obstacle except bushes.
 
 ## 5. Guns and grenades
@@ -295,6 +296,10 @@ scope. Use `docs/mockups/guns.svg` as the guide.
 - When a hidden character fires a shot or throws a grenade, they become visible. They
   stay visible until they leave the bush and enter a different bush.
 - Characters cannot jump over bushes. They can walk into them.
+- Paint goes through bushes. A hidden character can shoot out of a bush, and a
+  character inside a bush can be hit. Hiding only stops enemies from seeing them.
+- A bush is 2.2 steps high, taller than a character, so a character standing inside it
+  is hidden from head to foot.
 
 ## 8. Points
 
