@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import {
+  aimDirection,
+  fly,
+  launch,
+  type Paintball,
+  type Target,
+} from '../../src/combat/paintballs';
+import { segmentHitsBox, segmentHitsCylinder } from '../../src/combat/rays';
+import { obstacles } from '../../src/field/layout';
+import { paintball } from '../../src/settings';
+
+const east = -Math.PI / 2;
+const noStray = () => 0;
+
+function flyUntilLanded(ball: Paintball, targets: Target[] = []) {
+  let flying = [ball];
+  for (let i = 0; i < 600 && flying.length > 0; i++) {
+    const r = fly(flying, 1 / 60, targets);
+    if (r.landed[0]) return r.landed[0];
+    flying = r.flying;
+  }
+  return null;
+}
+
+describe('rays', () => {
+  const box = { min: { x: 1, y: 0, z: -1 }, max: { x: 2, y: 1, z: 1 } };
+  it('finds where a segment enters a box', () => {
+    expect(segmentHitsBox({ x: 0, y: 0.5, z: 0 }, { x: 4, y: 0.5, z: 0 }, box)).toBeCloseTo(0.25);
+  });
+  it('misses a box above it', () => {
+    expect(segmentHitsBox({ x: 0, y: 2, z: 0 }, { x: 4, y: 2, z: 0 }, box)).toBeNull();
+  });
+  const body = { centreX: 5, centreZ: 0, radius: 0.5, bottom: 0, top: 2 };
+  it('finds where a segment enters a cylinder', () => {
+    expect(segmentHitsCylinder({ x: 0, y: 1, z: 0 }, { x: 10, y: 1, z: 0 }, body)).toBeCloseTo(
+      0.45,
+    );
+  });
+  it('misses a cylinder to the side', () => {
+    expect(segmentHitsCylinder({ x: 0, y: 1, z: 2 }, { x: 10, y: 1, z: 2 }, body)).toBeNull();
+  });
+  it('finds a paintball falling onto the top of a cylinder', () => {
+    expect(segmentHitsCylinder({ x: 5, y: 3, z: 0 }, { x: 5, y: 1, z: 0 }, body)).toBeCloseTo(0.5);
+  });
+});
+
+describe('paintballs', () => {
+  it('aims east at yaw -π/2', () => {
+    const d = aimDirection(east, 0);
+    expect(d.x).toBeCloseTo(1);
+    expect(d.y).toBeCloseTo(0);
+  });
+
+  it('flies at paintball speed', () => {
+    const ball = launch('red', 'me', { x: 20, y: 1.6, z: 30 }, east, 0, 0, noStray);
+    expect(Math.hypot(ball.velocity.x, ball.velocity.y, ball.velocity.z)).toBeCloseTo(
+      paintball.speedStepsPerSecond,
+    );
+  });
+
+  it('strays no more than the spread', () => {
+    let calls = 0;
+    const most = () => (calls++ % 2 === 0 ? 1 : 0.25);
+    const ball = launch('red', 'me', { x: 0, y: 0, z: 0 }, east, 0, 3, most);
+    const angle = Math.acos(ball.velocity.x / paintball.speedStepsPerSecond);
+    expect((angle * 180) / Math.PI).toBeLessThanOrEqual(3.0001);
+  });
+
+  it('drops with gravity and lands on the ground', () => {
+    const ball = launch('red', 'me', { x: 20, y: 1.6, z: 30 }, east, 0, 0, noStray);
+    const landing = flyUntilLanded(ball);
+    expect(landing?.characterId).toBeNull();
+    expect(landing?.at.y).toBeCloseTo(0);
+    // About 0.57 seconds to fall 1.6 steps, so about 23 steps away.
+    expect(landing?.at.x).toBeGreaterThan(40);
+    expect(landing?.at.x).toBeLessThan(46);
+  });
+
+  it('hits an enemy in front, and not the shooter', () => {
+    const targets: Target[] = [
+      { id: 'me', body: { centreX: 20, centreZ: 30, radius: 0.35, bottom: 0, top: 1.8 } },
+      { id: 'enemy', body: { centreX: 26, centreZ: 30, radius: 0.35, bottom: 0, top: 1.8 } },
+    ];
+    const ball = launch('red', 'me', { x: 20, y: 1.6, z: 30 }, east, 0, 0, noStray);
+    const landing = flyUntilLanded(ball, targets);
+    expect(landing?.characterId).toBe('enemy');
+    expect(landing?.at.x).toBeCloseTo(26 - 0.35, 1);
+  });
+
+  it('stops at an obstacle, even a bush', () => {
+    const bush = obstacles.find((o) => o.kind === 'bush');
+    if (!bush) throw new Error('No bush');
+    const from = { x: bush.centre.x - 5, y: 1, z: bush.centre.z };
+    const ball = launch('red', 'me', from, east, 0, 0, noStray);
+    const landing = flyUntilLanded(ball);
+    expect(landing?.characterId).toBeNull();
+    expect(landing?.at.x).toBeLessThan(bush.centre.x);
+    expect(landing?.at.y).toBeGreaterThan(0.5);
+  });
+});
