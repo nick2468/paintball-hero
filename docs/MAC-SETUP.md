@@ -3,8 +3,8 @@
 This guide sets up James's account on the Mac so he can work on Paintball Hero with
 Claude, and send his changes to GitHub for Dad to check.
 
-It takes about 30 minutes. Do it together. Some steps need Dad's Mac admin password,
-because James's account is a standard account.
+It takes about 30 minutes. Do it together. James's account is an admin account, so
+when an installer asks for a password, James types his own Mac password.
 
 ## How the work flows
 
@@ -60,8 +60,8 @@ paste each command, then press Return.
 xcode-select --install
 ```
 
-A window opens. Click **Install** and wait for it to finish. If it asks for an
-admin password, Dad types it.
+A window opens. Click **Install** and wait for it to finish. If it asks for a
+password, James types his Mac password.
 
 Check that it worked:
 
@@ -72,7 +72,7 @@ git --version
 ### 2. Install the GitHub command-line tool (`gh`)
 
 1. In Safari, go to https://cli.github.com and click **Download for Mac**.
-2. Open the downloaded `.pkg` file and follow the installer. Dad types the admin
+2. Open the downloaded `.pkg` file and follow the installer. James types his Mac
    password.
 3. Close Terminal and open it again, then check:
 
@@ -88,7 +88,7 @@ The game is built with tools that run on Node.js.
 
 1. In Safari, go to https://nodejs.org and download the **LTS** version for macOS
    (the `.pkg` file).
-2. Open it and follow the installer. Dad types the admin password.
+2. Open it and follow the installer. James types his Mac password.
 3. Close Terminal and open it again, then check:
 
    ```sh
