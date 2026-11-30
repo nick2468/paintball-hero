@@ -34,8 +34,8 @@ The full rules are in [docs/GAME-RULES.md](docs/GAME-RULES.md).
 
 ## How to run it
 
-The game is not built yet. When it is, you will need [Node.js](https://nodejs.org/)
-version 24 or later. Then:
+The game is still being built. You need [Node.js](https://nodejs.org/) version 24 or
+later. Then:
 
 ```bash
 npm install
@@ -43,6 +43,24 @@ npm run dev
 ```
 
 Open `http://localhost:5173` in your web browser.
+
+### Running the tests
+
+```bash
+npm run lint
+npm test
+npm run test:e2e
+```
+
+The browser tests (`npm run test:e2e`) use a test copy of Chromium. Download it once on
+each computer, before the first run:
+
+```bash
+npx playwright install chromium
+```
+
+Run it again if a test says the browser is missing, for example after a Playwright
+update.
 
 ## How it is being built
 
