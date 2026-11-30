@@ -53,19 +53,19 @@ bridge. A browser test opens the page and checks that the 3D view draws with no 
 
 Goal: the player walks around the field in first person.
 
-- [ ] First-person camera with mouse aim and mouse lock (12.1).
-- [ ] Move with W, X, A and D at soldier speed (3.2). Jump with S (12.3).
-- [ ] One collision module: obstacles, fence, river, bridge rails (4.2, 4.6).
-- [ ] Climb tower ladders (4.5).
-- [ ] Spawn the player at the red normal spawn point (4.4).
+- [x] First-person camera with mouse aim and mouse lock (12.1).
+- [x] Move with W, X, A and D at soldier speed (3.2). Jump with S (12.3).
+- [x] One collision module: obstacles, fence, river, bridge rails (4.2, 4.6).
+- [x] Climb tower ladders (4.5).
+- [x] Spawn the player at the red normal spawn point (4.4).
 
 Test: unit tests for collision (cannot walk into a wall, cannot enter the river,
 can jump over a crate, cannot jump over a bush). A browser test presses W and checks
 that the player moved.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
 
 ## Phase 4 - Characters and the player's gun
 
