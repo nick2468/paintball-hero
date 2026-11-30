@@ -57,7 +57,8 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
    > You can use the brushes that the medic gave you to heal yourself in the battle.
    > While you do that, you can't shoot your weapon, and it takes 5 seconds to heal.
    > One brush heals you up 10%. You can carry up to 3 brushes, and you can refill
-   > them at the medic every minute and a half.
+   > them at the medic every minute and a half. The AI players use brushes to heal
+   > too.
 
 8. Can paint hit your own team? What happens if it does?
 
@@ -395,6 +396,10 @@ Add anything here that the questions did not ask about.
 > | F | Shoot (tap or hold) |
 > | G | Throw a grenade |
 > | Space, twice | Ask a character for an item |
+> | Mouse | Aim |
+> | Left mouse button | Shoot (tap or hold), the same as F |
+>
+> Players can change the keys to different ones if they want.
 >
 > To ask a character for an item, point your mouse at them and press the Space
 > bar twice.
