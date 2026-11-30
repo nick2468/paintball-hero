@@ -379,6 +379,9 @@ Add anything here that the questions did not ask about.
 
 > At the start of a game, every player has a full load: 50 paintballs, 3 grenades,
 > 3 brushes and 100% health.
+>
+> When the medic heals you while you are frozen, you get back to 100% health. When
+> you respawn at the flag, you get a full load again.
 
 **The squad leader's orders**
 
@@ -405,6 +408,7 @@ Add anything here that the questions did not ask about.
 > | Mouse | Aim |
 > | Left mouse button | Shoot (tap or hold), the same as F |
 > | P | Pause the game |
+> | M | Turn the sound on or off |
 >
 > Players can change the keys to different ones if they want.
 >
