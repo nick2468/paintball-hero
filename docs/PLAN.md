@@ -110,6 +110,8 @@ Goal: the score works and the player sees it.
 - [ ] The 60-minute timer.
 - [ ] The HUD: score and timer, captures, load circle, aiming dot, messages (10.1,
       10.3).
+- [ ] Remove the "Paintball Hero" title from the top left of the play view. The
+      squad leader's order goes there (10.1). Keep the title on the start screen.
 
 Test: unit tests for every row of the points table in SPEC 8, and for points that would
 go below 0. A browser test checks that the HUD shows "Red 25" and "60:00".
@@ -181,6 +183,8 @@ Goal: the game is complete from start to end.
 
 - [ ] Start, controls, pause and end screens (10.4).
 - [ ] Change keys, reset keys and save keys in the browser (12.2).
+- [ ] Make the "Click to play" hint in `index.html` show the current keys from the key
+      table, not fixed text, so it stays right after a key change.
 - [ ] P and Esc pause. M turns sound on and off (12.1, 13.2).
 - [ ] Winning: victory banner, victory dance and victory music (10.5).
 
