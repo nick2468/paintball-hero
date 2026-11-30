@@ -160,6 +160,8 @@ Goal: givers, the ammo box, brushes and grenades work.
 - [ ] Grenades: throw, 3-second fuse, 35% and 25% zones, no harm to teammates (5.4).
 - [ ] Medic heals frozen teammates (6).
 - [ ] Bushes hide characters until they fire (7.6).
+- [ ] Progress rings around the aiming dot (10.2) for using a brush (5 seconds) and
+      climbing a ladder (2 seconds). Use the same ring as the flag pick-up in phase 7.
 - [ ] Burst sound (13.2).
 
 Test: unit tests for each giver, the wait timer, a full load, a frozen giver, grenade
@@ -193,6 +195,8 @@ no errors.
 Goal: the game is complete from start to end.
 
 - [ ] Start, controls, pause and end screens (10.4).
+- [ ] When the timer reaches 0:00, the game ends. The team with the most points wins.
+      With the same points, it is a tie (SPEC 2, 9.3 and 10.4).
 - [ ] Change keys, reset keys and save keys in the browser (12.2).
 - [ ] Make the "Click to play" hint in `index.html` show the current keys from the key
       table, not fixed text, so it stays right after a key change.
