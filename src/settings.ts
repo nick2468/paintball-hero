@@ -133,7 +133,8 @@ export const obstacleSizes = {
   crate: { sizeSteps: 1 },
   barrel: { acrossSteps: 0.6, heightSteps: 0.9 },
   rock: { acrossSteps: 1.5, heightSteps: 1 },
-  bush: { acrossSteps: 2, heightSteps: 1.6 },
+  // Taller than a character (1.8), so a character standing inside is hidden (James).
+  bush: { acrossSteps: 2, heightSteps: 2.2 },
 } as const;
 
 /** Movement speeds in steps per second (SPEC 3.2). The order was set by James. */
@@ -163,6 +164,17 @@ export const body = {
   eyeHeightSteps: 1.6,
   /** Characters step up onto anything this low without jumping, such as the bridge deck. */
   stepUpSteps: 0.4,
+} as const;
+
+/**
+ * How much drawing work the game does (SPEC 14). Tune these only after measuring the frame
+ * rate: open the game with ?fps at the end of the address (PLAN phase 5).
+ */
+export const graphics = {
+  /** The detail of the shadows: the shadow map is this many pixels across. */
+  shadowMapSizePixels: 4096,
+  /** The most screen sharpness (pixel ratio). Infinity means the screen's own. */
+  mostPixelRatio: Infinity,
 } as const;
 
 /** The mouse (SPEC 12.1). A starting value: how far the view turns for each pixel. */

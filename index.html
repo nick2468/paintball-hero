@@ -10,8 +10,17 @@
     <h1 class="title">Paintball Hero</h1>
     <p id="hint" class="hint">
       Click to play.<br />
-      W A X D to move, S to jump, mouse to look. Esc lets go of the mouse.
+      W A X D to move, S to jump, mouse to look, F or left mouse button to shoot. Esc lets go of the
+      mouse.
     </p>
+    <div id="frozen" class="overlay" hidden>
+      <div class="panel">
+        <h2>You are frozen!</h2>
+        <p id="frozen-waiting" hidden>Waiting for a medic…</p>
+        <button id="frozen-respawn" type="button">Respawn at the flag (-5 points)</button>
+        <button id="frozen-wait" type="button">Wait for a medic</button>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

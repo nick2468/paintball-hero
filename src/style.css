@@ -49,3 +49,73 @@ body {
 .hint[hidden] {
   display: none;
 }
+
+/* Screens shown over the 3D view, such as the frozen screen. They cover the whole window,
+   so a click cannot reach the game behind them. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(120 200 255 / 35%);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 320px;
+  padding: 24px 28px;
+  border-radius: 16px;
+  background: rgb(0 0 0 / 70%);
+  color: #ffffff;
+  text-align: center;
+}
+
+.panel h2 {
+  margin: 0 0 4px;
+  font-size: 2rem;
+}
+
+.panel p {
+  margin: 0;
+}
+
+.panel button {
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #222222;
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.panel button:hover {
+  background: #ffe066;
+}
+
+.panel button[hidden] {
+  display: none;
+}
+
+/* The frame-rate counter, shown only with ?fps at the end of the address. */
+.fps {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 60%);
+  color: #ffffff;
+  font:
+    14px ui-monospace,
+    monospace;
+  pointer-events: none;
+}

@@ -1,65 +1,155 @@
-// The entry point of the game. It connects the controls, the characters and the 3D view.
+// The entry point of the game. It connects the controls, the game rules, the sounds and
+// the 3D view. The rules live in src/game.ts; this file only joins things up.
 
 import './style.css';
-import { buildCharacter } from './characters/model';
-import { makeTeams } from './characters/roster';
+import { showFrozenLook } from './characters/frost';
+import { buildCharacter, type CharacterModel } from './characters/model';
 import { buildViewmodel } from './characters/viewmodel';
+import { FlyingPaint, showPaintOn, Splashes } from './combat/paint-view';
+import type { Point3 } from './combat/rays';
+import { startFrameCounter } from './fps';
+import type { TeamName } from './field/layout';
+import {
+  eyes,
+  fighter,
+  type GameEvent,
+  type GameState,
+  newGame,
+  paintHit,
+  respawn,
+  update,
+} from './game';
 import { startControls } from './input';
-import { type MoverState, startState, step } from './movement';
-import { body } from './settings';
+import { makeFrozenScreen } from './screens/frozen';
+import { loudnessAt, playClick, playShot, playSplat, startSound } from './sound';
+import { addTestHooks } from './test-hooks';
 import { createView } from './view';
 
 const container = document.querySelector<HTMLElement>('#view');
 const hint = document.querySelector<HTMLElement>('#hint');
 if (!container || !hint) throw new Error('The page is missing #view or #hint.');
 
-const characters = makeTeams();
-const you = characters.find((c) => c.isPlayer);
-if (!you) throw new Error('The teams have no player.');
+let game: GameState = newGame();
+const found = game.fighters.find((f) => f.info.isPlayer)?.info;
+if (!found) throw new Error('The teams have no player.');
+const you = found;
 
 const view = createView(container);
-
-// Every other character stands at their start, facing No Man's Land. The player has no
-// body model: they see their own arm and gun instead.
-const others = characters.filter((c) => !c.isPlayer);
-for (const c of others) {
-  const model = buildCharacter(c);
-  const at = startState(c.start);
-  model.object.position.set(c.start.x, at.feetY, c.start.z);
-  model.object.rotation.y = c.startYaw;
-  view.scene.add(model.object);
-}
-view.camera.add(buildViewmodel(you).object);
-
 const controls = startControls(container, you.startYaw);
-let player: MoverState = startState(you.start);
+const frameCounter = startFrameCounter();
 
-// Browser tests read these.
-container.dataset.characters = String(characters.length);
-container.dataset.characterModels = String(others.length);
+// Every other character gets a model. The player sees their own arm and gun instead.
+const models = new Map<string, CharacterModel>();
+for (const f of game.fighters) {
+  if (f.info.isPlayer) continue;
+  const model = buildCharacter(f.info);
+  view.scene.add(model.object);
+  models.set(f.info.id, model);
+}
+const viewmodel = buildViewmodel(you);
+view.camera.add(viewmodel.object);
+const flyingPaint = new FlyingPaint(view.scene);
+const splashes = new Splashes(view.scene);
+
+const frozenScreen = makeFrozenScreen(() => {
+  handle(respawn(game, you.id));
+});
+
+// Browsers only allow sound after a click or a key press.
+window.addEventListener('keydown', startSound);
+window.addEventListener('mousedown', startSound);
+
+function distanceToPlayer(at: Point3): number {
+  const eye = eyes(fighter(game, you.id));
+  return Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z);
+}
+
+/** Plays sounds and shows pictures for the things that happened. */
+function show(events: readonly GameEvent[]): void {
+  for (const e of events) {
+    switch (e.kind) {
+      case 'shot':
+        playShot(loudnessAt(distanceToPlayer(e.at)));
+        break;
+      case 'click':
+        if (e.characterId === you.id) playClick();
+        break;
+      case 'splat':
+        playSplat(loudnessAt(distanceToPlayer(e.at)));
+        splashes.add(e.at, e.team);
+        break;
+      case 'froze':
+        if (e.characterId === you.id) {
+          controls.unlock(); // So the player can click a button.
+          frozenScreen.show();
+        }
+        break;
+      case 'respawned':
+        if (e.characterId === you.id) frozenScreen.hide();
+        break;
+      case 'friendlyPaint':
+        break; // Points come in phase 6.
+    }
+  }
+}
+
+function handle(result: { state: GameState; events: GameEvent[] }): void {
+  game = result.state;
+  show(result.events);
+}
+
+addTestHooks(
+  () => game,
+  (state) => (game = state),
+  (id: string, team: TeamName) => handle(paintHit(game, id, team)),
+);
+
+container.dataset.characters = String(game.fighters.length);
+container.dataset.characterModels = String(models.size);
 
 view.start((seconds) => {
+  frameCounter?.(seconds);
   const { look } = controls;
-  player = step(
-    player,
-    {
-      forward: controls.held('moveForward'),
-      back: controls.held('moveBack'),
-      left: controls.held('moveLeft'),
-      right: controls.held('moveRight'),
-      jump: controls.held('jump'),
-      yaw: look.yaw,
-    },
-    you.speed,
-    seconds,
+  handle(
+    update(
+      game,
+      {
+        forward: controls.held('moveForward'),
+        back: controls.held('moveBack'),
+        left: controls.held('moveLeft'),
+        right: controls.held('moveRight'),
+        jump: controls.held('jump'),
+        shoot: controls.held('shoot'),
+        yaw: look.yaw,
+        pitch: look.pitch,
+      },
+      seconds,
+    ),
   );
 
-  const { camera } = view;
-  camera.position.set(player.position.x, player.feetY + body.eyeHeightSteps, player.position.z);
-  camera.rotation.set(look.pitch, look.yaw, 0);
+  for (const f of game.fighters) {
+    const model = models.get(f.info.id);
+    if (!model) continue;
+    model.object.position.set(f.mover.position.x, f.mover.feetY, f.mover.position.z);
+    model.object.rotation.y = f.yaw;
+    model.gun.setPaintballs(f.load.paintballs);
+    showPaintOn(model.object, f.status.paint);
+    showFrozenLook(model.object, f.status.frozen, true);
+  }
+  flyingPaint.show(game.paintballs);
+  splashes.update(seconds);
 
-  hint.hidden = controls.locked();
-  // Browser tests read the player's position from here.
-  container.dataset.playerX = player.position.x.toFixed(2);
-  container.dataset.playerZ = player.position.z.toFixed(2);
+  const me = fighter(game, you.id);
+  viewmodel.gun.setPaintballs(me.load.paintballs);
+  showFrozenLook(viewmodel.object, me.status.frozen, false);
+  const eye = eyes(me);
+  view.camera.position.set(eye.x, eye.y, eye.z);
+  view.camera.rotation.set(look.pitch, look.yaw, 0);
+
+  hint.hidden = controls.locked() || me.status.frozen;
+  // Browser tests read these.
+  container.dataset.playerX = me.mover.position.x.toFixed(2);
+  container.dataset.playerZ = me.mover.position.z.toFixed(2);
+  container.dataset.playerHealth = String(me.status.health);
+  container.dataset.playerPaintballs = String(me.load.paintballs);
 });

@@ -154,3 +154,23 @@ export function supportHeight(at: Point, feetY: number): number {
   }
   return highest;
 }
+
+/** A box that stops paintballs. */
+export interface PaintStopper {
+  readonly rect: Rect;
+  readonly bottom: number;
+  readonly top: number;
+}
+
+/** How thick the bridge deck and the tower platforms are, for stopping paint. */
+const floorThickness = 0.25;
+
+/**
+ * Everything that stops paintballs, apart from characters and the ground (SPEC 4.6 and
+ * 5.3). Paint goes through bushes, like leaves (James), so a hidden character can shoot
+ * out of a bush and can be hit inside one. Bushes are not blockers, so they are not here.
+ */
+export const paintStoppers: readonly PaintStopper[] = [
+  ...blockers,
+  ...surfaces.map((s) => ({ rect: s.rect, bottom: s.top - floorThickness, top: s.top })),
+];

@@ -50,6 +50,9 @@ export const palette = {
   medicWhite: '#f1efe8',
   medicCross: '#d8362f',
   radio: '#2c2c2a',
+  // Frozen characters (James, after phase 5).
+  ice: '#bfe6ff',
+  icicle: '#e4f6ff',
   // Guns (SPEC 5.1).
   gunMetal: '#3a3a38',
   gunMetalLight: '#6b6b66',
