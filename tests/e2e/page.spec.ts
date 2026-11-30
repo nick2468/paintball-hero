@@ -38,13 +38,23 @@ test('the player starts at the red normal spawn point and walks forward with W',
   await expect(view).toHaveAttribute('data-player-x', '18.00');
   await expect(view).toHaveAttribute('data-player-z', '35.00');
 
+  // The player faces east at the start, so W moves them east (larger x). Hold W until
+  // they have moved, because a busy computer draws fewer frames each second.
   await page.keyboard.down('KeyW');
-  await page.waitForTimeout(500);
+  await expect
+    .poll(async () => Number(await view.getAttribute('data-player-x')), { timeout: 15000 })
+    .toBeGreaterThan(19);
   await page.keyboard.up('KeyW');
-
-  // The player faces east at the start, so W moves them east (larger x).
-  const x = Number(await view.getAttribute('data-player-x'));
-  expect(x).toBeGreaterThan(19);
   await expect(view).toHaveAttribute('data-player-z', '35.00');
+  expect(errors).toEqual([]);
+});
+
+test('12 characters are on the field: 11 models, and the player as an arm and gun', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const view = await openGame(page);
+  await expect(view).toHaveAttribute('data-characters', '12');
+  await expect(view).toHaveAttribute('data-character-models', '11');
   expect(errors).toEqual([]);
 });

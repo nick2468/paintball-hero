@@ -71,18 +71,18 @@ that the player moved.
 
 Goal: all 12 characters stand on the field, and the player sees their arm and gun.
 
-- [ ] Build the 4 character models from simple shapes, in both team colours (13.1).
-- [ ] Place both teams at their spawn points.
-- [ ] Build the 4 guns, each with its see-through paintball tube (5.1).
-- [ ] Show the player's arm and sub-machine gun in the lower right of the view.
-- [ ] The tube shows the player's paintball count.
+- [x] Build the 4 character models from simple shapes, in both team colours (13.1).
+- [x] Place both teams at their spawn points.
+- [x] Build the 4 guns, each with its see-through paintball tube (5.1).
+- [x] Show the player's arm and sub-machine gun in the lower right of the view.
+- [x] The tube shows the player's paintball count.
 
 Test: a unit test checks each team has 1 squad leader, 3 soldiers, 1 medic and 1
 support gunner. A browser test checks that 12 characters draw.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
 
 ## Phase 5 - Shooting, health and freezing
 
@@ -93,6 +93,17 @@ Goal: paintballs fly, hit and freeze characters.
 - [ ] Health, paint on characters, freezing (3.3, 6, 7.5).
 - [ ] The frozen screen with respawn and wait (6, 10.4).
 - [ ] Splat, shot and click sounds (13.2).
+- [ ] Speed check (Dad's decision after phase 4: measure before tuning).
+  - [ ] Move the shadow detail (now `shadowMapSize = 4096` in `src/view.ts`) and the
+        most screen sharpness (now the full `window.devicePixelRatio`) into
+        `src/settings.ts`, with today's values. Use them from there.
+  - [ ] Add a frame-rate counter: frames per second and milliseconds per frame,
+        averaged over 1 second, in a small box in the top right. Show it only when
+        the address ends in `?fps`. It must cost nothing when it is hidden.
+  - [ ] Ask James to open `http://localhost:5180/?fps` on the Mac in Safari, with no
+        other copy of the game open, and read the numbers at the red spawn point and
+        at the bridge. Write them in the pull request. Do not change the two
+        settings in this phase.
 
 Test: unit tests for health loss, freezing at 0%, friendly paint (no health loss),
 automatic fire only on 2 guns, and a gun with 0 paintballs. A browser test shoots a

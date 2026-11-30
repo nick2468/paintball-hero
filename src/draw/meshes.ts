@@ -1,4 +1,4 @@
-// Shared helpers for making 3D shapes. Every field part uses these, so that materials
+// Shared helpers for making 3D shapes. Every 3D part uses these, so that materials
 // are made once and every solid shape casts and receives shadows the same way.
 
 import * as THREE from 'three';
@@ -78,3 +78,37 @@ export const markHeight = {
   line: 0.03,
   circle: 0.035,
 } as const;
+
+/** A darker (factor below 1) or lighter (factor above 1) version of a colour. */
+export function shade(colour: string, factor: number): string {
+  const c = new THREE.Color(colour).multiplyScalar(factor);
+  return `#${c.getHexString()}`;
+}
+
+/** Stops every shape in a group from casting shadows. */
+export function noShadows(object: THREE.Object3D): void {
+  object.traverse((part) => {
+    part.castShadow = false;
+  });
+}
+
+/**
+ * Makes an arm: a box that stretches from one point to another, with a round hand (a
+ * glove) at the far end. Both points are in the parent's own space.
+ */
+export function limb(
+  parent: THREE.Object3D,
+  from: THREE.Vector3,
+  to: THREE.Vector3,
+  thickness: number,
+  colour: string,
+  hand: { readonly radius: number; readonly colour: string },
+): void {
+  const direction = to.clone().sub(from);
+  const middle = from.clone().add(to).multiplyScalar(0.5);
+  const box = new THREE.BoxGeometry(thickness, thickness, direction.length());
+  const arm = solid(parent, box, colour, middle.toArray());
+  // The box is long along z. Turn z to point from "from" to "to".
+  arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), direction.normalize());
+  solid(parent, new THREE.SphereGeometry(hand.radius, 12, 10), hand.colour, to.toArray());
+}

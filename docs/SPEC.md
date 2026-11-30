@@ -558,6 +558,8 @@ them after he plays the game.
 | Gravity (jumps and paintballs) | 9.8 steps per second per second | Starting value |
 | Mouse turn | 0.0025 radians per pixel | Starting value |
 | Most look up or down | 85 degrees | Starting value |
+| Shadow detail (shadow map size) | 4096 by 4096 pixels | Starting value. Tune only after measuring (PLAN phase 5) |
+| Most screen sharpness (pixel ratio) | The screen's own (2 on a Retina Mac) | Starting value. Tune only after measuring (PLAN phase 5) |
 | Gun shots per second | See 5.1 | Starting value |
 | Gun spread | See 5.1 | Starting value |
 | Paintball speed | 40 steps per second | Starting value |
