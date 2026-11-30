@@ -76,11 +76,15 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
 10. Must your own flag be at your base before you can score?
 
     > No, it does not. But if your flag is taken, your team will lose 15 points.
+    > This happens as soon as an enemy picks up your flag.
 
 11. What happens to the flag if paint hits the player who carries it?
 
     > The flag drops on the ground, and any team can pick it up. But if nobody picks
     > it up for 10 seconds, it respawns at its own team's flag pole.
+    >
+    > To pick up a dropped flag, you just touch it. You do not have to wait. If you
+    > pick up your own team's dropped flag, you have to carry it back to your base.
 
 12. How does a game end? (For example: first to 3 captures, a time limit, or both.)
 
@@ -250,7 +254,7 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 35. Do upgrades stay for the next game, or does every game start fresh?
 
     > There are no upgrades, so every game starts fresh. At the start of every game,
-    > each team has 25 points.
+    > each team has 25 points. A team's points can never go below 0.
 
 36. Are there special items to find on the field? What do they do?
 
