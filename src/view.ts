@@ -1,5 +1,5 @@
-// The 3D view: the renderer, the sky, the sunlight with shadows, and the camera.
-// Phase 2 uses a temporary camera that looks down at the whole field.
+// The 3D view: the renderer, the sky, the sunlight with shadows, and the first-person
+// camera. It draws the scene. It does not decide anything about the game.
 
 import * as THREE from 'three';
 import { buildField } from './field/field';
@@ -10,22 +10,7 @@ const sunHeight = 90;
 const sunDistance = 60; // How far north-west of the field centre the sun stands.
 const shadowMapSize = 4096;
 const shadowReach = 80; // Half the size of the area that gets shadows.
-const overviewCamera = { fov: 42, height: 85, south: 80, margin: 1.15 };
-
-/**
- * Moves the overview camera back until the whole field fits in the view, whatever the
- * shape of the window. The camera keeps the same tilt.
- */
-function fitOverview(camera: THREE.PerspectiveCamera, centre: THREE.Vector3): void {
-  const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
-  const halfWideFov = Math.atan(Math.tan(halfFov) * camera.aspect);
-  const halfLength = (field.lengthSteps / 2) * overviewCamera.margin;
-  const halfWidth = (field.widthSteps / 2) * overviewCamera.margin;
-  const distance = Math.max(halfLength / Math.tan(halfWideFov), halfWidth / Math.tan(halfFov));
-  const direction = new THREE.Vector3(0, overviewCamera.height, overviewCamera.south).normalize();
-  camera.position.copy(centre).addScaledVector(direction, distance);
-  camera.lookAt(centre);
-}
+const fieldOfViewDegrees = 70;
 
 /** Adds sky light and sunlight from high in the north-west (SPEC 13.1). */
 function addLights(scene: THREE.Scene, centre: THREE.Vector3): void {
@@ -48,8 +33,19 @@ function addLights(scene: THREE.Scene, centre: THREE.Vector3): void {
   scene.add(sun, sun.target);
 }
 
-/** Starts the 3D view inside the given element. */
-export function startView(container: HTMLElement): void {
+/** What the game needs from the 3D view. */
+export interface View {
+  /** The camera sees through the player's eyes. */
+  readonly camera: THREE.PerspectiveCamera;
+  /** Starts drawing. Calls onFrame with the seconds since the last frame, before each draw. */
+  start(onFrame: (seconds: number) => void): void;
+}
+
+/** The longest time one frame may cover, so a slow frame does not make things jump. */
+const longestFrameSeconds = 0.1;
+
+/** Makes the 3D view inside the given element. */
+export function createView(container: HTMLElement): View {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(window.devicePixelRatio);
   renderer.shadowMap.enabled = true;
@@ -62,26 +58,31 @@ export function startView(container: HTMLElement): void {
   addLights(scene, centre);
   scene.add(buildField());
 
-  const camera = new THREE.PerspectiveCamera(overviewCamera.fov, 1, 0.5, 1000);
+  const camera = new THREE.PerspectiveCamera(fieldOfViewDegrees, 1, 0.05, 1000);
+  camera.rotation.order = 'YXZ'; // Turn left and right first, then look up and down.
 
   function fitToContainer(): void {
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-    renderer.setSize(width, height);
-    camera.aspect = width / height;
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    camera.aspect = container.clientWidth / container.clientHeight;
     camera.updateProjectionMatrix();
-    fitOverview(camera, centre);
   }
   fitToContainer();
   window.addEventListener('resize', fitToContainer);
 
-  let firstFrame = true;
-  renderer.setAnimationLoop(() => {
-    renderer.render(scene, camera);
-    if (firstFrame) {
-      firstFrame = false;
-      // Browser tests wait for this mark before they check the page.
-      container.dataset.view = 'ready';
-    }
-  });
+  return {
+    camera,
+    start(onFrame) {
+      const clock = new THREE.Clock();
+      let firstFrame = true;
+      renderer.setAnimationLoop(() => {
+        onFrame(Math.min(clock.getDelta(), longestFrameSeconds));
+        renderer.render(scene, camera);
+        if (firstFrame) {
+          firstFrame = false;
+          // Browser tests wait for this mark before they check the page.
+          container.dataset.view = 'ready';
+        }
+      });
+    },
+  };
 }

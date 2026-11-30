@@ -28,9 +28,10 @@ function buildFlag(parent: THREE.Object3D, b: Base, colour: string): void {
     height,
     z,
   ]);
-  const cloth = new THREE.BoxGeometry(flagSize.length, flagSize.height, flagSize.thickness);
+  // The cloth sticks out to the north, so players coming from either base see its face.
+  const cloth = new THREE.BoxGeometry(flagSize.thickness, flagSize.height, flagSize.length);
   const clothY = height - flagSize.height / 2 - 0.1;
-  solid(parent, cloth, colour, [x + flagSize.length / 2, clothY, z]);
+  solid(parent, cloth, colour, [x, clothY, z - flagSize.length / 2]);
 }
 
 function buildFlagCircle(parent: THREE.Object3D, centre: Point, colour: string): void {

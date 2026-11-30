@@ -30,3 +30,22 @@ body {
   text-shadow: 0 2px 6px rgb(0 0 0 / 40%);
   pointer-events: none;
 }
+
+.hint {
+  position: fixed;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 55%);
+  color: #ffffff;
+  font-size: 1.1rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hint[hidden] {
+  display: none;
+}

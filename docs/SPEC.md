@@ -552,6 +552,12 @@ them after he plays the game.
 | Speeds: soldier, medic, leader, gunner | 5.0, 4.5, 4.0, 3.5 steps per second | Starting value (order set by James) |
 | Jump height | 1.3 steps | Starting value |
 | Ladder climb time | 2 seconds | Starting value |
+| Ladder reach (how close to start a climb) | 0.8 steps | Starting value |
+| Character body: radius, height, eye height | 0.35, 1.8, 1.6 steps | Starting value |
+| Step up without jumping | 0.4 steps | Starting value |
+| Gravity (jumps and paintballs) | 9.8 steps per second per second | Starting value |
+| Mouse turn | 0.0025 radians per pixel | Starting value |
+| Most look up or down | 85 degrees | Starting value |
 | Gun shots per second | See 5.1 | Starting value |
 | Gun spread | See 5.1 | Starting value |
 | Paintball speed | 40 steps per second | Starting value |
