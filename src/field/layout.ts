@@ -9,6 +9,9 @@ import { base, field, flag, obstacleSizes, river, tower } from '../settings';
 
 export type TeamName = 'red' | 'blue';
 
+/** Both teams, in order. */
+export const teams: readonly TeamName[] = ['red', 'blue'];
+
 /** The x step where each area starts and ends, west to east (SPEC 4.1). */
 export const areaBorders = (() => {
   const lengths = field.areaLengthsSteps;
