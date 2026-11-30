@@ -192,8 +192,10 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
     >
     > When a grenade lands, it goes off 3 seconds later. When it goes off:
     >
-    > - If you are standing on top of it or right next to it, you lose 35% health.
-    > - If you are standing close to it, you lose 25% health.
+    > - If you are standing on top of it or right next to it (0 to 3 steps away),
+    >   you lose 35% health.
+    > - If you are standing close to it (4 to 5 steps away), you lose 25% health.
+    > - If you are more than 5 steps away, it does not hurt you.
     >
     > If your grenade hits your own team, it does no damage and your team does not
     > lose any points.
@@ -206,6 +208,10 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
     >
     > If a character who gives items is frozen, you cannot get items from them while
     > they are frozen. This is the same for every character who gives items.
+    >
+    > You can get items from the same character once every 1.5 minutes. This is the
+    > same for every character who gives items: the medic, the soldiers and the
+    > support gunner.
 
 28. Should paint stay on walls, floors and players after it hits them?
 
@@ -294,7 +300,8 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 
     > You can jump over everything except the bushes.
     >
-    > You can hide in the bushes. The enemy can't see you until you fire.
+    > You can hide in the bushes. The enemy can't see you until you fire. Once you
+    > fire, the enemy can see you all the time, until you go into a different bush.
 
 41. Are there any other things on the field? (For example: towers, tunnels, water, or
     a river.)
