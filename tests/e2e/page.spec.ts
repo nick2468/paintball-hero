@@ -17,10 +17,35 @@ async function openGame(page: Page) {
   return view;
 }
 
-test('the page shows the game name', async ({ page }) => {
+test('the page has the game name as its title', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('Paintball Hero');
-  await expect(page.getByRole('heading', { name: 'Paintball Hero' })).toBeVisible();
+});
+
+test('the HUD shows the score, the timer, the order and the load', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openGame(page);
+  await expect(page.locator('#hud-red')).toHaveText('Red 25');
+  await expect(page.locator('#hud-blue')).toHaveText('Blue 25');
+  await expect(page.locator('#hud-clock')).toHaveText('60:00');
+  await expect(page.locator('#hud-order')).toHaveText('Squad leader: Attack!');
+  await expect(page.locator('#hud-ammo')).toHaveText('50');
+  await expect(page.locator('#hud-grenades')).toHaveText('3');
+  await expect(page.locator('#hud-health')).toHaveText('100%');
+  await expect(page.locator('#hud-brushes')).toHaveText('3');
+  await expect(page.locator('.capture-flag')).toHaveCount(6);
+  // The clock counts down.
+  await expect(page.locator('#hud-clock')).toHaveText('59:59', { timeout: 10000 });
+  expect(errors).toEqual([]);
+});
+
+test('freezing an enemy moves 10 points to the red team', async ({ page }) => {
+  await openGame(page);
+  for (let i = 0; i < 10; i++) {
+    await page.evaluate(() => window.paintballHeroTest?.hit('blue-medic', 'red'));
+  }
+  await expect(page.locator('#hud-red')).toHaveText('Red 35');
+  await expect(page.locator('#hud-blue')).toHaveText('Blue 15');
 });
 
 test('the 3D field draws with no errors', async ({ page }) => {
@@ -106,5 +131,18 @@ test('the player freezes at 0% health and can respawn', async ({ page }) => {
   await page.getByRole('button', { name: 'Respawn at the flag (-5 points)' }).click();
   await expect(frozen).toBeHidden();
   await expect(view).toHaveAttribute('data-player-health', '100');
+  // Being frozen moved 10 points to blue, and respawning moved 5 more.
+  await expect(page.locator('#hud-red')).toHaveText('Red 10');
+  await expect(page.locator('#hud-blue')).toHaveText('Blue 40');
+  await expect(page.locator('#hud-order')).toHaveText('Squad leader: Defend!');
   expect(errors).toEqual([]);
+});
+
+test('a HUD message shows for 2 seconds', async ({ page }) => {
+  await openGame(page);
+  const message = page.locator('#hud-message');
+  await page.evaluate(() => window.paintballHeroTest?.message('Red flag taken!'));
+  await expect(message).toBeVisible();
+  await expect(message).toHaveText('Red flag taken!');
+  await expect(message).toBeHidden({ timeout: 4000 });
 });

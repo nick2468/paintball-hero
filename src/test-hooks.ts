@@ -18,6 +18,8 @@ export interface TestHooks {
   place(id: string, x: number, z: number): void;
   /** Hits a character with a paintball from a team, as if it had flown into them. */
   hit(id: string, team: TeamName): void;
+  /** Shows a HUD message. */
+  message(text: string): void;
 }
 
 declare global {
@@ -30,6 +32,7 @@ export function addTestHooks(
   get: () => GameState,
   set: (state: GameState) => void,
   hit: (id: string, team: TeamName) => void,
+  message: (text: string) => void,
 ): void {
   if (!import.meta.env.DEV) return;
   window.paintballHeroTest = {
@@ -52,5 +55,6 @@ export function addTestHooks(
       });
     },
     hit,
+    message,
   };
 }
