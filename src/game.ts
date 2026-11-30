@@ -3,11 +3,16 @@
 // so tests can check it.
 
 import { makeTeams } from './characters/roster';
+import { type Grenade, moveGrenades } from './combat/grenades';
 import { fly, type Paintball } from './combat/paintballs';
 import type { GameEvent } from './events';
 import {
+  aimedTeammate,
+  applyBurst,
   applyHit,
+  atAmmoBox,
   type Fighter,
+  healedByMedic,
   newFighter,
   playerActs,
   type PlayerInput,
@@ -23,6 +28,7 @@ import {
   spawnPointFor,
   updateFlags,
 } from './flags';
+import { askGiver, giftKey, medicsHeal } from './items';
 import { facing } from './movement';
 import { losePointsFor, type Score, startingScore } from './points';
 import { body } from './settings';
@@ -42,6 +48,11 @@ export interface GameState {
   readonly pickUpSeconds: Readonly<Record<string, number>>;
   /** The team that made 3 captures, or null while the game goes on. */
   readonly winner: TeamName | null;
+  readonly grenades: readonly Grenade[];
+  /** When each giver last gave each receiver something (SPEC 7.2). See giftKey. */
+  readonly giftTimes: Readonly<Record<string, number>>;
+  /** How long a medic has been healing each frozen character (SPEC 6). */
+  readonly medicHealSeconds: Readonly<Record<string, number>>;
 }
 
 export function newGame(): GameState {
@@ -54,6 +65,9 @@ export function newGame(): GameState {
     flags: flagsAtHome,
     pickUpSeconds: {},
     winner: null,
+    grenades: [],
+    giftTimes: {},
+    medicHealSeconds: {},
   };
 }
 
@@ -77,6 +91,60 @@ function runners(fighters: readonly Fighter[]): FlagRunner[] {
   }));
 }
 
+/** The player asks the teammate they aim at for items (SPEC 7.2). */
+function playerAsks(
+  fighters: readonly Fighter[],
+  giftTimes: Readonly<Record<string, number>>,
+  time: number,
+  events: GameEvent[],
+): { fighters: readonly Fighter[]; giftTimes: Readonly<Record<string, number>> } {
+  const me = fighters.find((f) => f.info.isPlayer);
+  const giver = me && !me.status.frozen ? aimedTeammate(me, fighters) : null;
+  if (!me || !giver) return { fighters, giftTimes };
+  const key = giftKey(me.info.id, giver.info.id);
+  const asked = { id: giver.info.id, job: giver.info.job, frozen: giver.status.frozen };
+  const result = askGiver(me.load, asked, giftTimes[key], time);
+  events.push({ kind: 'asked', characterId: me.info.id, giverJob: giver.info.job, result });
+  if (result.kind !== 'given') return { fighters, giftTimes };
+  return {
+    fighters: fighters.map((f) => (f === me ? { ...f, load: result.load } : f)),
+    giftTimes: { ...giftTimes, [key]: time },
+  };
+}
+
+/** Grenades fly, land and burst. Bursts hurt enemies nearby (SPEC 5.4). */
+function grenadesBurst(
+  grenades: readonly Grenade[],
+  fighters: readonly Fighter[],
+  seconds: number,
+  events: GameEvent[],
+): { grenades: Grenade[]; fighters: readonly Fighter[] } {
+  const { live, bursts } = moveGrenades(grenades, seconds);
+  let after = fighters;
+  for (const burst of bursts) {
+    events.push({ kind: 'burst', at: burst.at, team: burst.team });
+    after = after.map((f) => applyBurst(f, burst, events));
+  }
+  return { grenades: live, fighters: after };
+}
+
+/** Medics heal frozen teammates near them (SPEC 6). */
+function medicsAtWork(
+  healSeconds: Readonly<Record<string, number>>,
+  fighters: readonly Fighter[],
+  seconds: number,
+  events: GameEvent[],
+): { medicHealSeconds: Record<string, number>; fighters: readonly Fighter[] } {
+  const patients = runners(fighters).map((r, i) => ({
+    ...r,
+    isMedic: fighters[i]?.info.role === 'medic',
+  }));
+  const { healSeconds: medicHealSeconds, healed } = medicsHeal(healSeconds, patients, seconds);
+  for (const id of healed) events.push({ kind: 'healed', characterId: id });
+  const after = fighters.map((f) => (healed.includes(f.info.id) ? healedByMedic(f) : f));
+  return { medicHealSeconds, fighters: after };
+}
+
 /** Moves the game on by a short time. AI players stand still until phase 9. */
 export function update(
   state: GameState,
@@ -87,15 +155,18 @@ export function update(
   if (state.winner) return { state, events: [] }; // The game is over.
   const time = state.time + seconds;
   const events: GameEvent[] = [];
-  const newBalls: Paintball[] = [];
-  let fighters = state.fighters.map((f) => {
+  const thrown = { paintballs: [] as Paintball[], grenades: [] as Grenade[] };
+  let fighters: readonly Fighter[] = state.fighters.map((f) => {
     if (!f.info.isPlayer) return f;
-    const mayShoot = carriedFlag(state.flags, f.info.id) === null;
-    return playerActs(f, input, mayShoot, time, seconds, random, events, newBalls);
+    const rules = { carryingFlag: carriedFlag(state.flags, f.info.id) !== null };
+    return playerActs(f, input, rules, time, seconds, random, events, thrown);
   });
+  fighters = fighters.map(atAmmoBox);
+  let giftTimes = state.giftTimes;
+  if (input.ask) ({ fighters, giftTimes } = playerAsks(fighters, giftTimes, time, events));
 
   const targets = fighters.map(targetOf);
-  const { flying, landed } = fly([...state.paintballs, ...newBalls], seconds, targets);
+  const { flying, landed } = fly([...state.paintballs, ...thrown.paintballs], seconds, targets);
   for (const { ball, at, characterId } of landed) {
     events.push({ kind: 'splat', at, team: ball.team, characterId });
     if (characterId) {
@@ -104,6 +175,9 @@ export function update(
       );
     }
   }
+  const burst = grenadesBurst([...state.grenades, ...thrown.grenades], fighters, seconds, events);
+  const healing = medicsAtWork(state.medicHealSeconds, burst.fighters, seconds, events);
+  fighters = healing.fighters;
 
   const before = { ...state, score: scored(state.score, events) };
   const flagged = updateFlags(before, runners(fighters), seconds);
@@ -116,6 +190,9 @@ export function update(
       time,
       fighters,
       paintballs: flying,
+      grenades: burst.grenades,
+      giftTimes,
+      medicHealSeconds: healing.medicHealSeconds,
       winner: won?.kind === 'won' ? won.team : null,
     },
     events,

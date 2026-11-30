@@ -3,11 +3,18 @@
 // locked to the game, and the left mouse button shoots, the same as the shoot key.
 // Click the game to lock the mouse. Esc unlocks it.
 
-import { type Action, defaultKeys, mouse } from './settings';
+import { type Action, defaultKeys, givers, mouse } from './settings';
 
 export interface Controls {
   /** True while the key for this action is held down. */
   held(action: Action): boolean;
+  /** True once for each press of the key for this action, then false until the next press. */
+  takePress(action: Action): boolean;
+  /**
+   * True once when the key for this action is pressed twice quickly (SPEC 7.2: the ask
+   * key, within the double-press time), then false until the next double press.
+   */
+  takeDoublePress(action: Action): boolean;
   /** Where the player is looking: yaw turns left and right, pitch looks up and down. */
   readonly look: { yaw: number; pitch: number };
   /** True while the mouse is locked to the game. */
@@ -25,6 +32,9 @@ export function startControls(target: HTMLElement, startYaw: number): Controls {
     actionForKey.set(key, action as Action);
   }
   const heldActions = new Set<Action>();
+  const presses = new Set<Action>();
+  const doublePresses = new Set<Action>();
+  const lastPressAt = new Map<Action, number>();
   const look = { yaw: startYaw, pitch: 0 };
   const mostPitch = (mouse.mostLookUpDownDegrees * Math.PI) / 180;
 
@@ -33,6 +43,15 @@ export function startControls(target: HTMLElement, startYaw: number): Controls {
     if (!action) return;
     heldActions.add(action);
     event.preventDefault(); // Stops Space from scrolling the page.
+    if (event.repeat) return; // A key held down repeats. That is not a new press.
+    presses.add(action);
+    const now = event.timeStamp / 1000;
+    if (now - (lastPressAt.get(action) ?? -Infinity) <= givers.askDoublePressSeconds) {
+      doublePresses.add(action);
+      lastPressAt.delete(action); // A third press starts a new pair.
+    } else {
+      lastPressAt.set(action, now);
+    }
   });
   window.addEventListener('keyup', (event) => {
     const action = actionForKey.get(event.code);
@@ -67,6 +86,8 @@ export function startControls(target: HTMLElement, startYaw: number): Controls {
 
   return {
     held: (action) => heldActions.has(action) || (action === 'shoot' && mouseShooting),
+    takePress: (action) => presses.delete(action),
+    takeDoublePress: (action) => doublePresses.delete(action),
     look,
     locked,
     unlock: () => {

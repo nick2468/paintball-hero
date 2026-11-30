@@ -50,12 +50,31 @@ export function hitByPaintball(target: Status, targetTeam: TeamName, splash: Spl
   return loseHealth(withSplash(target, splash), health.lostPerPaintballHit);
 }
 
+/**
+ * A grenade bursts near a character (SPEC 5.4). An enemy's grenade takes the given health
+ * and leaves paint. A teammate's grenade does nothing at all: no health and no points.
+ */
+export function hitByGrenade(
+  target: Status,
+  targetTeam: TeamName,
+  splash: Splash,
+  amount: number,
+): HitResult {
+  if (splash.team === targetTeam || amount <= 0) return { kind: 'none', status: target };
+  return loseHealth(withSplash(target, splash), amount);
+}
+
 /** Takes some health. Health never goes below 0. At 0, the character freezes. */
 export function loseHealth(target: Status, amount: number): HitResult {
   if (target.frozen) return { kind: 'none', status: target };
   const left = Math.max(0, target.health - amount);
   const status = { ...target, health: left, frozen: left === 0 };
   return { kind: left === 0 ? 'froze' : 'hurt', status };
+}
+
+/** Health after a brush, with the paint cleaned off (SPEC 7.1). */
+export function brushedStatus(target: Status, newHealth: number): Status {
+  return { ...target, health: newHealth, paint: [] };
 }
 
 /** Full health and clean of paint, as after a respawn or a medic's heal (SPEC 6). */

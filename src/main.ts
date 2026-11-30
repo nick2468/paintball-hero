@@ -5,7 +5,8 @@ import './style.css';
 import { showFrozenLook } from './characters/frost';
 import { buildCharacter, type CharacterModel } from './characters/model';
 import { buildViewmodel } from './characters/viewmodel';
-import { FlyingPaint, showPaintOn, Splashes } from './combat/paint-view';
+import { GrenadeView } from './combat/grenade-view';
+import { burstSize, FlyingPaint, showPaintOn, Splashes } from './combat/paint-view';
 import type { Point3 } from './combat/rays';
 import { startFrameCounter } from './fps';
 import { FlagView } from './field/flag-view';
@@ -26,9 +27,19 @@ import { makeFrozenScreen } from './screens/frozen';
 import { makeHud } from './screens/hud';
 import { byId } from './screens/page';
 import { orderFor, secondsLeft } from './points';
-import { loudnessAt, playCheer, playClick, playShot, playSplat, startSound } from './sound';
+import {
+  loudnessAt,
+  playBurst,
+  playCheer,
+  playClick,
+  playShot,
+  playSplat,
+  startSound,
+} from './sound';
 import { addTestHooks } from './test-hooks';
-import { flag, movement } from './settings';
+import type { Job } from './characters/roster';
+import type { AskResult } from './items';
+import { brush, flag, movement } from './settings';
 import { createView } from './view';
 
 const container = byId('view');
@@ -57,6 +68,32 @@ view.camera.add(viewmodel.object);
 const flyingPaint = new FlyingPaint(view.scene);
 const splashes = new Splashes(view.scene);
 const flagView = new FlagView(view.scene);
+const grenadeView = new GrenadeView(view.scene);
+
+/** Each giver's name, for messages. */
+const giverName: Readonly<Record<Job, string>> = {
+  squadLeader: 'Squad leader',
+  grenadeSoldier: 'Grenade soldier',
+  ammoSoldier: 'Ammo soldier',
+  thirdSoldier: 'Soldier',
+  medic: 'Medic',
+  supportGunner: 'Support gunner',
+};
+
+/** The message for asking a giver (SPEC 10.3). Getting the item needs no message. */
+function askMessage(giver: Job, result: AskResult): string | null {
+  switch (result.kind) {
+    case 'frozen':
+      return `${giverName[giver]} is frozen`;
+    case 'wait':
+      return `Wait ${result.seconds}s`;
+    case 'full':
+      return 'You are full';
+    case 'given':
+    case 'givesNothing':
+      return null;
+  }
+}
 
 /** A team's name, with a capital letter, for messages. */
 const teamName: Readonly<Record<TeamName, string>> = { red: 'Red', blue: 'Blue' };
@@ -114,8 +151,22 @@ function show(events: readonly GameEvent[]): void {
         // The end screen comes in phase 10. Until then, the game stops with a message.
         hud.message(`${teamName[e.team]} wins!`);
         break;
+      case 'burst':
+        playBurst(loudnessAt(distanceToPlayer(e.at)));
+        splashes.add(e.at, e.team, burstSize);
+        break;
+      case 'asked': {
+        const text = askMessage(e.giverJob, e.result);
+        if (text) hud.message(text);
+        break;
+      }
+      case 'healed':
+        if (e.characterId === you.id) frozenScreen.hide();
+        break;
       case 'friendlyPaint':
       case 'flagPickedUp':
+      case 'threw':
+      case 'brushed':
         break;
     }
   }
@@ -137,12 +188,13 @@ container.dataset.characters = String(game.fighters.length);
 container.dataset.characterModels = String(models.size);
 
 /**
- * How full the progress ring is (SPEC 10.2): while the player waits in the enemy flag
- * circle, or climbs a ladder. Null hides the ring.
+ * How full the progress ring is (SPEC 10.2): while the player uses a brush, waits in the
+ * enemy flag circle, or climbs a ladder. Null hides the ring.
  */
 function progressRing(me: Fighter): number | null {
   const waited = game.pickUpSeconds[me.info.id];
   if (waited !== undefined && waited > 0) return waited / flag.pickUpSeconds;
+  if (me.brushing) return 1 - me.brushing.secondsLeft / brush.useSeconds;
   const climb = me.mover.climb;
   if (climb) return climb.elapsedSeconds / movement.ladderClimbSeconds;
   return null;
@@ -161,6 +213,9 @@ view.start((seconds) => {
         right: controls.held('moveRight'),
         jump: controls.held('jump'),
         shoot: controls.held('shoot'),
+        throwGrenade: controls.takePress('throwGrenade'),
+        useBrush: controls.takePress('useBrush'),
+        ask: controls.takeDoublePress('askGiver'),
         yaw: look.yaw,
         pitch: look.pitch,
       },
@@ -178,6 +233,7 @@ view.start((seconds) => {
     showFrozenLook(model.object, f.status.frozen, true);
   }
   flyingPaint.show(game.paintballs);
+  grenadeView.show(game.grenades, game.time);
   flagView.show(game.flags, (id) => {
     const holder = game.fighters.find((f) => f.info.id === id);
     return (

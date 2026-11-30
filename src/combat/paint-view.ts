@@ -14,6 +14,8 @@ const paintballRadius = 0.035;
 const mostFlying = 300;
 const splashSeconds = 0.4;
 const splashSize = 0.35;
+/** A grenade burst is a much bigger splash (SPEC 5.4). */
+export const burstSize = 3;
 const splashOnCharacterSize = 0.07;
 
 /** Paintballs in flight: one shared mesh for each team, drawn many times. */
@@ -52,6 +54,7 @@ export class FlyingPaint {
 
 interface Burst {
   readonly mesh: THREE.Mesh;
+  readonly size: number;
   age: number;
 }
 
@@ -62,13 +65,14 @@ export class Splashes {
 
   constructor(private readonly scene: THREE.Scene) {}
 
-  add(at: Point3, team: TeamName): void {
+  /** Adds a splash. "size" is how big it grows, in steps. */
+  add(at: Point3, team: TeamName, size = splashSize): void {
     // Each splash has its own material, because each one fades on its own.
     const look = new THREE.MeshBasicMaterial({ color: palette[team], transparent: true });
     const mesh = new THREE.Mesh(this.shape, look);
     mesh.position.set(at.x, at.y, at.z);
     this.scene.add(mesh);
-    this.bursts.push({ mesh, age: 0 });
+    this.bursts.push({ mesh, size, age: 0 });
   }
 
   update(seconds: number): void {
@@ -84,9 +88,9 @@ export class Splashes {
         continue;
       }
       burst.mesh.scale.set(
-        splashSize * (0.4 + t),
-        splashSize * (0.4 + t) * 0.6,
-        splashSize * (0.4 + t),
+        burst.size * (0.4 + t),
+        burst.size * (0.4 + t) * 0.6,
+        burst.size * (0.4 + t),
       );
       (burst.mesh.material as THREE.MeshBasicMaterial).opacity = 1 - t;
     }

@@ -5,6 +5,7 @@ import { areaBorders, bases, flagCircleRadius, type TeamName, teams } from './fi
 import { distance, type Point } from './geometry';
 import { flagPointsBack, losePointsFor, otherTeam, type Score } from './points';
 import { flag, game } from './settings';
+import { reached } from './timing';
 
 /** Where a flag is. "pointsMoved" is how many points moved when it left its pole. */
 export type FlagState =
@@ -21,12 +22,6 @@ export type FlagState =
 export type Flags = Readonly<Record<TeamName, FlagState>>;
 
 export const flagsAtHome: Flags = { red: { where: 'pole' }, blue: { where: 'pole' } };
-
-/**
- * Adding up many small frame times leaves tiny rounding errors, such as 9.9999999 instead
- * of 10. Times this close to a limit count as reaching it.
- */
-const roundingError = 1e-6;
 
 /** What the flag rules need to know about each character. */
 export interface FlagRunner {
@@ -124,7 +119,7 @@ export function updateFlags(
     }
     // Nobody picked it up in time, so it goes back to its pole, and the points go back.
     const groundSeconds = f.groundSeconds + seconds;
-    if (groundSeconds >= flag.droppedGoesHomeSeconds - roundingError) sendHome(team, f.pointsMoved);
+    if (reached(groundSeconds, flag.droppedGoesHomeSeconds)) sendHome(team, f.pointsMoved);
     else flags[team] = { ...f, groundSeconds };
   }
 
@@ -139,7 +134,7 @@ export function updateFlags(
       inFlagCircle(enemyFlag, r.position);
     if (!waiting) continue;
     const total = (round.pickUpSeconds[r.id] ?? 0) + seconds;
-    if (total >= flag.pickUpSeconds - roundingError) {
+    if (reached(total, flag.pickUpSeconds)) {
       const taken = losePointsFor(score, enemyFlag, 'flagTaken');
       score = taken.score;
       flags[enemyFlag] = { where: 'carried', carrierId: r.id, pointsMoved: taken.moved };

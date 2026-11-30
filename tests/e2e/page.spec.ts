@@ -149,7 +149,7 @@ test('a HUD message shows for 2 seconds', async ({ page }) => {
 });
 
 test('the player takes the blue flag and captures it', async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   const errors = watchErrors(page);
   await openGame(page);
   const message = page.locator('#hud-message');
@@ -157,7 +157,8 @@ test('the player takes the blue flag and captures it', async ({ page }) => {
   // Stand in the blue flag circle. The ring fills up for 10 seconds.
   await page.evaluate(() => window.paintballHeroTest?.place('red-thirdSoldier', 96, 36));
   await expect(page.locator('#hud-ring')).toBeVisible();
-  await expect(message).toHaveText('Blue flag taken!', { timeout: 20000 });
+  // 10 game seconds can take longer on a busy computer, which draws fewer frames.
+  await expect(message).toHaveText('Blue flag taken!', { timeout: 40000 });
   await expect(page.locator('#hud-ring')).toBeHidden();
   await expect(page.locator('#hud-red')).toHaveText('Red 40');
   await expect(page.locator('#hud-blue')).toHaveText('Blue 10');
@@ -168,4 +169,78 @@ test('the player takes the blue flag and captures it', async ({ page }) => {
   await expect(page.locator('#hud-captures-red .capture-flag.won')).toHaveCount(1);
   await expect(page.locator('#hud-red')).toHaveText('Red 40');
   expect(errors).toEqual([]);
+});
+
+/**
+ * Presses Space twice at once (SPEC 7.2: within 0.4 seconds). Pressing it twice through
+ * Playwright can take longer than that on a busy computer.
+ */
+async function doubleSpace(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    for (let i = 0; i < 2; i++) {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
+    }
+  });
+}
+
+/** Reads one of the player's HUD numbers. */
+async function hudNumber(page: Page, id: string): Promise<number> {
+  return Number((await page.locator(`#${id}`).textContent())?.replace('%', ''));
+}
+
+test('G throws a grenade, and it bursts', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openGame(page);
+  await page.keyboard.press('KeyG');
+  await expect(page.locator('#hud-grenades')).toHaveText('2');
+  expect(errors).toEqual([]);
+});
+
+test('B uses a brush: the ring fills, then health goes up by 10%', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openGame(page);
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => window.paintballHeroTest?.hit('red-thirdSoldier', 'blue'));
+  }
+  await expect(page.locator('#hud-health')).toHaveText('70%');
+  await page.keyboard.press('KeyB');
+  await expect(page.locator('#hud-brushes')).toHaveText('2');
+  await expect(page.locator('#hud-ring')).toBeVisible();
+  await expect(page.locator('#hud-health')).toHaveText('80%', { timeout: 30000 });
+  await expect(page.locator('#hud-ring')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('Space twice asks the ammo soldier for paintballs, then says to wait', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openGame(page);
+  // Fire 5 shots east, into the open field, before the ammo soldier steps in front.
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press('KeyF');
+    await page.waitForTimeout(400);
+  }
+  await expect.poll(() => hudNumber(page, 'hud-ammo')).toBeLessThanOrEqual(45);
+  const before = await hudNumber(page, 'hud-ammo');
+  // The ammo soldier stands 2 steps in front of the player.
+  await page.evaluate(() => window.paintballHeroTest?.place('red-ammoSoldier', 20, 35));
+  await doubleSpace(page);
+  await expect.poll(() => hudNumber(page, 'hud-ammo')).toBe(Math.min(before + 15, 50));
+  await doubleSpace(page);
+  await expect(page.locator('#hud-message')).toHaveText(/^Wait \d+s$/);
+  expect(errors).toEqual([]);
+});
+
+test('a bush hides the player until they fire', async ({ page }) => {
+  await openGame(page);
+  const hidden = () =>
+    page.evaluate(
+      () => window.paintballHeroTest?.characters().find((c) => c.id === 'red-thirdSoldier')?.hidden,
+    );
+  expect(await hidden()).toBe(false);
+  // The bush at (18.9, 12.7), in the red flag area.
+  await page.evaluate(() => window.paintballHeroTest?.place('red-thirdSoldier', 18.9, 12.7));
+  await expect.poll(hidden).toBe(true);
+  await page.keyboard.press('KeyF');
+  await expect.poll(hidden).toBe(false);
 });

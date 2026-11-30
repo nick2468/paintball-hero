@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  type Fighter,
   fighter,
+  type GameEvent,
   type GameState,
   newGame,
+  paintHit,
   type PlayerInput,
   respawn,
   update,
@@ -20,6 +23,9 @@ const idle: PlayerInput = {
   yaw: east,
   pitch: 0,
   shoot: false,
+  throwGrenade: false,
+  useBrush: false,
+  ask: false,
 };
 const noStray = () => 0;
 const frame = 1 / 60;
@@ -191,5 +197,95 @@ describe('the game and the flags', () => {
     expect(r.events).toContainEqual({ kind: 'capture', team: 'red' });
     expect(r.state.winner).toBe('red');
     expect(r.state.captures.red).toBe(3);
+  });
+});
+
+/** Runs the game for a while with the same input, and collects the events. */
+function play(state: GameState, input: Partial<PlayerInput>, seconds: number) {
+  let s = state;
+  const events: GameEvent[] = [];
+  for (let t = 0; t < seconds - 1e-9; t += frame) {
+    const r = update(s, { ...idle, ...input }, frame, noStray);
+    s = r.state;
+    events.push(...r.events);
+  }
+  return { state: s, events };
+}
+
+/** Changes the player. */
+function withPlayer(state: GameState, change: (f: Fighter) => Fighter): GameState {
+  return { ...state, fighters: state.fighters.map((f) => (f.info.isPlayer ? change(f) : f)) };
+}
+
+describe('the game and items', () => {
+  it('gives 15 paintballs when the player asks the ammo soldier they aim at', () => {
+    let g = place(newGame(), 'red-ammoSoldier', 20, 35);
+    g = withPlayer(g, (f) => ({ ...f, load: { ...f.load, paintballs: 10 } }));
+    const r = update(g, { ...idle, ask: true }, frame, noStray);
+    expect(fighter(r.state, playerId).load.paintballs).toBe(25);
+    const again = update(r.state, { ...idle, ask: true }, frame, noStray);
+    expect(again.events).toContainEqual(
+      expect.objectContaining({ kind: 'asked', result: expect.objectContaining({ kind: 'wait' }) }),
+    );
+  });
+
+  it('gives nothing when the player aims at nobody', () => {
+    const r = update(newGame(), { ...idle, ask: true }, frame, noStray);
+    expect(r.events.filter((e) => e.kind === 'asked')).toHaveLength(0);
+  });
+
+  it('fills paintballs at the red ammo box', () => {
+    let g = withPlayer(newGame(), (f) => ({ ...f, load: { ...f.load, paintballs: 4 } }));
+    g = place(g, playerId, bases.red.ammoBox.x - 1, bases.red.ammoBox.z);
+    expect(fighter(update(g, idle, frame).state, playerId).load.paintballs).toBe(50);
+  });
+
+  it('a brush heals 10% after 5 seconds and cleans the paint', () => {
+    let g = newGame();
+    for (let i = 0; i < 4; i++) g = paintHit(g, playerId, 'blue').state;
+    const started = update(g, { ...idle, useBrush: true }, frame, noStray).state;
+    expect(fighter(started, playerId).load.brushes).toBe(2);
+    expect(fighter(started, playerId).brushing).not.toBeNull();
+    const done = play(started, {}, 5);
+    const me = fighter(done.state, playerId);
+    expect(me.status.health).toBe(70);
+    expect(me.status.paint).toHaveLength(0);
+    expect(done.events).toContainEqual({ kind: 'brushed', characterId: playerId });
+  });
+
+  it('cannot shoot or throw while using a brush', () => {
+    let g = paintHit(newGame(), playerId, 'blue').state;
+    g = update(g, { ...idle, useBrush: true }, frame, noStray).state;
+    const r = update(g, { ...idle, shoot: true, throwGrenade: true }, frame, noStray);
+    expect(r.events.filter((e) => e.kind === 'shot' || e.kind === 'threw')).toHaveLength(0);
+  });
+
+  it('a grenade thrown at enemies takes their health 3 seconds after it lands', () => {
+    // The player throws east, flat. Stand 2 blue soldiers where it lands.
+    let g = newGame();
+    const thrown = update(g, { ...idle, throwGrenade: true }, frame, noStray);
+    expect(fighter(thrown.state, playerId).load.grenades).toBe(2);
+    const landed = play(thrown.state, {}, 2);
+    const at = landed.state.grenades[0]?.position;
+    if (!at) throw new Error('The grenade has not landed');
+    g = place(landed.state, 'blue-medic', at.x + 1, at.z);
+    g = place(g, 'blue-squadLeader', at.x + 4, at.z);
+    g = place(g, 'blue-supportGunner', at.x + 8, at.z);
+    const done = play(g, {}, 3);
+    expect(done.events.some((e) => e.kind === 'burst')).toBe(true);
+    expect(fighter(done.state, 'blue-medic').status.health).toBe(65);
+    expect(fighter(done.state, 'blue-squadLeader').status.health).toBe(75);
+    expect(fighter(done.state, 'blue-supportGunner').status.health).toBe(100);
+  });
+
+  it('a medic heals a frozen teammate within 2 steps after 3 seconds', () => {
+    let g = newGame();
+    for (let i = 0; i < 10; i++) g = paintHit(g, playerId, 'blue').state;
+    g = place(g, 'red-medic', bases.red.normalSpawn.x + 1.5, bases.red.normalSpawn.z);
+    const r = play(g, {}, 3.1);
+    const me = fighter(r.state, playerId);
+    expect(me.status).toEqual({ health: 100, frozen: false, paint: [] });
+    expect(me.load).toEqual(fighter(g, playerId).load);
+    expect(r.events).toContainEqual({ kind: 'healed', characterId: playerId });
   });
 });

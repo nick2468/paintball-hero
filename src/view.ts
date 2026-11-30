@@ -75,10 +75,11 @@ export function createView(container: HTMLElement): View {
     scene,
     camera,
     start(onFrame) {
-      const clock = new THREE.Clock();
+      const timer = new THREE.Timer();
       let firstFrame = true;
       renderer.setAnimationLoop(() => {
-        onFrame(Math.min(clock.getDelta(), longestFrameSeconds));
+        timer.update();
+        onFrame(Math.min(timer.getDelta(), longestFrameSeconds));
         renderer.render(scene, camera);
         if (firstFrame) {
           firstFrame = false;
