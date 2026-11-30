@@ -1,8 +1,10 @@
 // Things that happen in a game. Sounds, pictures, the HUD and points all react to them.
 
+import type { Job } from './characters/roster';
 import type { Point3 } from './combat/rays';
 import type { TeamName } from './field/layout';
 import type { FlagEvent } from './flags';
+import type { AskResult } from './items';
 
 export type GameEvent =
   | { readonly kind: 'shot'; readonly characterId: string; readonly at: Point3 }
@@ -21,4 +23,14 @@ export type GameEvent =
     }
   | { readonly kind: 'friendlyPaint'; readonly shooterTeam: TeamName }
   | { readonly kind: 'respawned'; readonly characterId: string; readonly team: TeamName }
+  | { readonly kind: 'threw'; readonly characterId: string }
+  | { readonly kind: 'burst'; readonly at: Point3; readonly team: TeamName }
+  | { readonly kind: 'brushed'; readonly characterId: string }
+  | { readonly kind: 'healed'; readonly characterId: string }
+  | {
+      readonly kind: 'asked';
+      readonly characterId: string;
+      readonly giverJob: Job;
+      readonly result: AskResult;
+    }
   | FlagEvent;

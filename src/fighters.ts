@@ -3,20 +3,26 @@
 
 import { fullLoad, type Character, type Load } from './characters/roster';
 import {
+  brushedStatus,
   type HitResult,
   healedStatus,
+  hitByGrenade,
   hitByPaintball,
   type Splash,
   type Status,
 } from './combat/health';
-import { launch, type Paintball, type Target } from './combat/paintballs';
-import type { Point3 } from './combat/rays';
+import { type Burst, burstDamage, type Grenade, throwGrenade } from './combat/grenades';
+import { aimDirection, launch, type Paintball, type Target } from './combat/paintballs';
+import { type Point3, segmentHitsCylinder } from './combat/rays';
+import { afterFiring, type GaveAwayIn } from './hiding';
+import { type Brushing, canStartBrush, healedByBrush, refillAtAmmoBox, startBrush } from './items';
 import { pullTrigger, restingTrigger, type TriggerState } from './combat/trigger';
 import type { GameEvent } from './events';
 import type { TeamName } from './field/layout';
 import type { Point } from './geometry';
 import { type MoveInput, type MoverState, startState, step } from './movement';
-import { body, guns } from './settings';
+import { body, givers, guns } from './settings';
+import { runOut } from './timing';
 
 export interface Fighter {
   readonly info: Character;
@@ -26,12 +32,23 @@ export interface Fighter {
   readonly status: Status;
   readonly load: Load;
   readonly trigger: TriggerState;
+  /** A brush being used, or null (SPEC 7.1). */
+  readonly brushing: Brushing | null;
+  /** The bush this character gave themselves away in by firing, or null (SPEC 7.6). */
+  readonly gaveAwayIn: GaveAwayIn;
 }
 
 /** What the player does this frame. */
 export interface PlayerInput extends MoveInput {
   readonly pitch: number;
+  /** Held down: the trigger. */
   readonly shoot: boolean;
+  /** Pressed this frame. */
+  readonly throwGrenade: boolean;
+  /** Pressed this frame. */
+  readonly useBrush: boolean;
+  /** The ask key was pressed twice quickly, this frame (SPEC 7.2). */
+  readonly ask: boolean;
 }
 
 /** How far in front of the eyes a paintball starts, so it leaves from the gun. */
@@ -46,6 +63,8 @@ export function newFighter(info: Character): Fighter {
     status: healedStatus(),
     load: info.load,
     trigger: restingTrigger,
+    brushing: null,
+    gaveAwayIn: null,
   };
 }
 
@@ -59,7 +78,14 @@ export function respawned(f: Fighter, at: Point): Fighter {
     status: healedStatus(),
     load: fullLoad(),
     trigger: restingTrigger,
+    brushing: null,
+    gaveAwayIn: null,
   };
+}
+
+/** A frozen character healed by a medic: full health, no paint, and the same load (SPEC 6). */
+export function healedByMedic(f: Fighter): Fighter {
+  return { ...f, status: healedStatus(), brushing: null };
 }
 
 /** Where a character's eyes are. Paintballs start here, and the player's camera sits here. */
@@ -92,30 +118,61 @@ function splashOn(f: Fighter, at: Point3, team: TeamName): Splash {
   return { team, x: dx * cos + dz * sin, y: at.y - f.mover.feetY, z: -dx * sin + dz * cos };
 }
 
+/** A brush in use counts down. When it is done, it heals 10% and cleans the paint. */
+function brushOn(f: Fighter, seconds: number, events: GameEvent[]): Fighter {
+  if (!f.brushing) return f;
+  if (f.status.frozen) return { ...f, brushing: null }; // Freezing stops the brush.
+  const secondsLeft = f.brushing.secondsLeft - seconds;
+  if (!runOut(secondsLeft)) return { ...f, brushing: { secondsLeft } };
+  events.push({ kind: 'brushed', characterId: f.info.id });
+  const status = brushedStatus(f.status, healedByBrush(f.status.health));
+  return { ...f, status, brushing: null };
+}
+
+/** What the player may do this frame. */
+export interface PlayerRules {
+  /** True while the player carries a flag (SPEC 7.4). */
+  readonly carryingFlag: boolean;
+}
+
 /**
- * The player moves, aims and shoots. Frozen players cannot do any of these.
- * "mayShoot" is false while the player carries a flag (SPEC 7.4).
+ * The player moves, aims, shoots, throws and uses brushes. Frozen players cannot do any of
+ * these. A flag carrier cannot shoot, throw or use a brush (SPEC 7.4). While a brush is in
+ * use, the player can move but cannot shoot or throw (SPEC 7.1).
  */
 export function playerActs(
-  f: Fighter,
+  before: Fighter,
   input: PlayerInput,
-  mayShoot: boolean,
+  rules: PlayerRules,
   time: number,
   seconds: number,
   random: () => number,
   events: GameEvent[],
-  newBalls: Paintball[],
+  out: { paintballs: Paintball[]; grenades: Grenade[] },
 ): Fighter {
+  let f = brushOn(before, seconds, events);
   if (f.status.frozen) return f;
   const mover = step(f.mover, input, f.info.speed, seconds);
-  const aimed = { ...f, mover, yaw: input.yaw, pitch: input.pitch };
+  f = { ...f, mover, yaw: input.yaw, pitch: input.pitch };
+  const { team, id } = f.info;
+  const busy = rules.carryingFlag || f.brushing !== null;
+
+  // Using a brush.
+  if (
+    input.useBrush &&
+    canStartBrush(f.load, f.status.health, false, rules.carryingFlag, f.brushing !== null)
+  ) {
+    const started = startBrush(f.load);
+    f = { ...f, load: started.load, brushing: started.brushing };
+  }
+
+  // Shooting.
   const gun = guns[f.info.gun];
-  const pulled = pullTrigger(f.trigger, time, input.shoot, gun, f.load.paintballs, mayShoot);
-  let load = f.load;
-  if (pulled.clicks) events.push({ kind: 'click', characterId: f.info.id });
+  const pulled = pullTrigger(f.trigger, time, input.shoot, gun, f.load.paintballs, !busy);
+  f = { ...f, trigger: pulled.state };
+  if (pulled.clicks) events.push({ kind: 'click', characterId: id });
   if (pulled.fires) {
-    const eye = eyes(aimed);
-    const { team, id } = f.info;
+    const eye = eyes(f);
     const ball = launch(team, id, eye, input.yaw, input.pitch, gun.spreadDegrees, random);
     const speed = Math.hypot(ball.velocity.x, ball.velocity.y, ball.velocity.z);
     const ahead = muzzleSteps / speed;
@@ -124,11 +181,64 @@ export function playerActs(
       y: eye.y + ball.velocity.y * ahead,
       z: eye.z + ball.velocity.z * ahead,
     };
-    newBalls.push({ ...ball, position: start });
-    load = { ...load, paintballs: load.paintballs - 1 };
-    events.push({ kind: 'shot', characterId: f.info.id, at: start });
+    out.paintballs.push({ ...ball, position: start });
+    f = {
+      ...f,
+      load: { ...f.load, paintballs: f.load.paintballs - 1 },
+      gaveAwayIn: afterFiring(mover.position),
+    };
+    events.push({ kind: 'shot', characterId: id, at: start });
   }
-  return { ...aimed, load, trigger: pulled.state };
+
+  // Throwing a grenade.
+  if (input.throwGrenade && !busy && f.load.grenades > 0) {
+    out.grenades.push(throwGrenade(team, id, eyes(f), input.yaw, input.pitch));
+    f = {
+      ...f,
+      load: { ...f.load, grenades: f.load.grenades - 1 },
+      gaveAwayIn: afterFiring(mover.position),
+    };
+    events.push({ kind: 'threw', characterId: id });
+  }
+  return f;
+}
+
+/** Every character refills their paintballs at their own ammo box (SPEC 7.3). */
+export function atAmmoBox(f: Fighter): Fighter {
+  if (f.status.frozen) return f;
+  const load = refillAtAmmoBox(f.info.team, f.mover.position, f.load);
+  return load === f.load ? f : { ...f, load };
+}
+
+/**
+ * The teammate the player is aiming at, within the ask distance (SPEC 7.2), or null.
+ * The aiming dot looks along the player's aim from their eyes.
+ */
+export function aimedTeammate(asker: Fighter, everyone: readonly Fighter[]): Fighter | null {
+  const from = eyes(asker);
+  const d = aimDirection(asker.yaw, asker.pitch);
+  const reach = givers.askDistanceSteps;
+  const to = { x: from.x + d.x * reach, y: from.y + d.y * reach, z: from.z + d.z * reach };
+  let best: { f: Fighter; t: number } | null = null;
+  for (const other of everyone) {
+    if (other.info.id === asker.info.id || other.info.team !== asker.info.team) continue;
+    const t = segmentHitsCylinder(from, to, targetOf(other).body);
+    if (t !== null && (best === null || t < best.t)) best = { f: other, t };
+  }
+  return best?.f ?? null;
+}
+
+/** A grenade bursts: it takes health from enemies near it, and leaves paint on them. */
+export function applyBurst(f: Fighter, burst: Burst, events: GameEvent[]): Fighter {
+  const damage = burstDamage(burst, f.info.team, f.mover.position);
+  if (damage <= 0) return f;
+  const p = f.mover.position;
+  const at = { x: p.x, y: f.mover.feetY + body.heightSteps * 0.3, z: p.z };
+  const result = hitByGrenade(f.status, f.info.team, splashOn(f, at, burst.team), damage);
+  if (result.kind === 'froze') {
+    events.push({ kind: 'froze', characterId: f.info.id, team: f.info.team, byTeam: burst.team });
+  }
+  return { ...f, status: result.status };
 }
 
 /** A paintball hits a character: health, paint, freezing and friendly paint. */
