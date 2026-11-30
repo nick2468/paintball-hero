@@ -509,6 +509,8 @@ No other file may contain these numbers.
   - Medic: white helmet with a red cross, a white medic bag.
   - Support gunner: wide hat, a belt of paintballs, wider build.
 - The player's own arm and gun show in the lower right of the view.
+- A frozen character has a blue icy look, with icicles hanging down from their face
+  (James, after phase 5). When the player is frozen, their own arm and gun look icy too.
 
 ### 13.2 Sound
 

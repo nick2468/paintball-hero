@@ -427,6 +427,8 @@ Add anything here that the questions did not ask about.
 **The look**
 
 > The game is 3D and cartoony.
+>
+> A frozen player has a blue icy look, with icicles hanging down from their face.
 
 **The guns**
 
