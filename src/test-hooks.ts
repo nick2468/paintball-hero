@@ -3,9 +3,10 @@
 
 import type { TeamName } from './field/layout';
 import type { GameState } from './game';
+import { isHidden } from './hiding';
 
 export interface TestHooks {
-  /** Each character's id, team, position, health and frozen state. */
+  /** Each character's id, team, position, health, frozen state, and if a bush hides them. */
   characters(): {
     id: string;
     team: TeamName;
@@ -13,6 +14,7 @@ export interface TestHooks {
     z: number;
     health: number;
     frozen: boolean;
+    hidden: boolean;
   }[];
   /** Moves a character to a spot. */
   place(id: string, x: number, z: number): void;
@@ -44,6 +46,7 @@ export function addTestHooks(
         z: f.mover.position.z,
         health: f.status.health,
         frozen: f.status.frozen,
+        hidden: isHidden(f.mover.position, f.gaveAwayIn),
       })),
     place(id, x, z) {
       const state = get();

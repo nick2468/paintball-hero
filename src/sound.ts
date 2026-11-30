@@ -2,8 +2,8 @@
 // no sound files. Browsers only allow sound after the player clicks or presses a key, so
 // the sounds start working on the first click or key press.
 //
-// Phase 5 added the splat, shot and click sounds, and phase 7 the cheer. Later phases
-// add the others. Phase 10 adds the M key that turns sound on and off.
+// Phase 5 added the splat, shot and click sounds, phase 7 the cheer, and phase 8 the
+// burst. Phase 10 adds the victory music. Phase 10 adds the M key that turns sound on and off.
 
 /** Sounds further away than this many steps are hardly heard. */
 const hearingSteps = 8;
@@ -142,4 +142,12 @@ export function playCheer(): void {
   ] as const) {
     tone(ctx, 'triangle', from, to, 0.06, seconds * 0.6);
   }
+}
+
+/** A paint grenade bursts: a big, low splat. */
+export function playBurst(loudness: number): void {
+  const r = ready(loudness);
+  if (!r) return;
+  noiseBurst(r.ctx, r.buffer, 'lowpass', 600, 0.9 * loudness, 0.45);
+  tone(r.ctx, 'sine', 140, 40, 0.6 * loudness, 0.35);
 }
