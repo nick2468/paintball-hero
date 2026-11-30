@@ -45,7 +45,8 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
    seconds, or lose a life.)
 
    > You will freeze, and there will be options to respawn at the flag or wait for a
-   > medic to heal you. If you respawn at the flag, your team loses 5 points.
+   > medic to heal you. If you respawn at the flag, your team loses 5 points. You
+   > can wait for a medic for as long as you like.
 
 6. On your drawing, the circle in the corner has a "3". Is that lives, grenades or
    something else?
@@ -57,7 +58,8 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
    > You can use the brushes that the medic gave you to heal yourself in the battle.
    > While you do that, you can't shoot your weapon, and it takes 5 seconds to heal.
    > One brush heals you up 10%. You can carry up to 3 brushes, and you can refill
-   > them at the medic every minute and a half.
+   > them at the medic every minute and a half. The AI players use brushes to heal
+   > too.
 
 8. Can paint hit your own team? What happens if it does?
 
@@ -76,11 +78,18 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
 10. Must your own flag be at your base before you can score?
 
     > No, it does not. But if your flag is taken, your team will lose 15 points.
+    > This happens as soon as an enemy picks up your flag.
 
 11. What happens to the flag if paint hits the player who carries it?
 
     > The flag drops on the ground, and any team can pick it up. But if nobody picks
     > it up for 10 seconds, it respawns at its own team's flag pole.
+    >
+    > To pick up a dropped flag, you just touch it. You do not have to wait. If you
+    > pick up your own team's dropped flag, you have to carry it back to your base.
+    >
+    > When a dropped flag goes back home (because it respawns, or because its own
+    > team carries it back), the 15 points go back too.
 
 12. How does a game end? (For example: first to 3 captures, a time limit, or both.)
 
@@ -188,8 +197,10 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
     >
     > When a grenade lands, it goes off 3 seconds later. When it goes off:
     >
-    > - If you are standing on top of it or right next to it, you lose 35% health.
-    > - If you are standing close to it, you lose 25% health.
+    > - If you are standing on top of it or right next to it (0 to 3 steps away),
+    >   you lose 35% health.
+    > - If you are standing close to it (4 to 5 steps away), you lose 25% health.
+    > - If you are more than 5 steps away, it does not hurt you.
     >
     > If your grenade hits your own team, it does no damage and your team does not
     > lose any points.
@@ -202,6 +213,10 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
     >
     > If a character who gives items is frozen, you cannot get items from them while
     > they are frozen. This is the same for every character who gives items.
+    >
+    > You can get items from the same character once every 1.5 minutes. This is the
+    > same for every character who gives items: the medic, the soldiers and the
+    > support gunner.
 
 28. Should paint stay on walls, floors and players after it hits them?
 
@@ -250,7 +265,7 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 35. Do upgrades stay for the next game, or does every game start fresh?
 
     > There are no upgrades, so every game starts fresh. At the start of every game,
-    > each team has 25 points.
+    > each team has 25 points. A team's points can never go below 0.
 
 36. Are there special items to find on the field? What do they do?
 
@@ -290,12 +305,13 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 
     > You can jump over everything except the bushes.
     >
-    > You can hide in the bushes. The enemy can't see you until you fire.
+    > You can hide in the bushes. The enemy can't see you until you fire. Once you
+    > fire, the enemy can see you all the time, until you go into a different bush.
 
 41. Are there any other things on the field? (For example: towers, tunnels, water, or
     a river.)
 
-    > - 4 towers that players can climb up into: 2 right next to the bridge (1 on
+    > - 4 towers that players (and AI players) can climb up into: 2 right next to the bridge (1 on
     >   each side of the river), and 1 between each far area and its flag area.
     > - Obstacles are scattered all around the map. Looking down at the map, the
     >   walls and logs run up and down (from the top of the map to the bottom).
@@ -360,17 +376,30 @@ Add anything here that the questions did not ask about.
 
 **Carrying the flag**
 
-> You cannot shoot while you carry the flag.
+> You cannot shoot while you carry the flag. You move at your normal speed.
+
+**Starting a game**
+
+> At the start of a game, every player has a full load: 50 paintballs, 3 grenades,
+> 3 brushes and 100% health.
+>
+> When the medic heals you while you are frozen, you get back to 100% health. When
+> you respawn at the flag, you get a full load again.
 
 **The squad leader's orders**
 
 > The AI players follow the squad leader's orders to attack or defend.
+>
+> If your team has fewer points than the other team, the squad leader says
+> "Defend!". Your team defends until it gets enough points back by freezing enemy
+> players. When your team does not have fewer points, he says "Attack!".
 
 **The screen**
 
 > - At the top of the screen you can see the score and the timer.
 > - In the bottom-left corner there is a cross-hair (the one in the top-right
 >   corner of my drawing). It shows your grenades, ammo, health and brushes.
+> - There is a small aiming dot in the middle of the screen.
 
 **Controls**
 
@@ -384,6 +413,13 @@ Add anything here that the questions did not ask about.
 > | F | Shoot (tap or hold) |
 > | G | Throw a grenade |
 > | Space, twice | Ask a character for an item |
+> | Mouse | Aim |
+> | Left mouse button | Shoot (tap or hold), the same as F |
+> | P | Pause the game |
+> | M | Turn the sound on or off |
+>
+> Players can change the keys to different ones if they want. You move with the
+> keys only, not with the mouse.
 >
 > To ask a character for an item, point your mouse at them and press the Space
 > bar twice.

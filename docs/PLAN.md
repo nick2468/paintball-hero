@@ -1,0 +1,208 @@
+# Paintball Hero - Build plan
+
+Each phase is one builder session and one pull request. Do the phases in order. Read
+`AGENTS.md` first. All section numbers point to `docs/SPEC.md`.
+
+Every phase ends with the same 3 tasks:
+- All checks pass: `npm run lint`, `npm test`, `npm run test:e2e`.
+- Reuse and duplication review done, and fixes made (see `AGENTS.md`, section 6).
+- Pull request opened. The orchestrator reviews it before Dad merges it.
+
+---
+
+## Phase 1 - Project set-up
+
+Goal: an empty game page that runs, with all the tools in place.
+
+- [ ] Set up Vite, TypeScript (strict), Three.js, Vitest, Playwright, ESLint and
+      Prettier. Add every command from `AGENTS.md` section 4.
+- [ ] Make `src/settings.ts` with every value from SPEC section 14, the keys from
+      12.1 and the team colours from 3.1.
+- [ ] Show a sky-blue page with the text "Paintball Hero".
+- [ ] Check that `.gitignore` covers `node_modules/` and `dist/` (it already does),
+      and add anything new that the tools make, such as Playwright test reports.
+- [ ] Set `"engines": { "node": ">=24" }` in `package.json`.
+
+Test: a unit test reads one value from `src/settings.ts`. A browser test opens the page
+and finds "Paintball Hero".
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 2 - The field
+
+Goal: the whole field in 3D, seen from above, with shadows.
+
+- [ ] Build the grass, areas, border lines and tints (SPEC 4.1).
+- [ ] Build the river and the bridge (4.2).
+- [ ] Build the flag poles, flags, flag circles and ammo boxes (4.3).
+- [ ] Build the spawn point marks (4.4) and the 4 towers (4.5).
+- [ ] Build the 6 obstacle types and place them as in `docs/mockups/field.svg` (4.6).
+- [ ] Add the trees, the fence, sunlight and shadows (13.1).
+- [ ] Add a temporary camera that looks down at the whole field.
+
+Test: a unit test checks that no obstacle is inside a flag circle, a spawn point or the
+bridge. A browser test opens the page and checks that the 3D view draws with no errors.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 3 - Moving around
+
+Goal: the player walks around the field in first person.
+
+- [ ] First-person camera with mouse aim and mouse lock (12.1).
+- [ ] Move with W, X, A and D at soldier speed (3.2). Jump with S (12.3).
+- [ ] One collision module: obstacles, fence, river, bridge rails (4.2, 4.6).
+- [ ] Climb tower ladders (4.5).
+- [ ] Spawn the player at the red normal spawn point (4.4).
+
+Test: unit tests for collision (cannot walk into a wall, cannot enter the river,
+can jump over a crate, cannot jump over a bush). A browser test presses W and checks
+that the player moved.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 4 - Characters and the player's gun
+
+Goal: all 12 characters stand on the field, and the player sees their arm and gun.
+
+- [ ] Build the 4 character models from simple shapes, in both team colours (13.1).
+- [ ] Place both teams at their spawn points.
+- [ ] Build the 4 guns, each with its see-through paintball tube (5.1).
+- [ ] Show the player's arm and sub-machine gun in the lower right of the view.
+- [ ] The tube shows the player's paintball count.
+
+Test: a unit test checks each team has 1 squad leader, 3 soldiers, 1 medic and 1
+support gunner. A browser test checks that 12 characters draw.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 5 - Shooting, health and freezing
+
+Goal: paintballs fly, hit and freeze characters.
+
+- [ ] Fire modes, shots per second and spread for each gun (5.1, 5.2).
+- [ ] Paintball flight, gravity and hits (5.3).
+- [ ] Health, paint on characters, freezing (3.3, 6, 7.5).
+- [ ] The frozen screen with respawn and wait (6, 10.4).
+- [ ] Splat, shot and click sounds (13.2).
+
+Test: unit tests for health loss, freezing at 0%, friendly paint (no health loss),
+automatic fire only on 2 guns, and a gun with 0 paintballs. A browser test shoots a
+target and checks that its health went down.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 6 - Points and the HUD
+
+Goal: the score works and the player sees it.
+
+- [ ] Points rules, with no points below 0 (8).
+- [ ] The 60-minute timer.
+- [ ] The HUD: score and timer, captures, load circle, aiming dot, messages (10.1,
+      10.3).
+
+Test: unit tests for every row of the points table in SPEC 8, and for points that would
+go below 0. A browser test checks that the HUD shows "Red 25" and "60:00".
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 7 - Capture the flag
+
+Goal: flags can be taken, dropped, returned and captured.
+
+- [ ] Pick up at the pole after 10 seconds in the circle, with the progress ring (9.1,
+      10.2).
+- [ ] Spawn rules when an enemy is in the flag area (9.2).
+- [ ] Capture, and win after 3 captures (9.3).
+- [ ] Dropped flags: touch to pick up, carry own flag home, go home after 10 seconds,
+      points go back (8, 9.4).
+- [ ] Flag carrier cannot shoot, throw or brush (7.4).
+- [ ] Cheer sound (13.2).
+
+Test: unit tests for every rule in SPEC 9 and the points that go back in SPEC 8.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 8 - Items, brushes and grenades
+
+Goal: givers, the ammo box, brushes and grenades work.
+
+- [ ] Brushes: heal 10% over 5 seconds, clean paint (7.1).
+- [ ] Ask a giver with Space twice, with the 1.5-minute wait per giver (7.2).
+- [ ] The ammo box (7.3).
+- [ ] Grenades: throw, 3-second fuse, 35% and 25% zones, no harm to teammates (5.4).
+- [ ] Medic heals frozen teammates (6).
+- [ ] Bushes hide characters until they fire (7.6).
+- [ ] Burst sound (13.2).
+
+Test: unit tests for each giver, the wait timer, a full load, a frozen giver, grenade
+distances, and bush hiding.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 9 - AI players
+
+Goal: the 11 AI players play the game.
+
+- [ ] One path-finding module that goes around obstacles, over the bridge and up
+      ladders (11.4).
+- [ ] Seeing and shooting (11.3).
+- [ ] Squad leader orders and jobs (11.1, 11.2). Show the red order on the HUD.
+- [ ] Looking after themselves: brushes, medic, ammo box, waiting when frozen (11.5).
+- [ ] AI players pick up, carry and capture flags (11.2).
+
+Test: unit tests for the order rule, AI sight (range, view, bushes, obstacles) and
+paths (never through the river). A browser test lets the AI play for 60 seconds with
+no errors.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 10 - Screens, keys and sound
+
+Goal: the game is complete from start to end.
+
+- [ ] Start, controls, pause and end screens (10.4).
+- [ ] Change keys, reset keys and save keys in the browser (12.2).
+- [ ] P and Esc pause. M turns sound on and off (12.1, 13.2).
+- [ ] Winning: victory banner, victory dance and victory music (10.5).
+
+Test: unit tests for key changes (swap, reset, save). A browser test plays from the
+start screen to the end screen with a short time limit.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 11 - Play test and polish
+
+Goal: James plays the game and the team fixes what he finds.
+
+- [ ] James plays at least 3 full games.
+- [ ] Write down what James wants changed. Change tuning values in
+      `src/settings.ts` only.
+- [ ] Fix any bugs found.
+- [ ] Update `README.md` with any new steps.
+
+Test: all earlier tests still pass.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
