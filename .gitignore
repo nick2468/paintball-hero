@@ -16,3 +16,7 @@ desktop.ini
 .vscode/
 .idea/
 *.log
+
+# Playwright test output
+playwright-report/
+test-results/

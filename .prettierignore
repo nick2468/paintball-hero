@@ -1,0 +1,7 @@
+# Documents are written by hand. Prettier checks code only.
+*.md
+docs/
+package-lock.json
+dist/
+playwright-report/
+test-results/
