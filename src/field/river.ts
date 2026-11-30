@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import type { Point } from '../geometry';
 import { railHeightSteps as railHeight, river } from '../settings';
 import { bridge, riverCentreLine } from './layout';
-import { markHeight, material, solid } from './meshes';
-import { palette } from './palette';
+import { markHeight, material, solid } from '../draw/meshes';
+import { palette } from '../draw/palette';
 import { buildRailing } from './railing';
 
 const pointsPerCurve = 24;

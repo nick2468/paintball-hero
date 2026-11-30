@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { obstacleSizes as sizes } from '../settings';
 import { barrelGapSteps, type Obstacle, type ObstacleKind, obstacles } from './layout';
-import { solid } from './meshes';
-import { palette } from './palette';
+import { solid } from '../draw/meshes';
+import { palette } from '../draw/palette';
 
 const mortarRows = 3;
 const crossThickness = 0.08;

@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import type { Point } from '../geometry';
 import { base } from '../settings';
 import { type Base, bases, flagCircleRadius } from './layout';
-import { groundMark, markHeight, solid } from './meshes';
-import { palette } from './palette';
+import { groundMark, markHeight, solid } from '../draw/meshes';
+import { palette } from '../draw/palette';
 
 const poleRadius = 0.08;
 const flagSize = { length: 1.4, height: 0.9, thickness: 0.04 };

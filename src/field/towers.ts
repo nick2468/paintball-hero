@@ -11,8 +11,8 @@ import {
   towerRailThicknessSteps,
   towers,
 } from './layout';
-import { solid } from './meshes';
-import { palette } from './palette';
+import { solid } from '../draw/meshes';
+import { palette } from '../draw/palette';
 
 const platformThickness = 0.25;
 const roofPostHeight = 2.2;

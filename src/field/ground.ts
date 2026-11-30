@@ -4,8 +4,8 @@
 import * as THREE from 'three';
 import { field } from '../settings';
 import { areaBorders } from './layout';
-import { groundMark, markHeight } from './meshes';
-import { palette } from './palette';
+import { groundMark, markHeight } from '../draw/meshes';
+import { palette } from '../draw/palette';
 
 const stripeWidth = 7.5;
 const dashLength = 1.5;

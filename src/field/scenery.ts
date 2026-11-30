@@ -2,8 +2,8 @@
 
 import * as THREE from 'three';
 import { field } from '../settings';
-import { groundMark, solid } from './meshes';
-import { palette } from './palette';
+import { groundMark, solid } from '../draw/meshes';
+import { palette } from '../draw/palette';
 import { buildRailing } from './railing';
 
 const outerGrassMargin = 40;

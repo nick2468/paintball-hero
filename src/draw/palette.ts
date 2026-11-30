@@ -1,4 +1,4 @@
-// The colours used to draw the field. This is the one home for these colours.
+// The colours used to draw the game. This is the one home for these colours.
 // Team colours come from src/settings.ts.
 
 import { teamColours } from '../settings';
@@ -39,4 +39,21 @@ export const palette = {
   fence: '#8a6a44',
   red: teamColours.red,
   blue: teamColours.blue,
+  // Characters (SPEC 13.1).
+  skin: '#e2b48a',
+  pants: '#45453f',
+  vest: '#4a4a47',
+  vestPocket: '#3a3a38',
+  bootsAndGloves: '#2b2b2b',
+  gogglesFrame: '#2c2c2a',
+  gogglesLens: '#7fc4e8',
+  medicWhite: '#f1efe8',
+  medicCross: '#d8362f',
+  radio: '#2c2c2a',
+  // Guns (SPEC 5.1).
+  gunMetal: '#3a3a38',
+  gunMetalLight: '#6b6b66',
+  gunMetalDark: '#2c2c2a',
+  gunWood: '#8a5a2e',
+  tubeGlass: '#d6eef7',
 } as const;

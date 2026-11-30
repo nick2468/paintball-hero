@@ -2,7 +2,7 @@
 // fence both use this.
 
 import * as THREE from 'three';
-import { solid } from './meshes';
+import { solid } from '../draw/meshes';
 
 export interface Railing {
   /** Where the railing starts and ends. It must run along x or along z. */
