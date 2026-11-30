@@ -1,8 +1,9 @@
-/* Page styles. Phase 1 shows a sky-blue page with the game name. */
+/* Page styles. The 3D view fills the whole window. The game name sits on top. */
 html,
 body {
   margin: 0;
   height: 100%;
+  overflow: hidden;
 }
 
 body {
@@ -10,16 +11,22 @@ body {
   font-family: system-ui, sans-serif;
 }
 
-#app {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
+#view {
+  position: fixed;
+  inset: 0;
 }
 
-h1 {
+#view canvas {
+  display: block;
+}
+
+.title {
+  position: fixed;
+  top: 16px;
+  left: 20px;
   margin: 0;
   color: #ffffff;
-  font-size: 3rem;
-  text-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+  font-size: 2rem;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 40%);
+  pointer-events: none;
 }

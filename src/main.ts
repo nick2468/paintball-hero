@@ -1,3 +1,8 @@
-// The entry point of the game. Phase 1 only loads the page styles.
-// Later phases start the 3D view and the game from here.
+// The entry point of the game.
+
 import './style.css';
+import { startView } from './view';
+
+const container = document.querySelector<HTMLElement>('#view');
+if (!container) throw new Error('The page has no #view element.');
+startView(container);
