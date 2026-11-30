@@ -290,3 +290,31 @@ body {
   color: #d3d1c7;
   font-size: 0.7rem;
 }
+
+/* The progress ring round the aiming dot (SPEC 10.2). It fills clockwise from the top. */
+.hud-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.hud-ring[hidden] {
+  display: none;
+}
+
+.hud-ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+
+.ring-track {
+  stroke: rgb(0 0 0 / 45%);
+}
+
+.ring-fill {
+  stroke: #ffffff;
+  stroke-linecap: round;
+}

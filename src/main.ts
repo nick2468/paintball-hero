@@ -8,9 +8,11 @@ import { buildViewmodel } from './characters/viewmodel';
 import { FlyingPaint, showPaintOn, Splashes } from './combat/paint-view';
 import type { Point3 } from './combat/rays';
 import { startFrameCounter } from './fps';
+import { FlagView } from './field/flag-view';
 import type { TeamName } from './field/layout';
 import {
   eyes,
+  type Fighter,
   fighter,
   type GameEvent,
   type GameState,
@@ -24,8 +26,9 @@ import { makeFrozenScreen } from './screens/frozen';
 import { makeHud } from './screens/hud';
 import { byId } from './screens/page';
 import { orderFor, secondsLeft } from './points';
-import { loudnessAt, playClick, playShot, playSplat, startSound } from './sound';
+import { loudnessAt, playCheer, playClick, playShot, playSplat, startSound } from './sound';
 import { addTestHooks } from './test-hooks';
+import { flag, movement } from './settings';
 import { createView } from './view';
 
 const container = byId('view');
@@ -53,6 +56,10 @@ const viewmodel = buildViewmodel(you);
 view.camera.add(viewmodel.object);
 const flyingPaint = new FlyingPaint(view.scene);
 const splashes = new Splashes(view.scene);
+const flagView = new FlagView(view.scene);
+
+/** A team's name, with a capital letter, for messages. */
+const teamName: Readonly<Record<TeamName, string>> = { red: 'Red', blue: 'Blue' };
 
 const frozenScreen = makeFrozenScreen(() => {
   handle(respawn(game, you.id));
@@ -90,8 +97,26 @@ function show(events: readonly GameEvent[]): void {
       case 'respawned':
         if (e.characterId === you.id) frozenScreen.hide();
         break;
+      case 'flagTaken':
+        hud.message(`${teamName[e.flag]} flag taken!`);
+        break;
+      case 'flagDropped':
+        hud.message(`${teamName[e.flag]} flag dropped!`);
+        break;
+      case 'flagHome':
+        hud.message(`${teamName[e.flag]} flag is home`);
+        break;
+      case 'capture':
+        hud.message(`${teamName[e.team]} captures!`);
+        playCheer();
+        break;
+      case 'won':
+        // The end screen comes in phase 10. Until then, the game stops with a message.
+        hud.message(`${teamName[e.team]} wins!`);
+        break;
       case 'friendlyPaint':
-        break; // Points come in phase 6.
+      case 'flagPickedUp':
+        break;
     }
   }
 }
@@ -110,6 +135,18 @@ addTestHooks(
 
 container.dataset.characters = String(game.fighters.length);
 container.dataset.characterModels = String(models.size);
+
+/**
+ * How full the progress ring is (SPEC 10.2): while the player waits in the enemy flag
+ * circle, or climbs a ladder. Null hides the ring.
+ */
+function progressRing(me: Fighter): number | null {
+  const waited = game.pickUpSeconds[me.info.id];
+  if (waited !== undefined && waited > 0) return waited / flag.pickUpSeconds;
+  const climb = me.mover.climb;
+  if (climb) return climb.elapsedSeconds / movement.ladderClimbSeconds;
+  return null;
+}
 
 view.start((seconds) => {
   frameCounter?.(seconds);
@@ -141,6 +178,12 @@ view.start((seconds) => {
     showFrozenLook(model.object, f.status.frozen, true);
   }
   flyingPaint.show(game.paintballs);
+  flagView.show(game.flags, (id) => {
+    const holder = game.fighters.find((f) => f.info.id === id);
+    return (
+      holder && { position: holder.mover.position, feetY: holder.mover.feetY, yaw: holder.yaw }
+    );
+  });
   splashes.update(seconds);
 
   const me = fighter(game, you.id);
@@ -157,6 +200,7 @@ view.start((seconds) => {
     load: me.load,
     health: me.status.health,
     order: orderFor(you.team, game.score),
+    progress: progressRing(me),
   });
   hint.hidden = controls.locked() || me.status.frozen;
   // Browser tests read these.

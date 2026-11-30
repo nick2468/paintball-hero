@@ -2,7 +2,7 @@
 // This file holds data only, with no 3D drawing, so tests can check it.
 
 import { type Point } from '../geometry';
-import { bases, type TeamName } from '../field/layout';
+import { bases, type TeamName, teams } from '../field/layout';
 import { guns, load, speeds } from '../settings';
 
 export type Role = 'squadLeader' | 'soldier' | 'medic' | 'supportGunner';
@@ -118,5 +118,5 @@ function makeCharacter(team: TeamName, job: Job): Character {
 
 /** Both teams: 12 characters. The player is the red third soldier (SPEC 3.1). */
 export function makeTeams(): Character[] {
-  return (['red', 'blue'] as const).flatMap((team) => jobs.map((job) => makeCharacter(team, job)));
+  return teams.flatMap((team) => jobs.map((job) => makeCharacter(team, job)));
 }

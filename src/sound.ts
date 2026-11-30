@@ -2,8 +2,8 @@
 // no sound files. Browsers only allow sound after the player clicks or presses a key, so
 // the sounds start working on the first click or key press.
 //
-// Phase 5 has the splat, shot and click sounds. Later phases add the others. Phase 10
-// adds the M key that turns sound on and off.
+// Phase 5 added the splat, shot and click sounds, and phase 7 the cheer. Later phases
+// add the others. Phase 10 adds the M key that turns sound on and off.
 
 /** Sounds further away than this many steps are hardly heard. */
 const hearingSteps = 8;
@@ -110,4 +110,36 @@ export function playClick(): void {
   const r = ready(1);
   if (!r) return;
   tone(r.ctx, 'square', 2200, 1800, 0.08, 0.025);
+}
+
+/** A team captures a flag: a crowd cheering, made of rising noise and a few voices. */
+export function playCheer(): void {
+  const r = ready(1);
+  if (!r) return;
+  const { ctx, buffer } = r;
+  const seconds = 1.6;
+  // The crowd: noise that swells up and fades away.
+  const crowd = ctx.createBufferSource();
+  crowd.buffer = buffer;
+  crowd.loop = true;
+  const shape = ctx.createBiquadFilter();
+  shape.type = 'bandpass';
+  shape.frequency.value = 1500;
+  shape.Q.value = 0.8;
+  const swell = ctx.createGain();
+  const now = ctx.currentTime;
+  swell.gain.setValueAtTime(0.001, now);
+  swell.gain.exponentialRampToValueAtTime(0.35, now + 0.25);
+  swell.gain.exponentialRampToValueAtTime(0.001, now + seconds);
+  crowd.connect(shape).connect(swell).connect(ctx.destination);
+  crowd.start();
+  crowd.stop(now + seconds);
+  // A few happy voices, each sliding up.
+  for (const [from, to] of [
+    [300, 520],
+    [380, 640],
+    [450, 760],
+  ] as const) {
+    tone(ctx, 'triangle', from, to, 0.06, seconds * 0.6);
+  }
 }

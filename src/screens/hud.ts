@@ -1,7 +1,8 @@
 // The HUD (heads-up display): the information drawn on top of the 3D view (SPEC 10.1).
 // - Top centre: the score and the time left, with each team's captures under them.
 // - Top left: the squad leader's order.
-// - Centre: the aiming dot, with messages just above it.
+// - Centre: the aiming dot, with messages just above it, and a progress ring round it
+//   (SPEC 10.2) that fills up while the player waits in the enemy flag circle or climbs.
 // - Bottom left: the load circle (James's drawing): grenades, ammo, health and brushes.
 // It only changes the page when something changes, so it costs almost nothing each frame.
 
@@ -19,6 +20,8 @@ export interface HudInfo {
   readonly load: Load;
   readonly health: number;
   readonly order: Order;
+  /** How full the progress ring is, from 0 to 1, or null to hide it. */
+  readonly progress: number | null;
 }
 
 export interface Hud {
@@ -60,7 +63,12 @@ export function makeHud(): Hud {
     health: byId('hud-health'),
     brushes: byId('hud-brushes'),
     message: byId('hud-message'),
+    ring: byId('hud-ring'),
+    ringFill: document.querySelector<SVGCircleElement>('#hud-ring-fill'),
   };
+  // The ring's circle says its length is 100 (pathLength in index.html).
+  const ringLength = 100;
+  let ringShown: number | null = null;
   // One flag for each capture needed to win.
   for (const element of [parts.redCaptures, parts.blueCaptures]) {
     for (let i = 0; i < game.capturesToWin; i++) {
@@ -83,6 +91,14 @@ export function makeHud(): Hud {
       setText(parts.ammo, String(info.load.paintballs));
       setText(parts.health, `${info.health}%`);
       setText(parts.brushes, String(info.load.brushes));
+      // Only change the ring when it moves by a visible amount.
+      const p = info.progress === null ? null : Math.round(info.progress * 100) / 100;
+      if (p !== ringShown) {
+        ringShown = p;
+        // The ring is an SVG picture, which has no .hidden setting, so set the attribute.
+        parts.ring.toggleAttribute('hidden', p === null);
+        parts.ringFill?.setAttribute('stroke-dashoffset', String(ringLength * (1 - (p ?? 0))));
+      }
     },
     message(text) {
       setText(parts.message, text);

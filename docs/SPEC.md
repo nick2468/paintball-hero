@@ -572,6 +572,7 @@ them after he plays the game.
 | Paintball speed | 40 steps per second | Starting value |
 | Grenade throw distance | Up to 15 steps | Starting value |
 | Flag circle radius | 4 steps | Starting value |
+| Touch reach for a dropped flag | 0.8 steps | Starting value |
 | Automatic fire: second press within | 0.3 seconds | Starting value |
 | Ask key: second press within | 0.4 seconds | Starting value |
 | Ask distance | 3 steps | Starting value |

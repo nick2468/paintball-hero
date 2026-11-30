@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { material } from '../draw/meshes';
 import { palette } from '../draw/palette';
-import type { TeamName } from '../field/layout';
+import { type TeamName, teams } from '../field/layout';
 import type { Splash } from './health';
 import type { Paintball } from './paintballs';
 import type { Point3 } from './rays';
@@ -43,7 +43,7 @@ export class FlyingPaint {
       mesh.setMatrixAt(i, this.place);
       counts[ball.team] = i + 1;
     }
-    for (const team of ['red', 'blue'] as const) {
+    for (const team of teams) {
       this.meshes[team].count = counts[team];
       this.meshes[team].instanceMatrix.needsUpdate = true;
     }
