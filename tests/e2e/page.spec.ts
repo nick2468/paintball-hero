@@ -95,7 +95,8 @@ async function healthOf(page: Page, id: string): Promise<number> {
 test('shooting an enemy takes their health, and uses paintballs', async ({ page }) => {
   const errors = watchErrors(page);
   const view = await openGame(page);
-  // Stand a blue soldier 8 steps in front of the player, who faces east.
+  // Stand a blue soldier 8 steps in front of the player, who faces east. (Not much longer,
+  // or he would take the red flag: he is in the red flag circle.)
   await page.evaluate(() => window.paintballHeroTest?.place('blue-thirdSoldier', 26, 35));
 
   // Tap F until a paintball hits. Each shot strays a little, so some may miss.
@@ -145,4 +146,26 @@ test('a HUD message shows for 2 seconds', async ({ page }) => {
   await expect(message).toBeVisible();
   await expect(message).toHaveText('Red flag taken!');
   await expect(message).toBeHidden({ timeout: 4000 });
+});
+
+test('the player takes the blue flag and captures it', async ({ page }) => {
+  test.setTimeout(60000);
+  const errors = watchErrors(page);
+  await openGame(page);
+  const message = page.locator('#hud-message');
+
+  // Stand in the blue flag circle. The ring fills up for 10 seconds.
+  await page.evaluate(() => window.paintballHeroTest?.place('red-thirdSoldier', 96, 36));
+  await expect(page.locator('#hud-ring')).toBeVisible();
+  await expect(message).toHaveText('Blue flag taken!', { timeout: 20000 });
+  await expect(page.locator('#hud-ring')).toBeHidden();
+  await expect(page.locator('#hud-red')).toHaveText('Red 40');
+  await expect(page.locator('#hud-blue')).toHaveText('Blue 10');
+
+  // Carry it into the red flag circle: a capture.
+  await page.evaluate(() => window.paintballHeroTest?.place('red-thirdSoldier', 23, 35));
+  await expect(message).toHaveText('Red captures!');
+  await expect(page.locator('#hud-captures-red .capture-flag.won')).toHaveCount(1);
+  await expect(page.locator('#hud-red')).toHaveText('Red 40');
+  expect(errors).toEqual([]);
 });

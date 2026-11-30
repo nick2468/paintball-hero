@@ -8,14 +8,14 @@ import { groundMark, markHeight, solid } from '../draw/meshes';
 import { palette } from '../draw/palette';
 
 const poleRadius = 0.08;
-const flagSize = { length: 1.4, height: 0.9, thickness: 0.04 };
 const circleLineWidth = 0.25;
 const circleFillOpacity = 0.2;
 const ammoBoxSize = { x: 1, y: 0.6, z: 0.7 };
 const lidHeight = 0.12;
 const spawnLineWidth = 0.2;
 
-function buildFlag(parent: THREE.Object3D, b: Base, colour: string): void {
+/** The flag pole. The flag itself moves, so src/field/flag-view.ts draws it. */
+function buildFlagPole(parent: THREE.Object3D, b: Base): void {
   const { x, z } = b.flagPole;
   const height = base.flagPoleHeightSteps;
   solid(parent, new THREE.CylinderGeometry(poleRadius, poleRadius, height, 12), palette.flagPole, [
@@ -28,10 +28,6 @@ function buildFlag(parent: THREE.Object3D, b: Base, colour: string): void {
     height,
     z,
   ]);
-  // The cloth sticks out to the north, so players coming from either base see its face.
-  const cloth = new THREE.BoxGeometry(flagSize.thickness, flagSize.height, flagSize.length);
-  const clothY = height - flagSize.height / 2 - 0.1;
-  solid(parent, cloth, colour, [x, clothY, z - flagSize.length / 2]);
 }
 
 function buildFlagCircle(parent: THREE.Object3D, centre: Point, colour: string): void {
@@ -68,7 +64,7 @@ export function buildBases(): THREE.Group {
   for (const b of Object.values(bases)) {
     const colour = palette[b.team];
     buildFlagCircle(group, b.flagPole, colour);
-    buildFlag(group, b, colour);
+    buildFlagPole(group, b);
     buildAmmoBox(group, b.ammoBox);
     buildSpawnMark(group, b.farSpawn);
   }
