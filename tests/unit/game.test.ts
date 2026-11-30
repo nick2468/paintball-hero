@@ -56,7 +56,7 @@ describe('the game', () => {
   });
 
   it('uses 1 paintball for each shot, and the paintball hits an enemy in front', () => {
-    const g = place(newGame(), 'blue-thirdSoldier', 26, 35);
+    const g = place(newGame(), 'blue-thirdSoldier', 31, 35);
     const { state, events } = shootOnce(g);
     expect(fighter(state, playerId).load.paintballs).toBe(load.mostPaintballs - 1);
     expect(events.filter((e) => e.kind === 'shot')).toHaveLength(1);
@@ -79,7 +79,7 @@ describe('the game', () => {
   });
 
   it('freezes an enemy after 10 hits, and reports who froze them', () => {
-    let g = place(newGame(), 'blue-thirdSoldier', 26, 35);
+    let g = place(newGame(), 'blue-thirdSoldier', 31, 35);
     const events = [];
     for (let i = 0; i < 10; i++) {
       const r = shootOnce(g);
@@ -142,5 +142,54 @@ describe('the game', () => {
     expect(r.events).toEqual([{ kind: 'respawned', characterId: playerId, team: 'red' }]);
     // Respawning moves 5 points away from the team.
     expect(r.state.score).toEqual({ red: 20, blue: 30 });
+  });
+});
+
+describe('the game and the flags', () => {
+  it('takes the blue flag after the player stands 10 seconds in the blue flag circle', () => {
+    let g = place(newGame(), playerId, bases.blue.flagPole.x, bases.blue.flagPole.z);
+    for (let i = 0; i < 10.2 * 60; i++) g = update(g, idle, frame, noStray).state;
+    expect(g.flags.blue).toMatchObject({ where: 'carried', carrierId: playerId });
+    expect(g.score).toEqual({ red: 40, blue: 10 });
+  });
+
+  it('does not let a flag carrier shoot', () => {
+    const g = newGame();
+    const carrying = {
+      ...g,
+      flags: {
+        ...g.flags,
+        blue: { where: 'carried' as const, carrierId: playerId, pointsMoved: 15 },
+      },
+    };
+    const { events } = shootOnce(carrying);
+    expect(events.filter((e) => e.kind === 'shot')).toHaveLength(0);
+  });
+
+  it('respawns at the far spawn point while an enemy is in the red flag area', () => {
+    const g = place(newGame(), 'blue-medic', 30, 20);
+    expect(fighter(respawn(g, playerId).state, playerId).mover.position).toEqual(
+      bases.red.farSpawn,
+    );
+  });
+
+  it('stops the game when a team wins', () => {
+    const won = { ...newGame(), winner: 'red' as const };
+    const r = update(won, { ...idle, forward: true }, 1, noStray);
+    expect(r.state).toBe(won);
+    expect(r.events).toHaveLength(0);
+  });
+
+  it('wins on the third capture', () => {
+    // The player carries the blue flag, standing in the red flag circle.
+    let g: GameState = { ...place(newGame(), playerId, 23, 35), captures: { red: 2, blue: 0 } };
+    g = {
+      ...g,
+      flags: { ...g.flags, blue: { where: 'carried', carrierId: playerId, pointsMoved: 15 } },
+    };
+    const r = update(g, idle, frame, noStray);
+    expect(r.events).toContainEqual({ kind: 'capture', team: 'red' });
+    expect(r.state.winner).toBe('red');
+    expect(r.state.captures.red).toBe(3);
   });
 });
