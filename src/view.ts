@@ -29,8 +29,8 @@ function fitOverview(camera: THREE.PerspectiveCamera, centre: THREE.Vector3): vo
 
 /** Adds sky light and sunlight from high in the north-west (SPEC 13.1). */
 function addLights(scene: THREE.Scene, centre: THREE.Vector3): void {
-  scene.add(new THREE.HemisphereLight('#e8f4ff', '#4a6b3a', 1.2));
-  const sun = new THREE.DirectionalLight('#fff6e0', 2.4);
+  scene.add(new THREE.HemisphereLight(palette.skyLight, palette.groundLight, 1.2));
+  const sun = new THREE.DirectionalLight(palette.sunlight, 2.4);
   // North is towards smaller z, and west is towards smaller x.
   sun.position.set(centre.x - sunDistance, sunHeight, centre.z - sunDistance);
   sun.target.position.copy(centre);

@@ -80,7 +80,7 @@ These commands must work at the end of phase 1 and after every later phase:
 | Command | What it does |
 | --- | --- |
 | `npm install` | Installs the packages. |
-| `npm run dev` | Starts the game at `http://localhost:5173`. |
+| `npm run dev` | Starts the game at `http://localhost:5180`. |
 | `npm run build` | Makes the finished files in `dist/`. |
 | `npm test` | Runs the unit tests. |
 | `npm run test:e2e` | Runs the browser tests. The first time on a computer, run `npx playwright install chromium` to download the test browser (Dad's decision: a README step, not a `postinstall` script). |

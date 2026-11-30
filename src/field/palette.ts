@@ -5,6 +5,9 @@ import { teamColours } from '../settings';
 
 export const palette = {
   sky: '#9fd4f2',
+  skyLight: '#e8f4ff',
+  groundLight: '#4a6b3a',
+  sunlight: '#fff6e0',
   grass: '#6aa84c',
   grassStripe: '#74b356',
   roughGrass: '#4a8233',
