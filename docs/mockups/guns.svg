@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="610" viewBox="0 0 680 610" role="img"><title>Paintball Hero guns</title>
+<style>.th{font:500 14px sans-serif;fill:#2C2C2A}.ts{font:400 12px sans-serif;fill:#5F5E5A}</style>
+<rect x="0" y="0" width="680" height="610" rx="12" fill="#ffffff"/>
+<text class="th" x="40" y="36">Pistol</text><text class="ts" x="40" y="54">Squad leader</text>
+<g>
+<rect x="196" y="40" width="170" height="28" rx="4" fill="#3A3A38"/>
+<rect x="196" y="40" width="170" height="6" rx="3" fill="#6B6B66"/>
+<rect x="200" y="60" width="166" height="5" fill="#C0392B"/>
+<g stroke="#2C2C2A" stroke-width="1.5"><path d="M210 46 V60 M216 46 V60 M222 46 V60 M228 46 V60"/></g>
+<rect x="366" y="48" width="20" height="14" rx="2" fill="#2C2C2A"/><circle cx="386" cy="55" r="4" fill="#1A1A19"/>
+<rect x="350" y="34" width="6" height="6" fill="#2C2C2A"/><rect x="204" y="34" width="10" height="6" fill="#2C2C2A"/>
+<circle cx="300" cy="52" r="2" fill="#888780"/><circle cx="340" cy="52" r="2" fill="#888780"/>
+<path d="M268 68 Q268 92 300 92 L316 92 L316 68" fill="none" stroke="#2C2C2A" stroke-width="4"/>
+<path d="M284 68 Q280 80 288 84" stroke="#5F5E5A" stroke-width="3" fill="none"/>
+<polygon points="212,68 258,68 268,150 222,152" fill="#D6EEF7" fill-opacity="0.8" stroke="#2C2C2A" stroke-width="2"/>
+<g fill="#D8362F"><circle cx="238" cy="82" r="8"/><circle cx="240" cy="100" r="8"/><circle cx="242" cy="118" r="8"/><circle cx="244" cy="136" r="8"/></g>
+<g fill="#FFB3AD"><circle cx="235" cy="79" r="2.5"/><circle cx="237" cy="97" r="2.5"/><circle cx="239" cy="115" r="2.5"/><circle cx="241" cy="133" r="2.5"/></g>
+<path d="M218 74 L226 146" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"/>
+<rect x="218" y="150" width="54" height="8" rx="2" fill="#2C2C2A"/>
+</g>
+<text class="th" x="40" y="186">Sub-machine gun</text><text class="ts" x="40" y="204">Soldier (you)</text>
+<g>
+<polygon points="110,206 186,198 186,236 116,246" fill="#2C2C2A"/><polygon points="122,212 176,206 176,230 126,236" fill="#3A3A38"/>
+<rect x="186" y="192" width="170" height="42" rx="5" fill="#3A3A38"/>
+<rect x="186" y="192" width="170" height="8" rx="4" fill="#6B6B66"/>
+<rect x="192" y="220" width="160" height="6" fill="#C0392B"/>
+<rect x="200" y="184" width="130" height="8" fill="#2C2C2A"/><g stroke="#5F5E5A" stroke-width="2"><path d="M206 184 V192 M216 184 V192 M226 184 V192 M236 184 V192 M246 184 V192 M256 184 V192 M266 184 V192 M276 184 V192 M286 184 V192 M296 184 V192 M306 184 V192 M316 184 V192"/></g>
+<rect x="356" y="196" width="110" height="32" rx="4" fill="#4A4A47"/>
+<g stroke="#2C2C2A" stroke-width="2.5"><path d="M370 196 V228 M384 196 V228 M398 196 V228 M412 196 V228 M426 196 V228 M440 196 V228 M454 196 V228"/></g>
+<rect x="356" y="196" width="110" height="5" fill="#6B6B66"/>
+<rect x="466" y="204" width="110" height="14" rx="2" fill="#2C2C2A"/><rect x="466" y="204" width="110" height="4" fill="#5F5E5A"/>
+<rect x="572" y="200" width="14" height="22" rx="2" fill="#3A3A38"/><circle cx="586" cy="211" r="5" fill="#1A1A19"/>
+<rect x="380" y="228" width="16" height="30" rx="4" fill="#2C2C2A"/>
+<path d="M286 234 Q286 258 316 258 L330 258 L330 234" fill="none" stroke="#2C2C2A" stroke-width="4"/>
+<path d="M302 234 Q298 246 306 250" stroke="#5F5E5A" stroke-width="3" fill="none"/>
+<circle cx="200" cy="212" r="2" fill="#888780"/><circle cx="340" cy="212" r="2" fill="#888780"/>
+<rect x="222" y="234" width="42" height="104" rx="4" fill="#D6EEF7" fill-opacity="0.8" stroke="#2C2C2A" stroke-width="2"/>
+<g fill="#D8362F"><circle cx="234" cy="248" r="8"/><circle cx="252" cy="248" r="8"/><circle cx="234" cy="266" r="8"/><circle cx="252" cy="266" r="8"/><circle cx="234" cy="284" r="8"/><circle cx="252" cy="284" r="8"/><circle cx="234" cy="302" r="8"/><circle cx="252" cy="302" r="8"/><circle cx="234" cy="320" r="8"/><circle cx="252" cy="320" r="8"/></g>
+<g fill="#FFB3AD"><circle cx="231" cy="245" r="2.5"/><circle cx="249" cy="245" r="2.5"/><circle cx="231" cy="263" r="2.5"/><circle cx="249" cy="263" r="2.5"/><circle cx="231" cy="281" r="2.5"/><circle cx="249" cy="281" r="2.5"/><circle cx="231" cy="299" r="2.5"/><circle cx="249" cy="299" r="2.5"/><circle cx="231" cy="317" r="2.5"/><circle cx="249" cy="317" r="2.5"/></g>
+<path d="M227 240 V332" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"/>
+<rect x="218" y="336" width="50" height="8" rx="2" fill="#2C2C2A"/>
+</g>
+<text class="th" x="40" y="380">Rifle</text><text class="ts" x="40" y="398">Medic</text>
+<g>
+<path d="M60 404 L170 396 L170 430 L120 432 Q96 446 66 446 Z" fill="#8A5A2E"/>
+<path d="M66 410 L166 402 M70 438 Q96 438 116 426" stroke="#6A4422" stroke-width="1.5" fill="none"/>
+<rect x="60" y="402" width="8" height="44" rx="2" fill="#2C2C2A"/>
+<rect x="170" y="392" width="160" height="34" rx="4" fill="#3A3A38"/>
+<rect x="170" y="392" width="160" height="6" rx="3" fill="#6B6B66"/>
+<rect x="176" y="416" width="150" height="5" fill="#C0392B"/>
+<rect x="320" y="386" width="6" height="6" fill="#2C2C2A"/>
+<rect x="330" y="398" width="270" height="10" rx="2" fill="#2C2C2A"/><rect x="330" y="398" width="270" height="3" fill="#5F5E5A"/>
+<rect x="330" y="408" width="120" height="12" rx="3" fill="#8A5A2E"/>
+<rect x="596" y="394" width="12" height="18" rx="2" fill="#3A3A38"/><circle cx="608" cy="403" r="4" fill="#1A1A19"/>
+<rect x="580" y="388" width="4" height="10" fill="#2C2C2A"/>
+<path d="M222 426 Q222 448 250 448 L262 448 L262 426" fill="none" stroke="#2C2C2A" stroke-width="4"/>
+<path d="M236 426 Q232 438 240 442" stroke="#5F5E5A" stroke-width="3" fill="none"/>
+<rect x="282" y="426" width="30" height="80" rx="4" fill="#D6EEF7" fill-opacity="0.8" stroke="#2C2C2A" stroke-width="2"/>
+<g fill="#D8362F"><circle cx="297" cy="440" r="8"/><circle cx="297" cy="458" r="8"/><circle cx="297" cy="476" r="8"/><circle cx="297" cy="494" r="7"/></g>
+<g fill="#FFB3AD"><circle cx="294" cy="437" r="2.5"/><circle cx="294" cy="455" r="2.5"/><circle cx="294" cy="473" r="2.5"/></g>
+<path d="M287 432 V500" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"/>
+<circle cx="190" cy="409" r="2" fill="#888780"/><circle cx="320" cy="409" r="2" fill="#888780"/>
+</g>
+<text class="th" x="40" y="526">Machine gun</text><text class="ts" x="40" y="544">Support gunner</text>
+<g transform="translate(0,20)">
+<polygon points="150,494 208,488 208,532 156,540" fill="#2C2C2A"/>
+<rect x="208" y="482" width="190" height="50" rx="5" fill="#3A3A38"/>
+<rect x="208" y="482" width="190" height="8" rx="4" fill="#6B6B66"/>
+<rect x="214" y="518" width="178" height="6" fill="#C0392B"/>
+<rect x="398" y="488" width="130" height="36" rx="4" fill="#4A4A47"/>
+<g fill="#2C2C2A"><circle cx="414" cy="506" r="5"/><circle cx="432" cy="506" r="5"/><circle cx="450" cy="506" r="5"/><circle cx="468" cy="506" r="5"/><circle cx="486" cy="506" r="5"/><circle cx="504" cy="506" r="5"/></g>
+<rect x="398" y="488" width="130" height="5" fill="#6B6B66"/>
+<rect x="528" y="498" width="104" height="16" rx="2" fill="#2C2C2A"/><rect x="528" y="498" width="104" height="4" fill="#5F5E5A"/>
+<rect x="628" y="494" width="16" height="24" rx="2" fill="#3A3A38"/><circle cx="644" cy="506" r="5" fill="#1A1A19"/>
+<path d="M500 524 L486 552 M500 524 L516 552" stroke="#2C2C2A" stroke-width="4"/>
+<rect x="232" y="436" width="140" height="44" rx="6" fill="#D6EEF7" fill-opacity="0.8" stroke="#2C2C2A" stroke-width="2"/>
+<g fill="#D8362F"><circle cx="248" cy="448" r="8"/><circle cx="266" cy="448" r="8"/><circle cx="284" cy="448" r="8"/><circle cx="302" cy="448" r="8"/><circle cx="320" cy="448" r="8"/><circle cx="338" cy="448" r="8"/><circle cx="356" cy="448" r="8"/><circle cx="257" cy="466" r="8"/><circle cx="275" cy="466" r="8"/><circle cx="293" cy="466" r="8"/><circle cx="311" cy="466" r="8"/><circle cx="329" cy="466" r="8"/><circle cx="347" cy="466" r="8"/></g>
+<path d="M238 442 H366" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"/>
+<rect x="226" y="478" width="152" height="6" fill="#2C2C2A"/>
+<path d="M392 482 V468 Q392 456 404 456 L436 456 Q448 456 448 468 V488" fill="none" stroke="#2C2C2A" stroke-width="6"/>
+<path d="M276 532 Q276 554 304 554 L318 554 L318 532" fill="none" stroke="#2C2C2A" stroke-width="4"/>
+<polygon points="324,532 344,532 340,566 322,566" fill="#2C2C2A"/>
+<rect x="226" y="532" width="40" height="24" rx="3" fill="#4A6B3A"/><rect x="226" y="532" width="40" height="5" fill="#5E8A4A"/>
+<circle cx="222" cy="500" r="2" fill="#888780"/><circle cx="384" cy="500" r="2" fill="#888780"/>
+</g>
+</svg>
