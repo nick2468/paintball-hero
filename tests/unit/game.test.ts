@@ -48,6 +48,8 @@ function shootOnce(state: GameState) {
 describe('the game', () => {
   it('starts with 12 healthy characters with full loads, and no paintballs', () => {
     const g = newGame();
+    expect(g.score).toEqual({ red: 25, blue: 25 });
+    expect(g.captures).toEqual({ red: 0, blue: 0 });
     expect(g.fighters).toHaveLength(12);
     expect(g.fighters.every((f) => f.status.health === health.full && !f.status.frozen)).toBe(true);
     expect(g.paintballs).toHaveLength(0);
@@ -72,6 +74,8 @@ describe('the game', () => {
     const { state, events } = shootOnce(g);
     expect(fighter(state, 'red-medic').status.health).toBe(health.full);
     expect(events.some((e) => e.kind === 'friendlyPaint' && e.shooterTeam === 'red')).toBe(true);
+    // Friendly paint moves 5 points away from the shooter's team.
+    expect(state.score).toEqual({ red: 20, blue: 30 });
   });
 
   it('freezes an enemy after 10 hits, and reports who froze them', () => {
@@ -84,8 +88,10 @@ describe('the game', () => {
     }
     expect(fighter(g, 'blue-thirdSoldier').status.frozen).toBe(true);
     expect(events.filter((e) => e.kind === 'froze')).toEqual([
-      { kind: 'froze', characterId: 'blue-thirdSoldier', byTeam: 'red' },
+      { kind: 'froze', characterId: 'blue-thirdSoldier', team: 'blue', byTeam: 'red' },
     ]);
+    // Freezing an enemy moves 10 points to the red team.
+    expect(g.score).toEqual({ red: 35, blue: 15 });
   });
 
   it('clicks and does not fire with 0 paintballs', () => {
@@ -133,6 +139,8 @@ describe('the game', () => {
       brushes: load.mostBrushes,
     });
     expect(me.mover.position).toEqual(bases.red.normalSpawn);
-    expect(r.events).toEqual([{ kind: 'respawned', characterId: playerId }]);
+    expect(r.events).toEqual([{ kind: 'respawned', characterId: playerId, team: 'red' }]);
+    // Respawning moves 5 points away from the team.
+    expect(r.state.score).toEqual({ red: 20, blue: 30 });
   });
 });
