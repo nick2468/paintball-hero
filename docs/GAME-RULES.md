@@ -297,8 +297,9 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 
     > - 4 towers that players can climb up into: 2 right next to the bridge (1 on
     >   each side of the river), and 1 between each far area and its flag area.
-    > - Obstacles are scattered all around the map. The walls and logs are
-    >   vertical.
+    > - Obstacles are scattered all around the map. Looking down at the map, the
+    >   walls and logs run up and down (from the top of the map to the bottom).
+    >   They do not point up at the sky.
     > - A river across the center of the map, with a bridge over it. The bridge is
     >   the only way to get from one side to the other.
 
