@@ -40,7 +40,8 @@ export interface Landing {
 const longestFlightSeconds = 4;
 const outsideFieldSteps = 10;
 
-const stopperBoxes: readonly Box3[] = paintStoppers.map((s) => ({
+/** Everything that stops paintballs and grenades, as boxes. */
+export const stopperBoxes: readonly Box3[] = paintStoppers.map((s) => ({
   min: { x: s.rect.minX, y: s.bottom, z: s.rect.minZ },
   max: { x: s.rect.maxX, y: s.top, z: s.rect.maxZ },
 }));

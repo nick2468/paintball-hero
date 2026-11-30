@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { burstDamage, type Grenade, moveGrenades, throwGrenade } from '../../src/combat/grenades';
+import { grenade } from '../../src/settings';
+
+const east = -Math.PI / 2;
+const burst = { at: { x: 50, y: 0, z: 30 }, team: 'red' as const };
+
+function flyUntilBurst(g: Grenade) {
+  let live = [g];
+  let t = 0;
+  let landedAt = null as null | number;
+  while (t < 10) {
+    t += 1 / 60;
+    const r = moveGrenades(live, 1 / 60);
+    if (r.bursts[0]) return { burst: r.bursts[0], landedAt, burstAt: t };
+    live = r.live;
+    if (landedAt === null && live[0]?.fuseLeft !== null) landedAt = t;
+  }
+  return null;
+}
+
+describe('grenades (SPEC 5.4)', () => {
+  it('flies in an arc, lands, and bursts 3 seconds after landing', () => {
+    const r = flyUntilBurst(throwGrenade('red', 'me', { x: 20, y: 1.6, z: 20 }, east, 0));
+    expect(r).not.toBeNull();
+    expect(r?.burst.at.y).toBe(0);
+    expect((r?.burstAt ?? 0) - (r?.landedAt ?? 0)).toBeCloseTo(grenade.fuseSeconds, 1);
+    expect(r?.burst.team).toBe('red');
+  });
+
+  it('lands no more than about 15 steps away, even aimed up', () => {
+    for (const pitch of [0, 0.3, 0.6, 1.2]) {
+      const r = flyUntilBurst(throwGrenade('red', 'me', { x: 20, y: 1.6, z: 20 }, east, pitch));
+      const away = (r?.burst.at.x ?? 0) - 20;
+      expect(away).toBeGreaterThan(3);
+      expect(away).toBeLessThanOrEqual(grenade.throwDistanceSteps + 1.5);
+    }
+  });
+
+  it('takes 35% from 0 to 3 steps away', () => {
+    expect(burstDamage(burst, 'blue', { x: 50, z: 30 })).toBe(35);
+    expect(burstDamage(burst, 'blue', { x: 53, z: 30 })).toBe(35);
+  });
+  it('takes 25% from over 3 to 5 steps away', () => {
+    expect(burstDamage(burst, 'blue', { x: 53.5, z: 30 })).toBe(25);
+    expect(burstDamage(burst, 'blue', { x: 50, z: 35 })).toBe(25);
+  });
+  it('does not hurt anyone more than 5 steps away', () => {
+    expect(burstDamage(burst, 'blue', { x: 55.5, z: 30 })).toBe(0);
+  });
+  it('never hurts teammates', () => {
+    expect(burstDamage(burst, 'red', { x: 50, z: 30 })).toBe(0);
+  });
+});
