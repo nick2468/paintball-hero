@@ -14,21 +14,21 @@ Every phase ends with the same 3 tasks:
 
 Goal: an empty game page that runs, with all the tools in place.
 
-- [ ] Set up Vite, TypeScript (strict), Three.js, Vitest, Playwright, ESLint and
+- [x] Set up Vite, TypeScript (strict), Three.js, Vitest, Playwright, ESLint and
       Prettier. Add every command from `AGENTS.md` section 4.
-- [ ] Make `src/settings.ts` with every value from SPEC section 14, the keys from
+- [x] Make `src/settings.ts` with every value from SPEC section 14, the keys from
       12.1 and the team colours from 3.1.
-- [ ] Show a sky-blue page with the text "Paintball Hero".
-- [ ] Check that `.gitignore` covers `node_modules/` and `dist/` (it already does),
+- [x] Show a sky-blue page with the text "Paintball Hero".
+- [x] Check that `.gitignore` covers `node_modules/` and `dist/` (it already does),
       and add anything new that the tools make, such as Playwright test reports.
-- [ ] Set `"engines": { "node": ">=24" }` in `package.json`.
+- [x] Set `"engines": { "node": ">=24" }` in `package.json`.
 
 Test: a unit test reads one value from `src/settings.ts`. A browser test opens the page
 and finds "Paintball Hero".
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
 
 ## Phase 2 - The field
 
