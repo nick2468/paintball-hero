@@ -71,18 +71,18 @@ that the player moved.
 
 Goal: all 12 characters stand on the field, and the player sees their arm and gun.
 
-- [ ] Build the 4 character models from simple shapes, in both team colours (13.1).
-- [ ] Place both teams at their spawn points.
-- [ ] Build the 4 guns, each with its see-through paintball tube (5.1).
-- [ ] Show the player's arm and sub-machine gun in the lower right of the view.
-- [ ] The tube shows the player's paintball count.
+- [x] Build the 4 character models from simple shapes, in both team colours (13.1).
+- [x] Place both teams at their spawn points.
+- [x] Build the 4 guns, each with its see-through paintball tube (5.1).
+- [x] Show the player's arm and sub-machine gun in the lower right of the view.
+- [x] The tube shows the player's paintball count.
 
 Test: a unit test checks each team has 1 squad leader, 3 soldiers, 1 medic and 1
 support gunner. A browser test checks that 12 characters draw.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
 
 ## Phase 5 - Shooting, health and freezing
 
