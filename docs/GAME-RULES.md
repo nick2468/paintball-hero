@@ -45,7 +45,8 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
    seconds, or lose a life.)
 
    > You will freeze, and there will be options to respawn at the flag or wait for a
-   > medic to heal you. If you respawn at the flag, your team loses 5 points.
+   > medic to heal you. If you respawn at the flag, your team loses 5 points. You
+   > can wait for a medic for as long as you like.
 
 6. On your drawing, the circle in the corner has a "3". Is that lives, grenades or
    something else?
@@ -307,7 +308,7 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 41. Are there any other things on the field? (For example: towers, tunnels, water, or
     a river.)
 
-    > - 4 towers that players can climb up into: 2 right next to the bridge (1 on
+    > - 4 towers that players (and AI players) can climb up into: 2 right next to the bridge (1 on
     >   each side of the river), and 1 between each far area and its flag area.
     > - Obstacles are scattered all around the map. Looking down at the map, the
     >   walls and logs run up and down (from the top of the map to the bottom).
