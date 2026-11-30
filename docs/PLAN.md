@@ -117,19 +117,19 @@ target and checks that its health went down.
 
 Goal: the score works and the player sees it.
 
-- [ ] Points rules, with no points below 0 (8).
-- [ ] The 60-minute timer.
-- [ ] The HUD: score and timer, captures, load circle, aiming dot, messages (10.1,
+- [x] Points rules, with no points below 0 (8).
+- [x] The 60-minute timer.
+- [x] The HUD: score and timer, captures, load circle, aiming dot, messages (10.1,
       10.3).
-- [ ] Remove the "Paintball Hero" title from the top left of the play view. The
+- [x] Remove the "Paintball Hero" title from the top left of the play view. The
       squad leader's order goes there (10.1). Keep the title on the start screen.
 
 Test: unit tests for every row of the points table in SPEC 8, and for points that would
 go below 0. A browser test checks that the HUD shows "Red 25" and "60:00".
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
 
 ## Phase 7 - Capture the flag
 
