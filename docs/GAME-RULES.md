@@ -87,6 +87,9 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
     >
     > To pick up a dropped flag, you just touch it. You do not have to wait. If you
     > pick up your own team's dropped flag, you have to carry it back to your base.
+    >
+    > When a dropped flag goes back home (because it respawns, or because its own
+    > team carries it back), the 15 points go back too.
 
 12. How does a game end? (For example: first to 3 captures, a time limit, or both.)
 
@@ -386,12 +389,17 @@ Add anything here that the questions did not ask about.
 **The squad leader's orders**
 
 > The AI players follow the squad leader's orders to attack or defend.
+>
+> If your team has fewer points than the other team, the squad leader says
+> "Defend!". Your team defends until it gets enough points back by freezing enemy
+> players. When your team does not have fewer points, he says "Attack!".
 
 **The screen**
 
 > - At the top of the screen you can see the score and the timer.
 > - In the bottom-left corner there is a cross-hair (the one in the top-right
 >   corner of my drawing). It shows your grenades, ammo, health and brushes.
+> - There is a small aiming dot in the middle of the screen.
 
 **Controls**
 
@@ -410,7 +418,8 @@ Add anything here that the questions did not ask about.
 > | P | Pause the game |
 > | M | Turn the sound on or off |
 >
-> Players can change the keys to different ones if they want.
+> Players can change the keys to different ones if they want. You move with the
+> keys only, not with the mouse.
 >
 > To ask a character for an item, point your mouse at them and press the Space
 > bar twice.
