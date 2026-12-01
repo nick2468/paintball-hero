@@ -81,7 +81,8 @@ Carrying a flag does not change a character's speed.
 ### 3.3 Health
 
 - Every character starts with 100% health.
-- One paintball hit takes 10% health. This is the same for every gun.
+- One paintball hit takes 10% health from an AI player and 2% from the player (James's
+  ruling while play-testing phase 9). This is the same for every gun.
 - Grenades take 35% or 25% (see 5.4).
 - Health never goes below 0%. At 0%, the character is frozen (see 6).
 
@@ -208,7 +209,7 @@ scope. Use `docs/mockups/guns.svg` as the guide.
 - A paintball flies at 40 steps per second and drops slightly with gravity
   (9.8 steps per second per second).
 - A paintball stops at the first thing it hits.
-- If it hits an enemy, the enemy loses 10% health. Paint stays on that character (see
+- If it hits an enemy, the enemy loses 10% health (2% for the player). Paint stays on that character (see
   7.5).
 - If it hits a teammate, the teammate's health does not change, but the shooter's
   team loses 5 points (see 8).
@@ -544,7 +545,7 @@ them after he plays the game.
 | Game time limit | 60 minutes | James |
 | Captures to win | 3 | James |
 | Starting points per team | 25 | James |
-| Health lost per paintball hit | 10% | James |
+| Health lost per paintball hit | 10% (the player: 2%) | James |
 | Grenade loss, 0 to 3 steps | 35% | James |
 | Grenade loss, over 3 to 5 steps | 25% | James |
 | Grenade fuse after landing | 3 seconds | James |

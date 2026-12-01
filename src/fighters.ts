@@ -260,7 +260,12 @@ export function applyBurst(f: Fighter, burst: Burst, events: GameEvent[]): Fight
 
 /** A paintball hits a character: health, paint, freezing and friendly paint. */
 export function applyHit(f: Fighter, ball: Paintball, at: Point3, events: GameEvent[]): Fighter {
-  const result: HitResult = hitByPaintball(f.status, f.info.team, splashOn(f, at, ball.team));
+  const result: HitResult = hitByPaintball(
+    f.status,
+    f.info.team,
+    splashOn(f, at, ball.team),
+    f.info.isPlayer,
+  );
   if (result.kind === 'froze') {
     events.push({ kind: 'froze', characterId: f.info.id, team: f.info.team, byTeam: ball.team });
   }

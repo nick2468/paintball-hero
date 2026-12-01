@@ -11,7 +11,8 @@ import {
   update as realUpdate,
 } from '../../src/game';
 import { bases } from '../../src/field/layout';
-import { health, load } from '../../src/settings';
+import { brush, health, load } from '../../src/settings';
+import { hitsToFreeze, lostPerHit } from '../../src/combat/health';
 
 const east = -Math.PI / 2;
 const idle: PlayerInput = {
@@ -247,13 +248,14 @@ describe('the game and items', () => {
 
   it('a brush heals 10% after 5 seconds and cleans the paint', () => {
     let g = newGame();
-    for (let i = 0; i < 4; i++) g = paintHit(g, playerId, 'blue').state;
+    const hits = 20;
+    for (let i = 0; i < hits; i++) g = paintHit(g, playerId, 'blue').state;
     const started = update(g, { ...idle, useBrush: true }, frame, noStray).state;
     expect(fighter(started, playerId).load.brushes).toBe(2);
     expect(fighter(started, playerId).brushing).not.toBeNull();
     const done = play(started, {}, 5);
     const me = fighter(done.state, playerId);
-    expect(me.status.health).toBe(70);
+    expect(me.status.health).toBe(health.full - hits * lostPerHit(true) + brush.healPercent);
     expect(me.status.paint).toHaveLength(0);
     expect(done.events).toContainEqual({ kind: 'brushed', characterId: playerId });
   });
@@ -285,7 +287,7 @@ describe('the game and items', () => {
 
   it('a medic heals a frozen teammate within 2 steps after 3 seconds', () => {
     let g = newGame();
-    for (let i = 0; i < 10; i++) g = paintHit(g, playerId, 'blue').state;
+    for (let i = 0; i < hitsToFreeze(true); i++) g = paintHit(g, playerId, 'blue').state;
     g = place(g, 'red-medic', bases.red.normalSpawn.x + 1.5, bases.red.normalSpawn.z);
     const r = play(g, {}, 3.1);
     const me = fighter(r.state, playerId);

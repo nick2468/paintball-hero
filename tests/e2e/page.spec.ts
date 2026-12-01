@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { hitsToFreeze, lostPerHit } from '../../src/combat/health';
 
 /** Collects page errors, so each test can check there were none. */
 function watchErrors(page: Page): string[] {
@@ -20,6 +21,13 @@ async function openGame(page: Page, aiPlayers = false) {
   await expect(view).toHaveAttribute('data-view', 'ready');
   await page.evaluate((on) => window.paintballHeroTest?.setAiPlayers(on), aiPlayers);
   return view;
+}
+
+/** Hits the player with blue paintballs, all in one go. */
+async function hitPlayer(page: Page, hits: number) {
+  await page.evaluate((n) => {
+    for (let i = 0; i < n; i++) window.paintballHeroTest?.hit('red-thirdSoldier', 'blue');
+  }, hits);
 }
 
 test('the page has the game name as its title', async ({ page }) => {
@@ -124,9 +132,7 @@ test('the player freezes at 0% health and can respawn', async ({ page }) => {
   const frozen = page.locator('#frozen');
   await expect(frozen).toBeHidden();
 
-  for (let i = 0; i < 10; i++) {
-    await page.evaluate(() => window.paintballHeroTest?.hit('red-thirdSoldier', 'blue'));
-  }
+  await hitPlayer(page, hitsToFreeze(true));
   await expect(view).toHaveAttribute('data-player-health', '0');
   await expect(frozen).toBeVisible();
   await expect(page.getByRole('heading', { name: 'You are frozen!' })).toBeVisible();
@@ -206,9 +212,8 @@ test('G throws a grenade, and it bursts', async ({ page }) => {
 test('B uses a brush: the ring fills, then health goes up by 10%', async ({ page }) => {
   const errors = watchErrors(page);
   await openGame(page);
-  for (let i = 0; i < 3; i++) {
-    await page.evaluate(() => window.paintballHeroTest?.hit('red-thirdSoldier', 'blue'));
-  }
+  // Enough hits to take the player down to 70%.
+  await hitPlayer(page, 30 / lostPerHit(true));
   await expect(page.locator('#hud-health')).toHaveText('70%');
   await page.keyboard.press('KeyB');
   await expect(page.locator('#hud-brushes')).toHaveText('2');
