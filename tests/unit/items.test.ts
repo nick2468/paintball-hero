@@ -28,11 +28,11 @@ describe('givers (SPEC 7.2)', () => {
   it('the grenade soldier fills grenades up to 3', () => {
     expect(giftFrom('grenadeSoldier', { ...empty, grenades: 1 })?.grenades).toBe(3);
   });
-  it('the ammo soldier gives 15 paintballs', () => {
-    expect(giftFrom('ammoSoldier', { ...empty, paintballs: 10 })?.paintballs).toBe(25);
+  it('the ammo soldier gives 45 paintballs', () => {
+    expect(giftFrom('ammoSoldier', { ...empty, paintballs: 10 })?.paintballs).toBe(55);
   });
-  it('the support gunner gives 30 paintballs', () => {
-    expect(giftFrom('supportGunner', { ...empty, paintballs: 10 })?.paintballs).toBe(40);
+  it('the support gunner gives 90 paintballs', () => {
+    expect(giftFrom('supportGunner', { ...empty, paintballs: 10 })?.paintballs).toBe(100);
   });
   it('the medic fills brushes up to 3', () => {
     expect(giftFrom('medic', empty)?.brushes).toBe(3);
@@ -42,12 +42,18 @@ describe('givers (SPEC 7.2)', () => {
     expect(giftFrom('thirdSoldier', empty)).toBeNull();
   });
   it('never goes over the most a character can carry', () => {
-    expect(giftFrom('supportGunner', { ...empty, paintballs: 40 })?.paintballs).toBe(50);
+    const nearlyFull = load.mostPaintballs - 10;
+    expect(giftFrom('supportGunner', { ...empty, paintballs: nearlyFull })?.paintballs).toBe(
+      load.mostPaintballs,
+    );
   });
 
   it('gives at once when asked', () => {
     const r = askGiver(empty, giver('ammoSoldier'), undefined, 100);
-    expect(r).toEqual({ kind: 'given', load: { ...empty, paintballs: 15 } });
+    expect(r).toEqual({
+      kind: 'given',
+      load: { ...empty, paintballs: givers.ammoSoldierPaintballs },
+    });
   });
   it('does not give again before 1.5 minutes, and says how long to wait', () => {
     expect(askGiver(empty, giver('ammoSoldier'), 100, 130)).toEqual({ kind: 'wait', seconds: 60 });
@@ -71,7 +77,7 @@ describe('the ammo box (SPEC 7.3)', () => {
     const box = bases.red.ammoBox;
     expect(refillAtAmmoBox('red', { x: box.x + 1.5, z: box.z }, empty)).toEqual({
       ...empty,
-      paintballs: 50,
+      paintballs: load.mostPaintballs,
     });
   });
   it('does nothing further away, or at the other team’s box', () => {

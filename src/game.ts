@@ -17,7 +17,15 @@ import {
   respawned,
   targetOf,
 } from './fighters';
-import { asks, type Gifts, grenadesBurst, medicsAtWork, runners, scored } from './game-steps';
+import {
+  asks,
+  bumped,
+  type Gifts,
+  grenadesBurst,
+  medicsAtWork,
+  runners,
+  scored,
+} from './game-steps';
 import type { TeamName } from './field/layout';
 import { carriedFlag, type Flags, flagsAtHome, spawnPointFor, updateFlags } from './flags';
 import { updateOrders } from './ai/orders';
@@ -100,7 +108,7 @@ export function update(
     };
     return act(f, own, rules, time, seconds, random, events, thrown);
   });
-  fighters = fighters.map(atAmmoBox);
+  fighters = bumped(fighters).map(atAmmoBox);
   let gifts: Gifts = { fighters, giftTimes: state.giftTimes };
   const player = fighters.find((f) => f.info.isPlayer);
   if (input.ask && player) {

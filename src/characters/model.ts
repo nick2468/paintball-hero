@@ -7,6 +7,7 @@
 // - support gunner: wide hat, a belt of paintballs, and a wider build
 //
 // A model faces forward along -z, with its feet at y = 0. Its height is the body height.
+// The legs swing at the hips, so a character can run and crouch (src/characters/pose.ts).
 
 import * as THREE from 'three';
 import { body } from '../settings';
@@ -46,32 +47,42 @@ export interface CharacterModel {
   readonly gun: GunModel;
   /** The arms and the gun, which turn together at the shoulders (for the victory dance). */
   readonly arms: THREE.Group;
+  /** Everything above the hips: it lowers and leans forward to crouch. */
+  readonly upper: THREE.Group;
+  /** The left and right legs, which swing at the hips to run. */
+  readonly legs: readonly THREE.Group[];
 }
+
+/** The height of the hips, where the legs turn. */
+export const hipY = parts.hip * body.heightSteps;
 
 /** The height of the shoulders, where the arms turn. */
 const shoulderY = parts.shoulder * body.heightSteps - 0.06;
 
-function buildLegs(group: THREE.Group, team: string): void {
+/** The 2 legs, each in a group whose middle is at the hip, so it can swing there. */
+function buildLegs(team: string): THREE.Group[] {
   const h = body.heightSteps;
   const legHeight = (parts.hip - parts.boot) * h;
-  for (const side of [-1, 1]) {
-    const x = side * 0.1;
-    solid(group, new THREE.BoxGeometry(0.14, parts.boot * h, 0.26), palette.bootsAndGloves, [
-      x,
-      (parts.boot * h) / 2,
+  return [-1, 1].map((side) => {
+    const leg = new THREE.Group();
+    leg.position.set(side * 0.1, hipY, 0);
+    solid(leg, new THREE.BoxGeometry(0.14, parts.boot * h, 0.26), palette.bootsAndGloves, [
+      0,
+      (parts.boot * h) / 2 - hipY,
       -0.03,
     ]);
-    solid(group, new THREE.BoxGeometry(legWidth, legHeight, 0.17), palette.pants, [
-      x,
-      parts.boot * h + legHeight / 2,
+    solid(leg, new THREE.BoxGeometry(legWidth, legHeight, 0.17), palette.pants, [
+      0,
+      parts.boot * h + legHeight / 2 - hipY,
       0,
     ]);
-    solid(group, new THREE.BoxGeometry(0.16, 0.12, 0.06), shade(team, 0.55), [
-      x,
-      parts.knee * h,
+    solid(leg, new THREE.BoxGeometry(0.16, 0.12, 0.06), shade(team, 0.55), [
+      0,
+      parts.knee * h - hipY,
       -0.09,
     ]);
-  }
+    return leg;
+  });
 }
 
 function buildTorso(group: THREE.Group, team: string, role: Role): void {
@@ -220,16 +231,19 @@ export function buildCharacter(c: Character): CharacterModel {
   const team = palette[c.team];
   const group = new THREE.Group();
   group.name = c.id;
-  buildLegs(group, team);
-  buildTorso(group, team, c.role);
+  const legs = buildLegs(team);
+  group.add(...legs);
+  const upper = new THREE.Group();
+  group.add(upper);
+  buildTorso(upper, team, c.role);
   const arms = buildArms(team, c.role);
-  group.add(arms);
-  buildHead(group);
-  buildRoleLook(group, team, c.role);
+  upper.add(arms);
+  buildHead(upper);
+  buildRoleLook(upper, team, c.role);
 
   const gun = buildGun(c.gun, team);
   gun.object.position.set(handsAt[0], handsAt[1] - shoulderY, handsAt[2]);
   gun.setPaintballs(c.load.paintballs);
   arms.add(gun.object);
-  return { object: group, gun, arms };
+  return { object: group, gun, arms, upper, legs };
 }

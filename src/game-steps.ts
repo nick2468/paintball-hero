@@ -2,6 +2,7 @@
 // grenade bursts and medics healing. src/game.ts runs them in order each frame. It holds no
 // 3D drawing, so tests can check it.
 
+import { pushApart } from './collision';
 import { type Grenade, moveGrenades } from './combat/grenades';
 import type { GameEvent } from './events';
 import { applyBurst, type Fighter, healedByMedic, runnerOf } from './fighters';
@@ -83,4 +84,21 @@ export function medicsAtWork(
   for (const id of healed) events.push({ kind: 'healed', characterId: id });
   const after = fighters.map((f) => (healed.includes(f.info.id) ? healedByMedic(f) : f));
   return { medicHealSeconds, fighters: after };
+}
+
+/** Characters bump into each other instead of walking through (James, play test). */
+export function bumped(fighters: readonly Fighter[]): readonly Fighter[] {
+  const at = pushApart(
+    fighters.map((f) => ({
+      position: f.mover.position,
+      feetY: f.mover.feetY,
+      fixed: f.status.frozen || f.mover.climb !== null,
+    })),
+  );
+  return fighters.map((f, i) => {
+    const moved = at[i];
+    return moved && moved !== f.mover.position
+      ? { ...f, mover: { ...f.mover, position: moved } }
+      : f;
+  });
 }

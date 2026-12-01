@@ -9,6 +9,7 @@
 // - Surfaces are things a character can stand on: the bridge deck and tower platforms.
 // - The fence keeps characters inside the field. The river keeps them off the water,
 //   except on the bridge. Bushes are not blockers: characters walk into them to hide.
+// - Characters are solid too: they cannot walk through each other (James, play test).
 
 import { type Point, type Rect, rectAround, rectOverlapsCircle } from './geometry';
 import {
@@ -174,3 +175,47 @@ export const paintStoppers: readonly PaintStopper[] = [
   ...blockers,
   ...surfaces.map((s) => ({ rect: s.rect, bottom: s.top - floorThickness, top: s.top })),
 ];
+
+/** A character's body, for bumping into other characters. */
+export interface BumpBody {
+  readonly position: Point;
+  readonly feetY: number;
+  /** True if nothing can push this character: a frozen one, or one on a ladder. */
+  readonly fixed: boolean;
+}
+
+/**
+ * Pushes characters apart where their bodies overlap, so nobody walks through anybody
+ * (James, play test: everyone blocks). Each pushes the other back by half the overlap; a
+ * fixed character pushes the whole way and does not move. Nobody is pushed into a wall.
+ * Gives every character's new position, in the same order.
+ */
+export function pushApart(bodies: readonly BumpBody[]): Point[] {
+  const at: Point[] = bodies.map((b) => b.position);
+  const gap = body.radiusSteps * 2;
+  for (let i = 0; i < bodies.length; i++) {
+    for (let j = i + 1; j < bodies.length; j++) {
+      const a = bodies[i];
+      const b = bodies[j];
+      const pa = at[i];
+      const pb = at[j];
+      if (!a || !b || !pa || !pb || (a.fixed && b.fixed)) continue;
+      // One standing on a tower or the bridge above the other does not bump.
+      if (Math.abs(a.feetY - b.feetY) >= body.heightSteps) continue;
+      const dx = pb.x - pa.x;
+      const dz = pb.z - pa.z;
+      const apart = Math.hypot(dx, dz);
+      if (apart >= gap) continue;
+      // Standing on the very same spot: push apart west to east.
+      const away = apart > 1e-6 ? { x: dx / apart, z: dz / apart } : { x: 1, z: 0 };
+      const overlap = gap - apart;
+      const aShare = a.fixed ? 0 : b.fixed ? 1 : 0.5;
+      const movedA = { x: pa.x - away.x * overlap * aShare, z: pa.z - away.z * overlap * aShare };
+      const bShare = 1 - aShare;
+      const movedB = { x: pb.x + away.x * overlap * bShare, z: pb.z + away.z * overlap * bShare };
+      if (aShare > 0 && canStand(movedA, a.feetY)) at[i] = movedA;
+      if (bShare > 0 && canStand(movedB, b.feetY)) at[j] = movedB;
+    }
+  }
+  return at;
+}

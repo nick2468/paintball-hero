@@ -9,11 +9,12 @@
 //
 // Tower ladders: a path to a tower platform ends at the foot of the ladder, then the top.
 // The movement rules climb the ladder when the character walks into it (src/movement.ts).
+// So other paths keep away from the foot of each ladder: no climbing by accident.
 
 import { canStand } from '../collision';
-import { ladderFoot, ladderTop, type Tower, towerFootprint } from '../field/layout';
+import { ladderFoot, ladderTop, type Tower, towerFootprint, towers } from '../field/layout';
 import { distance, type Point } from '../geometry';
-import { ai, field } from '../settings';
+import { ai, body, field, tower } from '../settings';
 
 const cell = ai.pathGridSteps;
 const columns = Math.round(field.lengthSteps / cell);
@@ -31,12 +32,19 @@ function squareOf(at: Point): { column: number; row: number } {
   };
 }
 
+/** The tower whose ladder foot is near this spot, where walking on could start a climb. */
+export function ladderFootNear(at: Point): Tower | null {
+  const near = tower.ladderReachSteps + body.radiusSteps;
+  return towers.find((t) => distance(at, ladderFoot(t)) < near) ?? null;
+}
+
 /** Which squares are open, worked out once when the game starts. */
 const open: Uint8Array = (() => {
   const grid = new Uint8Array(columns * rows);
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
-      grid[row * columns + column] = canStand(centreOf(column, row), 0) ? 1 : 0;
+      const at = centreOf(column, row);
+      grid[row * columns + column] = canStand(at, 0) && !ladderFootNear(at) ? 1 : 0;
     }
   }
   return grid;
@@ -221,8 +229,9 @@ export function findPath(from: Point, to: Point): Point[] | null {
 /** A path up onto a tower platform: to the foot of the ladder, then up to the top. */
 export function pathUpTower(from: Point, tower: Tower): Point[] | null {
   const foot = ladderFoot(tower);
+  // Other paths keep away from the ladder foot, so this one steps onto it at the end.
   const toFoot = findPath(from, foot);
-  return toFoot ? [...toFoot, ladderTop(tower)] : null;
+  return toFoot ? [...toFoot, foot, ladderTop(tower)] : null;
 }
 
 /** True if a spot is on a tower platform. */

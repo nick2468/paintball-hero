@@ -246,6 +246,7 @@ view.start((seconds) => {
           throwGrenade: controls.takePress('throwGrenade'),
           useBrush: controls.takePress('useBrush'),
           ask: controls.takeDoublePress('askGiver'),
+          crouch: controls.takePress('crouch'),
           yaw: look.yaw,
           pitch: look.pitch,
         },

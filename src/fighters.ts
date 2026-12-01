@@ -22,7 +22,7 @@ import type { FlagRunner } from './flags';
 import type { TeamName } from './field/layout';
 import type { Point } from './geometry';
 import { type MoveInput, type MoverState, startState, step } from './movement';
-import { body, givers, guns } from './settings';
+import { body, givers, guns, movement } from './settings';
 import { runOut } from './timing';
 
 export interface Fighter {
@@ -37,6 +37,8 @@ export interface Fighter {
   readonly brushing: Brushing | null;
   /** The bush this character gave themselves away in by firing, or null (SPEC 7.6). */
   readonly gaveAwayIn: GaveAwayIn;
+  /** True while crouching (James, play test). */
+  readonly crouching: boolean;
 }
 
 /** What the player does this frame. */
@@ -50,6 +52,8 @@ export interface PlayerInput extends MoveInput {
   readonly useBrush: boolean;
   /** The ask key was pressed twice quickly, this frame (SPEC 7.2). */
   readonly ask: boolean;
+  /** Pressed this frame: crouch, or stand up if crouching. */
+  readonly crouch: boolean;
 }
 
 /** How far in front of the eyes a paintball starts, so it leaves from the gun. */
@@ -66,6 +70,7 @@ export function newFighter(info: Character): Fighter {
     trigger: restingTrigger,
     brushing: null,
     gaveAwayIn: null,
+    crouching: false,
   };
 }
 
@@ -81,6 +86,7 @@ export function respawned(f: Fighter, at: Point): Fighter {
     trigger: restingTrigger,
     brushing: null,
     gaveAwayIn: null,
+    crouching: false,
   };
 }
 
@@ -94,10 +100,16 @@ export function runnerOf(f: Fighter): FlagRunner {
   return { id: f.info.id, team: f.info.team, position: f.mover.position, frozen: f.status.frozen };
 }
 
+/** How tall a character is now: lower while crouching. */
+export function heightOf(f: Fighter): number {
+  return f.crouching ? body.crouchHeightSteps : body.heightSteps;
+}
+
 /** Where a character's eyes are. Paintballs start here, and the player's camera sits here. */
 export function eyes(f: Fighter): Point3 {
   const p = f.mover.position;
-  return { x: p.x, y: f.mover.feetY + body.eyeHeightSteps, z: p.z };
+  const eyeHeight = f.crouching ? body.crouchEyeHeightSteps : body.eyeHeightSteps;
+  return { x: p.x, y: f.mover.feetY + eyeHeight, z: p.z };
 }
 
 /** A character's body, for paintballs to hit. */
@@ -110,7 +122,7 @@ export function targetOf(f: Fighter): Target {
       centreZ: p.z,
       radius: body.radiusSteps,
       bottom: f.mover.feetY,
-      top: f.mover.feetY + body.heightSteps,
+      top: f.mover.feetY + heightOf(f),
     },
   };
 }
@@ -161,8 +173,11 @@ export function act(
 ): Fighter {
   let f = brushOn(before, seconds, events);
   if (f.status.frozen) return f;
-  const mover = step(f.mover, input, f.info.speed, seconds);
-  f = { ...f, mover, yaw: input.yaw, pitch: input.pitch };
+  // Tap the crouch key to crouch, and again to stand up. Crouching walks at half speed.
+  const crouching = input.crouch ? !f.crouching : f.crouching;
+  const speed = f.info.speed * (crouching ? movement.crouchSpeedFactor : 1);
+  const mover = step(f.mover, input, speed, seconds);
+  f = { ...f, mover, yaw: input.yaw, pitch: input.pitch, crouching };
   const { team, id } = f.info;
   const busy = rules.carryingFlag || f.brushing !== null;
 
@@ -250,7 +265,7 @@ export function applyBurst(f: Fighter, burst: Burst, events: GameEvent[]): Fight
   const damage = burstDamage(burst, f.info.team, f.mover.position);
   if (damage <= 0) return f;
   const p = f.mover.position;
-  const at = { x: p.x, y: f.mover.feetY + body.heightSteps * 0.3, z: p.z };
+  const at = { x: p.x, y: f.mover.feetY + heightOf(f) * 0.3, z: p.z };
   const result = hitByGrenade(f.status, f.info.team, splashOn(f, at, burst.team), damage);
   if (result.kind === 'froze') {
     events.push({ kind: 'froze', characterId: f.info.id, team: f.info.team, byTeam: burst.team });

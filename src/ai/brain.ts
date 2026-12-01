@@ -4,24 +4,32 @@
 // It holds no 3D drawing, so tests can check it.
 
 import { lobDegrees } from '../combat/grenades';
-import { eyes, type Fighter, type PlayerInput, runnerOf } from '../fighters';
-import { towers } from '../field/layout';
+import { eyes, type Fighter, heightOf, type PlayerInput, runnerOf } from '../fighters';
 import { carriedFlag, type Flags } from '../flags';
 import { distance, type Point } from '../geometry';
 import { isHidden } from '../hiding';
 import type { Order } from '../points';
-import { facing, yawTowards } from '../movement';
+import { yawTowards } from '../movement';
 import {
   ai,
-  body,
   givers,
   grenade,
   gravityStepsPerSecondSquared as gravity,
   paintball,
 } from '../settings';
 import { goalFor, type Member, patientOf, type Reason } from './jobs';
-import { findPath, onTowerArea } from './paths';
+import { findPath } from './paths';
 import { canSee } from './sight';
+import {
+  keysFor,
+  lowCoverNear,
+  sidestep,
+  standStill,
+  stuckFor,
+  towards,
+  upTower,
+  wayOffTower,
+} from './steering';
 
 /** What an AI player remembers from frame to frame. */
 export interface Mind {
@@ -35,6 +43,12 @@ export interface Mind {
   readonly frozenSeconds: number;
   /** The AI presses and lets go of the trigger on turns, so each press fires 1 shot. */
   readonly triggerDown: boolean;
+  /** Where the AI player stood last frame, and how long it has wanted to move but not. */
+  readonly lastAt: Point | null;
+  readonly stuckSeconds: number;
+  /** Health last frame, and when the AI player was last hit, to take cover. */
+  readonly lastHealth: number | null;
+  readonly hitAt: number;
 }
 
 export const freshMind: Mind = {
@@ -45,6 +59,10 @@ export const freshMind: Mind = {
   lastGrenadeAt: -Infinity,
   frozenSeconds: 0,
   triggerDown: false,
+  lastAt: null,
+  stuckSeconds: 0,
+  lastHealth: null,
+  hitAt: -Infinity,
 };
 
 export interface World {
@@ -63,22 +81,8 @@ export interface Decision {
   readonly askId: string | null;
 }
 
-/** How far a direction must point forward or sideways before the AI presses that key. */
-const keyThreshold = 0.38;
 /** Where the AI aims: the chest. */
 const aimHeight = 1.2;
-
-const standStill: Omit<PlayerInput, 'yaw' | 'pitch'> = {
-  forward: false,
-  back: false,
-  left: false,
-  right: false,
-  jump: false,
-  shoot: false,
-  throwGrenade: false,
-  useBrush: false,
-  ask: false,
-};
 
 function member(f: Fighter): Member {
   return {
@@ -88,12 +92,6 @@ function member(f: Fighter): Member {
     paintballs: f.load.paintballs,
     brushes: f.load.brushes,
   };
-}
-
-/** True while a character climbs a tower ladder or stands on a tower platform. */
-function upTower(f: Fighter): boolean {
-  if (f.mover.climb) return true;
-  return f.mover.feetY > body.stepUpSteps && towers.some((t) => onTowerArea(f.mover.position, t));
 }
 
 /** The pitch to hit a target, aiming a little higher for the drop of a paintball. */
@@ -115,6 +113,7 @@ export function visibleEnemies(me: Fighter, everyone: readonly Fighter[]): Fight
       !f.status.frozen &&
       canSee(looker, {
         feet: { ...f.mover.position, y: f.mover.feetY },
+        height: heightOf(f),
         hidden: isHidden(f.mover.position, f.gaveAwayIn),
       }),
   );
@@ -144,24 +143,6 @@ export function grenadeTarget(me: Fighter, enemies: readonly Fighter[]): Point |
 function grenadePitch(away: number): number {
   const fraction = Math.min(1, away / grenade.throwDistanceSteps);
   return Math.asin(fraction) / 2 - (lobDegrees * Math.PI) / 180;
-}
-
-/** Turns a direction on the ground into the movement keys, for a character facing yaw. */
-function keysFor(
-  direction: Point | null,
-  yaw: number,
-): Pick<PlayerInput, 'forward' | 'back' | 'left' | 'right'> {
-  if (!direction) return { forward: false, back: false, left: false, right: false };
-  const ahead = facing(yaw);
-  const right = { x: -ahead.z, z: ahead.x };
-  const forwards = direction.x * ahead.x + direction.z * ahead.z;
-  const sideways = direction.x * right.x + direction.z * right.z;
-  return {
-    forward: forwards > keyThreshold,
-    back: forwards < -keyThreshold,
-    right: sideways > keyThreshold,
-    left: sideways < -keyThreshold,
-  };
 }
 
 /**
@@ -207,19 +188,30 @@ function followPath(me: Fighter, mind: Mind, goal: Point, reason: Reason, second
 /** What an AI player does now. */
 export function think(me: Fighter, mind: Mind, world: World, seconds: number): Decision {
   if (me.status.frozen) return whileFrozen(me, mind, world, seconds);
+  const off = wayOffTower(me);
+  if (off) {
+    return {
+      input: { ...standStill, ...keysFor(off.direction, off.yaw), yaw: off.yaw, pitch: 0 },
+      mind: { ...mind, path: [], goal: null, frozenSeconds: 0, lastAt: null, stuckSeconds: 0 },
+      respawn: false,
+      askId: null,
+    };
+  }
   const everyone = world.fighters.map(member);
   const goal = goalFor(member(me), world.order, world.flags, everyone);
   const next = followPath(me, { ...mind, frozenSeconds: 0 }, goal.to, goal.reason, seconds);
   const at = me.mover.position;
   const waypoint = next.path[0];
-  const direction = waypoint
-    ? {
-        x: (waypoint.x - at.x) / distance(at, waypoint),
-        z: (waypoint.z - at.z) / distance(at, waypoint),
-      }
-    : null;
-
   const carrying = carriedFlag(world.flags, me.info.id) !== null;
+  // Hit lately, next to something low: stay still and crouch behind it (James, play test).
+  const hit = mind.lastHealth !== null && me.status.health < mind.lastHealth;
+  const hitAt = hit ? world.time : mind.hitAt;
+  const takeCover = !carrying && world.time - hitAt < ai.crouchAfterHitSeconds && lowCoverNear(at);
+  // Bumped into someone on the way: step sideways to get round them.
+  const wantsToMove = waypoint !== undefined && !takeCover;
+  const stuckSeconds = stuckFor(mind.stuckSeconds, wantsToMove, mind.lastAt, at, seconds);
+  const direction = sidestep(wantsToMove && waypoint ? towards(at, waypoint) : null, stuckSeconds);
+
   const enemies = carrying ? [] : visibleEnemies(me, world.fighters);
   const nearest = enemies.reduce<Fighter | null>(
     (best, e) =>
@@ -258,8 +250,17 @@ export function think(me: Fighter, mind: Mind, world: World, seconds: number): D
       shoot: triggerDown,
       throwGrenade: throwNow,
       useBrush: hurt && enemies.length === 0 && me.brushing === null,
+      crouch: takeCover !== me.crouching, // A tap changes between crouching and standing.
     },
-    mind: { ...next, triggerDown, lastGrenadeAt: throwNow ? world.time : mind.lastGrenadeAt },
+    mind: {
+      ...next,
+      triggerDown,
+      lastGrenadeAt: throwNow ? world.time : mind.lastGrenadeAt,
+      lastAt: at,
+      stuckSeconds,
+      lastHealth: me.status.health,
+      hitAt,
+    },
     respawn: false,
     askId: nearGiver ? (goal.askId ?? null) : null,
   };

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { bases } from '../../src/field/layout';
+import { standStill } from '../../src/ai/steering';
+import { bases, towers } from '../../src/field/layout';
+import { tower } from '../../src/settings';
 import {
   fighter,
   type GameEvent,
@@ -13,19 +15,7 @@ import { inRiver } from '../../src/collision';
 
 const frame = 1 / 30;
 const west = Math.PI / 2;
-const idle: PlayerInput = {
-  forward: false,
-  back: false,
-  left: false,
-  right: false,
-  jump: false,
-  yaw: -Math.PI / 2,
-  pitch: 0,
-  shoot: false,
-  throwGrenade: false,
-  useBrush: false,
-  ask: false,
-};
+const idle: PlayerInput = { ...standStill, yaw: -Math.PI / 2, pitch: 0 };
 
 /** A repeatable "random" number list, so the tests give the same result every time. */
 function seeded(seed: number): () => number {
@@ -128,6 +118,18 @@ describe('AI players in the game (SPEC 11)', () => {
     const r = play(g, 25);
     expect(r.events).toContainEqual({ kind: 'healed', characterId: 'blue-supportGunner' });
     expect(r.events.some((e) => e.kind === 'respawned')).toBe(false);
+  });
+
+  it('an AI player who ends up on a tower platform climbs back down', () => {
+    const t = towers.find((x) => x.name === 'Blue bridge tower');
+    if (!t) throw new Error('No blue bridge tower');
+    let g = change(newGame(), 'blue-supportGunner', (f) => ({
+      ...f,
+      mover: { ...f.mover, position: { ...t.centre }, feetY: tower.platformHeightSteps },
+    }));
+    g = play(g, 8).state;
+    const gunner = fighter(g, 'blue-supportGunner');
+    expect(gunner.mover.feetY).toBeLessThan(0.5);
   });
 
   it('an AI player carrying the red flag takes it home and captures it', () => {

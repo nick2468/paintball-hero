@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { standStill } from '../../src/ai/steering';
 import {
   type Fighter,
   fighter,
@@ -11,23 +12,11 @@ import {
   update as realUpdate,
 } from '../../src/game';
 import { bases } from '../../src/field/layout';
-import { brush, game, health, load } from '../../src/settings';
+import { brush, game, givers, health, load } from '../../src/settings';
 import { hitsToFreeze, lostPerHit } from '../../src/combat/health';
 
 const east = -Math.PI / 2;
-const idle: PlayerInput = {
-  forward: false,
-  back: false,
-  left: false,
-  right: false,
-  jump: false,
-  yaw: east,
-  pitch: 0,
-  shoot: false,
-  throwGrenade: false,
-  useBrush: false,
-  ask: false,
-};
+const idle: PlayerInput = { ...standStill, yaw: east, pitch: 0 };
 const noStray = () => 0;
 
 /** These tests check the player's own actions, so the AI players stand still. */
@@ -247,11 +236,11 @@ function withPlayer(state: GameState, change: (f: Fighter) => Fighter): GameStat
 }
 
 describe('the game and items', () => {
-  it('gives 15 paintballs when the player asks the ammo soldier they aim at', () => {
+  it('gives paintballs when the player asks the ammo soldier they aim at', () => {
     let g = place(newGame(), 'red-ammoSoldier', 20, 35);
     g = withPlayer(g, (f) => ({ ...f, load: { ...f.load, paintballs: 10 } }));
     const r = update(g, { ...idle, ask: true }, frame, noStray);
-    expect(fighter(r.state, playerId).load.paintballs).toBe(25);
+    expect(fighter(r.state, playerId).load.paintballs).toBe(10 + givers.ammoSoldierPaintballs);
     const again = update(r.state, { ...idle, ask: true }, frame, noStray);
     expect(again.events).toContainEqual(
       expect.objectContaining({ kind: 'asked', result: expect.objectContaining({ kind: 'wait' }) }),
@@ -266,7 +255,9 @@ describe('the game and items', () => {
   it('fills paintballs at the red ammo box', () => {
     let g = withPlayer(newGame(), (f) => ({ ...f, load: { ...f.load, paintballs: 4 } }));
     g = place(g, playerId, bases.red.ammoBox.x - 1, bases.red.ammoBox.z);
-    expect(fighter(update(g, idle, frame).state, playerId).load.paintballs).toBe(50);
+    expect(fighter(update(g, idle, frame).state, playerId).load.paintballs).toBe(
+      load.mostPaintballs,
+    );
   });
 
   it('a brush heals 10% after 5 seconds and cleans the paint', () => {
