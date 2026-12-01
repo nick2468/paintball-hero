@@ -3,6 +3,7 @@
 // locked to the game, and the left mouse button shoots, the same as the shoot key.
 // Click the game to lock the mouse. Esc unlocks it.
 
+import { radians } from './geometry';
 import type { KeyTable } from './keys';
 import { type Action, givers, mouse } from './settings';
 
@@ -47,7 +48,7 @@ export function startControls(target: HTMLElement, startYaw: number, keys: KeyTa
   const doublePresses = new Set<Action>();
   const lastPressAt = new Map<Action, number>();
   const look = { yaw: startYaw, pitch: 0 };
-  const mostPitch = (mouse.mostLookUpDownDegrees * Math.PI) / 180;
+  const mostPitch = radians(mouse.mostLookUpDownDegrees);
 
   window.addEventListener('keydown', (event) => {
     const action = actionForKey.get(event.code);

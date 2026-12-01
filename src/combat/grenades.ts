@@ -5,7 +5,7 @@
 
 import { supportHeight } from '../collision';
 import type { TeamName } from '../field/layout';
-import { distance } from '../geometry';
+import { distance, radians } from '../geometry';
 import { runOut } from '../timing';
 import { grenade, gravityStepsPerSecondSquared as gravity } from '../settings';
 import { aimDirection, stopperBoxes } from './paintballs';
@@ -42,7 +42,7 @@ export function throwGrenade(
   yaw: number,
   pitch: number,
 ): Grenade {
-  const up = Math.min(pitch + (lobDegrees * Math.PI) / 180, (steepestDegrees * Math.PI) / 180);
+  const up = Math.min(pitch + radians(lobDegrees), radians(steepestDegrees));
   const d = aimDirection(yaw, up);
   return {
     team,

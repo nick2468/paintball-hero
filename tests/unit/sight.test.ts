@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { canSee } from '../../src/ai/sight';
 import { obstacles } from '../../src/field/layout';
+import { body } from '../../src/settings';
 
 const east = -Math.PI / 2;
 const looker = { eyes: { x: 20, y: 1.6, z: 30 }, yaw: east };
-const at = (x: number, z: number, hidden = false) => ({ feet: { x, y: 0, z }, hidden });
+const at = (x: number, z: number, hidden = false, height: number = body.heightSteps) => ({
+  feet: { x, y: 0, z },
+  height,
+  hidden,
+});
 
 describe('AI sight (SPEC 11.3)', () => {
   it('sees an enemy in front, in range', () => {
@@ -34,6 +39,14 @@ describe('AI sight (SPEC 11.3)', () => {
     const eyes = { eyes: { x: wall.centre.x - 6, y: 1.6, z: wall.centre.z }, yaw: east };
     expect(canSee(eyes, at(wall.centre.x + 1, wall.centre.z))).toBe(false);
     expect(canSee(eyes, at(wall.centre.x - 1, wall.centre.z))).toBe(true);
+  });
+  it('sees a crouching enemy in the open, but not one crouching behind a crate', () => {
+    expect(canSee(looker, at(30, 30, false, body.crouchHeightSteps))).toBe(true);
+    const crate = obstacles.find((o) => o.kind === 'crate');
+    if (!crate) throw new Error('No crate');
+    const eyes = { eyes: { x: crate.centre.x - 6, y: 1.6, z: crate.centre.z }, yaw: east };
+    const behind = at(crate.centre.x + 0.9, crate.centre.z, false, body.crouchHeightSteps);
+    expect(canSee(eyes, behind)).toBe(false);
   });
   it('sees through a bush, when nobody hides in it', () => {
     const bush = obstacles.find((o) => o.kind === 'bush' && Math.abs(o.centre.x - 41.4) < 1);

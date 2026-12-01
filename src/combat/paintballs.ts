@@ -4,6 +4,7 @@
 
 import { paintStoppers } from '../collision';
 import type { TeamName } from '../field/layout';
+import { radians } from '../geometry';
 import { field, gravityStepsPerSecondSquared as gravity, paintball } from '../settings';
 import {
   type Box3,
@@ -68,7 +69,7 @@ export function launch(
   spreadDegrees: number,
   random: () => number,
 ): Paintball {
-  const stray = ((spreadDegrees * Math.PI) / 180) * Math.sqrt(random());
+  const stray = radians(spreadDegrees) * Math.sqrt(random());
   const turn = random() * Math.PI * 2;
   const d = aimDirection(yaw + stray * Math.cos(turn), pitch + stray * Math.sin(turn));
   const speed = paintball.speedStepsPerSecond;

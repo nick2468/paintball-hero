@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { hitsToFreeze, lostPerHit } from '../../src/combat/health';
+import { givers, load } from '../../src/settings';
 import { hitPlayer, openGame, watchErrors } from './helpers';
 
 test('the page has the game name as its title', async ({ page }) => {
@@ -18,11 +19,12 @@ test('the HUD shows the score, the timer, the order and the load', async ({ page
   await expect(clock).toHaveText(/^(60:00|59:[0-5]\d)$/);
   const firstReading = await clock.textContent();
   await expect(page.locator('#hud-order')).toHaveText('Squad leader: Attack!');
-  await expect(page.locator('#hud-ammo')).toHaveText('50');
+  await expect(page.locator('#hud-ammo')).toHaveText(String(load.mostPaintballs));
   await expect(page.locator('#hud-grenades')).toHaveText('3');
   await expect(page.locator('#hud-health')).toHaveText('100%');
   await expect(page.locator('#hud-brushes')).toHaveText('3');
-  await expect(page.locator('.capture-flag')).toHaveCount(6);
+  // 3 capture flags for each team, under the score (not the flag sign in the corner).
+  await expect(page.locator('.captures .capture-flag')).toHaveCount(6);
   // The clock counts down.
   await expect(clock).not.toHaveText(firstReading ?? '', { timeout: 10000 });
   await expect(clock).toHaveText(/^59:[0-5]\d$/);
@@ -99,7 +101,9 @@ test('shooting an enemy takes their health, and uses paintballs', async ({ page 
       { timeout: 20000, intervals: [400] },
     )
     .toBeLessThan(100);
-  expect(Number(await view.getAttribute('data-player-paintballs'))).toBeLessThan(50);
+  expect(Number(await view.getAttribute('data-player-paintballs'))).toBeLessThan(
+    load.mostPaintballs,
+  );
   expect(errors).toEqual([]);
 });
 
@@ -139,24 +143,31 @@ test('a HUD message shows for 2 seconds', async ({ page }) => {
 });
 
 test('the player takes the blue flag and captures it', async ({ page }) => {
-  test.setTimeout(90000);
+  test.setTimeout(120000);
   const errors = watchErrors(page);
   await openGame(page);
   const message = page.locator('#hud-message');
+  // The flag sign in the top right is grey and empty without a flag.
+  const flagSign = page.locator('#hud-flag');
+  await expect(flagSign).not.toHaveClass(/won/);
 
   // Stand in the blue flag circle. The ring fills up for 10 seconds.
   await page.evaluate(() => window.paintballHeroTest?.place('red-thirdSoldier', 96, 36));
   await expect(page.locator('#hud-ring')).toBeVisible();
   // 10 game seconds can take longer on a busy computer, which draws fewer frames.
-  await expect(message).toHaveText('Blue flag taken!', { timeout: 40000 });
+  await expect(message).toHaveText('Blue flag taken!', { timeout: 70000 });
   await expect(page.locator('#hud-ring')).toBeHidden();
   await expect(page.locator('#hud-red')).toHaveText('Red 40');
   await expect(page.locator('#hud-blue')).toHaveText('Blue 10');
+  // Now the flag sign is filled in blue.
+  await expect(flagSign).toHaveClass(/won/);
+  await expect(flagSign).toHaveClass(/blue/);
 
   // Carry it into the red flag circle: a capture.
   await page.evaluate(() => window.paintballHeroTest?.place('red-thirdSoldier', 23, 35));
   await expect(message).toHaveText('Red captures!');
   await expect(page.locator('#hud-captures-red .capture-flag.won')).toHaveCount(1);
+  await expect(flagSign).not.toHaveClass(/won/);
   await expect(page.locator('#hud-red')).toHaveText('Red 40');
   expect(errors).toEqual([]);
 });
@@ -215,12 +226,14 @@ test('Space twice asks the ammo soldier for paintballs, then says to wait', asyn
       },
       { timeout: 20000, intervals: [400] },
     )
-    .toBeLessThanOrEqual(45);
+    .toBeLessThanOrEqual(load.mostPaintballs - 5);
   const before = await hudNumber(page, 'hud-ammo');
   // The ammo soldier stands 2 steps in front of the player.
   await page.evaluate(() => window.paintballHeroTest?.place('red-ammoSoldier', 20, 35));
   await doubleSpace(page);
-  await expect.poll(() => hudNumber(page, 'hud-ammo')).toBe(Math.min(before + 15, 50));
+  await expect
+    .poll(() => hudNumber(page, 'hud-ammo'))
+    .toBe(Math.min(before + givers.ammoSoldierPaintballs, load.mostPaintballs));
   await doubleSpace(page);
   await expect(page.locator('#hud-message')).toHaveText(/^Wait \d+s$/);
   expect(errors).toEqual([]);

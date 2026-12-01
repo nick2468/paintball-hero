@@ -1,0 +1,65 @@
+# Play test notes (phase 11)
+
+James plays at least 3 full games. After each game, write down what he wants changed.
+Tuning numbers change in `src/settings.ts` only. Bugs get fixed, with a test.
+
+## Questions to answer while playing
+
+These were saved from earlier phases.
+
+1. Should a grenade land on the aiming dot? (Phase 8.)
+2. Is 15 steps the right distance for the AI to see you? (Phase 9.)
+3. Does a medic ever get stuck trying to reach a frozen teammate it cannot reach?
+   (Phase 9 review.)
+4. Which key should use a brush? It is B for now. (SPEC 15, question 1.)
+5. How long should a medic take to heal a frozen teammate? It is 3 seconds. (SPEC 15,
+   question 2.)
+6. How long should a frozen AI player wait for a medic before it respawns? It is 20
+   seconds. (SPEC 15, question 4.)
+
+## Game 1
+
+- Result: red won easily, with 3 captures.
+- What James wants changed:
+  - Characters went through each other. Now everyone is solid, frozen characters too.
+  - More bushes: 2 near each end of the bridge and 2 near each flag.
+  - A crouch key: C. Tap to crouch and tap again to stand. Half speed, lower than low
+    obstacles. AI players crouch behind cover when they are shot at.
+  - 3 times more ammo: load and ammo box 150, ammo soldier 45, support gunner 90.
+  - Characters should look like they are running.
+  - A sign in the top right: a grey flag, which fills in blue while James carries the
+    blue flag.
+  - The AI was too easy. Better AI aim: extra spread 2 degrees (was 4).
+  - A frozen AI medic respawns at once, because nobody can heal them.
+  - Grenades burst as soon as they land (was 3 seconds after).
+- Bugs found:
+  - AI players sometimes climbed a tower ladder by accident and then got stuck on the
+    platform. Fixed: paths keep away from ladder feet, and an AI player on a tower
+    climbs back down. (This may be the medic stuck in the tower corner from phase 9.)
+
+## Game 2
+
+- Result: red won. The blue team never got the red flag.
+- What James wants changed:
+  - Blue should attack together: AI attackers meet at their end of the bridge and go
+    for the flag as a group.
+- Bugs found:
+  - An AI player 7 seconds into taking the flag walked away when the order changed to
+    Defend. Fixed: once it starts counting, it stays.
+- Notes: in test games, blue reached the red flag circle often, but red defenders froze
+  them before 10 seconds in a row. Other ideas, if blue still never gets the flag: 2
+  attackers on Defend, attack when behind, or a shorter pick-up time.
+
+## Game 3
+
+- Result: red won by capturing the flag. Blue attacked the red flag as a group, but
+  never took it.
+- What James wants changed: nothing. James says the play test is done.
+- Bugs found: none.
+
+## Still open
+
+- The 6 saved questions at the top were not answered in this play test. They keep
+  their current values.
+- Blue never took the red flag in 3 games. James chose to leave it for now. The other
+  ideas from game 2 are still there if it needs more help later.

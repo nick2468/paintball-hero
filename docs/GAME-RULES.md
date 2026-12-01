@@ -392,6 +392,10 @@ Add anything here that the questions did not ask about.
 >
 > When the medic heals you while you are frozen, you get back to 100% health. When
 > you respawn at the flag, you get a full load again.
+>
+> Change in the play test (phase 11): James made every paintball amount 3 times
+> bigger. A full load is 150 paintballs, the ammo box fills you up to 150, the ammo
+> soldier gives 45 and the support gunner gives 90.
 
 **The squad leader's orders**
 
@@ -430,6 +434,22 @@ Add anything here that the questions did not ask about.
 >
 > To ask a character for an item, point your mouse at them and press the Space
 > bar twice.
+
+**Changes from the play test (phase 11)**
+
+> - Characters cannot walk through each other. Everyone blocks, frozen characters
+>   too.
+> - There are 2 more bushes near each end of the bridge, and 2 more near each flag.
+> - C crouches. Tap C to crouch and tap it again to stand up. You move at half speed,
+>   you can hide behind low things, and you are harder to hit. AI players crouch
+>   behind cover when they are shot at.
+> - Characters look like they are running when they move.
+> - A flag sign in the top right corner: a grey flag, which turns blue when you have
+>   the flag.
+> - A frozen medic respawns straight away, because nobody else can heal them.
+> - A grenade bursts as soon as it hits the ground, not 3 seconds later.
+> - The AI players attack together: they meet at their end of the bridge and go for
+>   the flag as a group.
 
 **The look**
 

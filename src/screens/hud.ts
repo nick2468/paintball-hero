@@ -7,7 +7,7 @@
 // It only changes the page when something changes, so it costs almost nothing each frame.
 
 import type { Load } from '../characters/roster';
-import type { TeamName } from '../field/layout';
+import { type TeamName, teams } from '../field/layout';
 import { clock, type Order, type Score, teamNames } from '../points';
 import { game } from '../settings';
 import { byId } from './page';
@@ -22,6 +22,8 @@ export interface HudInfo {
   readonly order: Order;
   /** How full the progress ring is, from 0 to 1, or null to hide it. */
   readonly progress: number | null;
+  /** The flag the player carries, or null (James, play test: the flag sign). */
+  readonly carrying: TeamName | null;
 }
 
 export interface Hud {
@@ -63,6 +65,7 @@ export function makeHud(): Hud {
     health: byId('hud-health'),
     brushes: byId('hud-brushes'),
     message: byId('hud-message'),
+    flag: byId('hud-flag'),
     ring: byId('hud-ring'),
     ringFill: document.querySelector<SVGCircleElement>('#hud-ring-fill'),
   };
@@ -91,6 +94,10 @@ export function makeHud(): Hud {
       setText(parts.ammo, String(info.load.paintballs));
       setText(parts.health, `${info.health}%`);
       setText(parts.brushes, String(info.load.brushes));
+      // The flag sign in the top right: grey, or filled in the flag's colour.
+      for (const team of teams) parts.flag.classList.toggle(team, info.carrying === team);
+      parts.flag.classList.toggle('won', info.carrying !== null);
+      parts.flag.title = info.carrying ? 'You have the flag!' : 'You do not have a flag';
       // Only change the ring when it moves by a visible amount.
       const p = info.progress === null ? null : Math.round(info.progress * 100) / 100;
       if (p !== ringShown) {

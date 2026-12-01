@@ -12,7 +12,8 @@ function flyUntilBurst(g: Grenade) {
   while (t < 10) {
     t += 1 / 60;
     const r = moveGrenades(live, 1 / 60);
-    if (r.bursts[0]) return { burst: r.bursts[0], landedAt, burstAt: t };
+    // A grenade that bursts as it lands (no fuse) landed at that moment.
+    if (r.bursts[0]) return { burst: r.bursts[0], landedAt: landedAt ?? t, burstAt: t };
     live = r.live;
     if (landedAt === null && live[0]?.fuseLeft !== null) landedAt = t;
   }
@@ -20,7 +21,7 @@ function flyUntilBurst(g: Grenade) {
 }
 
 describe('grenades (SPEC 5.4)', () => {
-  it('flies in an arc, lands, and bursts 3 seconds after landing', () => {
+  it('flies in an arc, lands, and bursts as soon as it lands (James, play test)', () => {
     const r = flyUntilBurst(throwGrenade('red', 'me', { x: 20, y: 1.6, z: 20 }, east, 0));
     expect(r).not.toBeNull();
     expect(r?.burst.at.y).toBe(0);

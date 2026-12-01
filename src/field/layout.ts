@@ -237,7 +237,7 @@ export interface Obstacle {
   readonly centre: Point;
 }
 
-/** Obstacle centres, traced from docs/mockups/field.svg. */
+/** Obstacle centres, traced from docs/mockups/field.svg. James added 8 bushes in the play test. */
 export const obstacles: readonly Obstacle[] = [
   // Far red
   { kind: 'wall', centre: { x: 3.8, z: 14.0 } },
@@ -250,6 +250,8 @@ export const obstacles: readonly Obstacle[] = [
   { kind: 'crate', centre: { x: 30.6, z: 57.7 } },
   { kind: 'wall', centre: { x: 19.6, z: 61.2 } },
   { kind: 'bush', centre: { x: 18.9, z: 12.7 } },
+  { kind: 'bush', centre: { x: 28.0, z: 27.5 } }, // James, play test: 2 near the flag.
+  { kind: 'bush', centre: { x: 28.0, z: 42.5 } },
   // No Man's Land, red side
   { kind: 'wall', centre: { x: 41.0, z: 25.8 } },
   { kind: 'rock', centre: { x: 47.8, z: 11.2 } },
@@ -258,6 +260,8 @@ export const obstacles: readonly Obstacle[] = [
   { kind: 'barrels', centre: { x: 42.8, z: 61.7 } },
   { kind: 'bush', centre: { x: 53.1, z: 63.6 } },
   { kind: 'bush', centre: { x: 41.4, z: 4.0 } },
+  { kind: 'bush', centre: { x: 48.5, z: 29.5 } }, // James, play test: 2 near the bridge.
+  { kind: 'bush', centre: { x: 50.5, z: 40.5 } },
   // No Man's Land, blue side
   { kind: 'crate', centre: { x: 69.6, z: 20.5 } },
   { kind: 'barrels', centre: { x: 78.4, z: 12.3 } },
@@ -266,6 +270,8 @@ export const obstacles: readonly Obstacle[] = [
   { kind: 'rock', centre: { x: 81.2, z: 42.6 } },
   { kind: 'bush', centre: { x: 69.6, z: 65.0 } },
   { kind: 'bush', centre: { x: 79.3, z: 4.2 } },
+  { kind: 'bush', centre: { x: 70.3, z: 29.5 } }, // James, play test: 2 near the bridge.
+  { kind: 'bush', centre: { x: 72.3, z: 40.5 } },
   // Blue flag
   { kind: 'crate', centre: { x: 89.1, z: 12.0 } },
   { kind: 'log', centre: { x: 89.0, z: 50.8 } },
@@ -273,6 +279,8 @@ export const obstacles: readonly Obstacle[] = [
   { kind: 'wall', centre: { x: 101.7, z: 62.6 } },
   { kind: 'bush', centre: { x: 102.6, z: 12.3 } },
   { kind: 'bush', centre: { x: 98.8, z: 49.2 } },
+  { kind: 'bush', centre: { x: 92.0, z: 27.5 } }, // James, play test: 2 near the flag.
+  { kind: 'bush', centre: { x: 92.0, z: 42.5 } },
   // Far blue
   { kind: 'crate', centre: { x: 112.7, z: 9.8 } },
   { kind: 'wall', centre: { x: 116.0, z: 51.6 } },

@@ -6,12 +6,9 @@
 
 import { stopperBoxes } from '../combat/paintballs';
 import { type Point3, segmentHitsBox } from '../combat/rays';
-import { distance } from '../geometry';
+import { distance, radians } from '../geometry';
 import { facing } from '../movement';
 import { ai } from '../settings';
-
-/** How high up a target must be seen: about the waist, so a low wall hides them. */
-export const seenAtHeight = 0.9;
 
 export interface Looker {
   readonly eyes: Point3;
@@ -21,6 +18,8 @@ export interface Looker {
 export interface Seen {
   /** The target's feet. */
   readonly feet: Point3;
+  /** How tall the target is now: lower while crouching. */
+  readonly height: number;
   readonly hidden: boolean;
 }
 
@@ -41,9 +40,11 @@ export function canSee(looker: Looker, target: Seen): boolean {
     const ahead = facing(looker.yaw);
     const dx = (target.feet.x - looker.eyes.x) / away;
     const dz = (target.feet.z - looker.eyes.z) / away;
-    const halfView = ((ai.viewDegrees / 2) * Math.PI) / 180;
+    const halfView = radians(ai.viewDegrees / 2);
     if (ahead.x * dx + ahead.z * dz < Math.cos(halfView)) return false;
   }
-  const point = { ...target.feet, y: target.feet.y + seenAtHeight };
+  // The looker must see the target's middle (the waist when standing), so a low wall that
+  // hides half of them hides them.
+  const point = { ...target.feet, y: target.feet.y + target.height / 2 };
   return nothingBetween(looker.eyes, point);
 }

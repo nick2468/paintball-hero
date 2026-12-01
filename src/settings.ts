@@ -38,7 +38,7 @@ export const health = {
 
 /** The most a character can carry (SPEC 3.4 and 14). All set by James. */
 export const load = {
-  mostPaintballs: 50,
+  mostPaintballs: 150, // James: 50, then 3 times more in the play test
   mostGrenades: 3,
   mostBrushes: 3,
 } as const;
@@ -51,7 +51,7 @@ export const brush = {
 
 /** Grenades (SPEC 5.4 and 14). */
 export const grenade = {
-  fuseSeconds: 3, // James
+  fuseSeconds: 0, // James: bursts when it lands (was 3 seconds after, until the play test)
   nearSteps: 3, // James: 0 to 3 steps
   nearLoss: 35, // James
   farSteps: 5, // James: over 3 to 5 steps
@@ -62,8 +62,8 @@ export const grenade = {
 /** Givers and the ammo box (SPEC 7.2, 7.3 and 14). */
 export const givers = {
   waitSeconds: 90, // James: 1.5 minutes
-  ammoSoldierPaintballs: 15, // James
-  supportGunnerPaintballs: 30, // James
+  ammoSoldierPaintballs: 45, // James: 15, then 3 times more in the play test
+  supportGunnerPaintballs: 90, // James: 30, then 3 times more in the play test
   askDistanceSteps: 3,
   askDoublePressSeconds: 0.4,
   ammoBoxReachSteps: 2,
@@ -153,6 +153,7 @@ export const speeds = {
 export const movement = {
   jumpHeightSteps: 1.3,
   ladderClimbSeconds: 2,
+  crouchSpeedFactor: 0.5, // James: half speed while crouching
 } as const;
 
 /** How fast things fall, in steps per second per second. Paintballs and jumps use it. */
@@ -168,6 +169,12 @@ export const body = {
   eyeHeightSteps: 1.6,
   /** Characters step up onto anything this low without jumping, such as the bridge deck. */
   stepUpSteps: 0.4,
+  /**
+   * Crouching (James, play test): lower than a crate, rock or brick wall (1 step high), so
+   * they give cover. Starting values.
+   */
+  crouchHeightSteps: 0.95,
+  crouchEyeHeightSteps: 0.8,
 } as const;
 
 /**
@@ -223,7 +230,7 @@ export const ai = {
   orderCheckSeconds: 5,
   sightDistanceSteps: 15, // James's ruling (phase 9). Was 40.
   viewDegrees: 120,
-  extraSpreadDegrees: 4,
+  extraSpreadDegrees: 2, // James, play test: was 4, the AI was too easy
   frozenWaitSeconds: 20,
   /** AI players go for a dropped flag they see this close (SPEC 11.2). */
   droppedFlagNoticeSteps: 10,
@@ -243,6 +250,20 @@ export const ai = {
   pathRefreshSeconds: 1.5,
   /** An AI player has reached a spot when it is this close, in steps. A starting value. */
   arriveSteps: 0.6,
+  /** Stuck behind someone this long, an AI player steps sideways. A starting value. */
+  unstickAfterSeconds: 0.5,
+  /**
+   * Attacking together (James, play test): attackers meet this far back from their end of
+   * the bridge, go when all are this close to it or after this long, and count as back
+   * home once the wave is this old. Starting values.
+   */
+  meetingSpotSteps: 4,
+  groupWithinSteps: 6,
+  groupWaitSeconds: 15,
+  waveCrossSeconds: 5,
+  /** AI players crouch behind cover this close for this long after a hit. Starting values. */
+  coverWithinSteps: 1.2,
+  crouchAfterHitSeconds: 3,
 } as const;
 
 /** The victory dance (SPEC 10.5). James chose the dance; these sizes are starting values. */
@@ -254,6 +275,14 @@ export const victory = {
   wavesPerSecond: 2, // How fast the guns wave in the air,
   waveDegrees: 15, // and how far they sway.
   bounceSteps: 0.08, // How high the dancers bounce.
+} as const;
+
+/** How characters look when they run and crouch (James, play test). Starting values. */
+export const pose = {
+  strideSteps: 1.6, // One full swing of the legs for every 1.6 steps run.
+  legSwingDegrees: 35, // How far the legs swing forward and back.
+  crouchLegScale: 0.12, // Crouching folds the legs down to this part of their length,
+  crouchLeanDegrees: 20, // and leans the body forward.
 } as const;
 
 /** The actions a player can do with a key (SPEC 12.1). */
@@ -268,7 +297,8 @@ export type Action =
   | 'useBrush'
   | 'askGiver'
   | 'pause'
-  | 'toggleSound';
+  | 'toggleSound'
+  | 'crouch';
 
 /**
  * The starting keys (SPEC 12.1). Values are KeyboardEvent.code names.
@@ -287,4 +317,5 @@ export const defaultKeys: Readonly<Record<Action, string>> = {
   askGiver: 'Space',
   pause: 'KeyP',
   toggleSound: 'KeyM',
+  crouch: 'KeyC', // James, play test
 };

@@ -27,6 +27,8 @@ export interface TestHooks {
   setAiPlayers(on: boolean): void;
   /** Game seconds since the start. */
   time(): number;
+  /** Makes a character crouch, or stand up. */
+  setCrouching(id: string, on: boolean): void;
   /** Moves the game clock on, so the game ends in this many seconds. */
   endIn(seconds: number): void;
 }
@@ -69,6 +71,13 @@ export function addTestHooks(
     message,
     setAiPlayers,
     time: () => get().time,
+    setCrouching(id, on) {
+      const state = get();
+      set({
+        ...state,
+        fighters: state.fighters.map((f) => (f.info.id === id ? { ...f, crouching: on } : f)),
+      });
+    },
     endIn(seconds) {
       set({ ...get(), time: game.timeLimitSeconds - seconds });
     },

@@ -86,3 +86,29 @@
 .hud[hidden] {
   display: none;
 }
+
+/* The flag sign in the top right (James, play test): the capture flag shape, bigger.
+   Grey and empty without a flag; filled in the flag's colour while carrying one. */
+.hud-flag {
+  position: absolute;
+  top: 18px;
+  right: 30px;
+  color: #9a9a9a;
+  border-left-color: #9a9a9a;
+  transform: scale(2.4);
+  transform-origin: top right;
+  opacity: 0.8;
+}
+
+.hud-flag.won {
+  border-left-color: #ffffff;
+  opacity: 1;
+}
+
+.hud-flag.blue {
+  color: var(--hud-blue);
+}
+
+.hud-flag.red {
+  color: var(--hud-red);
+}

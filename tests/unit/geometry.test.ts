@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { clamp, distance, rectAround, rectOverlapsCircle, rectsOverlap } from '../../src/geometry';
+import {
+  clamp,
+  distance,
+  radians,
+  rectAround,
+  rectOverlapsCircle,
+  rectsOverlap,
+} from '../../src/geometry';
 
 describe('geometry', () => {
   const box = rectAround({ x: 10, z: 10 }, 4, 2);
@@ -32,5 +39,10 @@ describe('geometry', () => {
     expect(clamp(5, 0, 3)).toBe(3);
     expect(clamp(-1, 0, 3)).toBe(0);
     expect(clamp(2, 0, 3)).toBe(2);
+  });
+
+  it('turns degrees into radians', () => {
+    expect(radians(180)).toBeCloseTo(Math.PI);
+    expect(radians(90)).toBeCloseTo(Math.PI / 2);
   });
 });

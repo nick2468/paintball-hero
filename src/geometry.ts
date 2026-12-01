@@ -54,3 +54,8 @@ export function distance(a: Point, b: Point): number {
 export function clamp(value: number, lowest: number, highest: number): number {
   return Math.min(Math.max(value, lowest), highest);
 }
+
+/** Turns an angle in degrees into radians, which Math.sin and Three.js use. */
+export function radians(degrees: number): number {
+  return (degrees * Math.PI) / 180;
+}

@@ -17,7 +17,15 @@ import {
   respawned,
   targetOf,
 } from './fighters';
-import { asks, type Gifts, grenadesBurst, medicsAtWork, runners, scored } from './game-steps';
+import {
+  asks,
+  bumped,
+  type Gifts,
+  grenadesBurst,
+  medicsAtWork,
+  runners,
+  scored,
+} from './game-steps';
 import type { TeamName } from './field/layout';
 import { carriedFlag, type Flags, flagsAtHome, spawnPointFor, updateFlags } from './flags';
 import { updateOrders } from './ai/orders';
@@ -82,7 +90,13 @@ export function update(
   const time = state.time + seconds;
   const events: GameEvent[] = [];
   const thrown = { paintballs: [] as Paintball[], grenades: [] as Grenade[] };
-  const view = { fighters: state.fighters, flags: state.flags, score: state.score, time };
+  const view = {
+    fighters: state.fighters,
+    flags: state.flags,
+    score: state.score,
+    time,
+    pickUpSeconds: state.pickUpSeconds,
+  };
   // Tests of the player's own actions can switch the AI players off, so they stand still.
   // The squad leaders still check the score, so the order on the HUD stays right.
   const brains = options.aiPlayers
@@ -100,7 +114,7 @@ export function update(
     };
     return act(f, own, rules, time, seconds, random, events, thrown);
   });
-  fighters = fighters.map(atAmmoBox);
+  fighters = bumped(fighters).map(atAmmoBox);
   let gifts: Gifts = { fighters, giftTimes: state.giftTimes };
   const player = fighters.find((f) => f.info.isPlayer);
   if (input.ask && player) {

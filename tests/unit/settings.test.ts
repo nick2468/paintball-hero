@@ -9,7 +9,7 @@ describe('settings', () => {
   });
 
   it('has the full load James set', () => {
-    expect(load).toEqual({ mostPaintballs: 50, mostGrenades: 3, mostBrushes: 3 });
+    expect(load).toEqual({ mostPaintballs: 150, mostGrenades: 3, mostBrushes: 3 });
   });
 
   it('has the points James set', () => {

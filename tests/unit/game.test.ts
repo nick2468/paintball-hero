@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { standStill } from '../../src/ai/steering';
 import {
   type Fighter,
   fighter,
@@ -11,23 +12,11 @@ import {
   update as realUpdate,
 } from '../../src/game';
 import { bases } from '../../src/field/layout';
-import { brush, game, health, load } from '../../src/settings';
+import { brush, game, givers, health, load } from '../../src/settings';
 import { hitsToFreeze, lostPerHit } from '../../src/combat/health';
 
 const east = -Math.PI / 2;
-const idle: PlayerInput = {
-  forward: false,
-  back: false,
-  left: false,
-  right: false,
-  jump: false,
-  yaw: east,
-  pitch: 0,
-  shoot: false,
-  throwGrenade: false,
-  useBrush: false,
-  ask: false,
-};
+const idle: PlayerInput = { ...standStill, yaw: east, pitch: 0 };
 const noStray = () => 0;
 
 /** These tests check the player's own actions, so the AI players stand still. */
@@ -247,11 +236,11 @@ function withPlayer(state: GameState, change: (f: Fighter) => Fighter): GameStat
 }
 
 describe('the game and items', () => {
-  it('gives 15 paintballs when the player asks the ammo soldier they aim at', () => {
+  it('gives paintballs when the player asks the ammo soldier they aim at', () => {
     let g = place(newGame(), 'red-ammoSoldier', 20, 35);
     g = withPlayer(g, (f) => ({ ...f, load: { ...f.load, paintballs: 10 } }));
     const r = update(g, { ...idle, ask: true }, frame, noStray);
-    expect(fighter(r.state, playerId).load.paintballs).toBe(25);
+    expect(fighter(r.state, playerId).load.paintballs).toBe(10 + givers.ammoSoldierPaintballs);
     const again = update(r.state, { ...idle, ask: true }, frame, noStray);
     expect(again.events).toContainEqual(
       expect.objectContaining({ kind: 'asked', result: expect.objectContaining({ kind: 'wait' }) }),
@@ -266,7 +255,9 @@ describe('the game and items', () => {
   it('fills paintballs at the red ammo box', () => {
     let g = withPlayer(newGame(), (f) => ({ ...f, load: { ...f.load, paintballs: 4 } }));
     g = place(g, playerId, bases.red.ammoBox.x - 1, bases.red.ammoBox.z);
-    expect(fighter(update(g, idle, frame).state, playerId).load.paintballs).toBe(50);
+    expect(fighter(update(g, idle, frame).state, playerId).load.paintballs).toBe(
+      load.mostPaintballs,
+    );
   });
 
   it('a brush heals 10% after 5 seconds and cleans the paint', () => {
@@ -290,18 +281,23 @@ describe('the game and items', () => {
     expect(r.events.filter((e) => e.kind === 'shot' || e.kind === 'threw')).toHaveLength(0);
   });
 
-  it('a grenade thrown at enemies takes their health 3 seconds after it lands', () => {
-    // The player throws east, flat. Stand 2 blue soldiers where it lands.
-    let g = newGame();
-    const thrown = update(g, { ...idle, throwGrenade: true }, frame, noStray);
-    expect(fighter(thrown.state, playerId).load.grenades).toBe(2);
-    const landed = play(thrown.state, {}, 2);
-    const at = landed.state.grenades[0]?.position;
-    if (!at) throw new Error('The grenade has not landed');
-    g = place(landed.state, 'blue-medic', at.x + 1, at.z);
+  it('a grenade thrown at enemies takes their health when it lands', () => {
+    // A practice throw east, flat, finds where the grenade lands.
+    const practice = play(
+      update(newGame(), { ...idle, throwGrenade: true }, frame, noStray).state,
+      {},
+      3,
+    );
+    const landing = practice.events.find((e) => e.kind === 'burst');
+    if (landing?.kind !== 'burst') throw new Error('The grenade did not burst');
+    const at = landing.at;
+    // Stand 3 blue players there, near and far, and throw again.
+    let g = place(newGame(), 'blue-medic', at.x + 1, at.z);
     g = place(g, 'blue-squadLeader', at.x + 4, at.z);
     g = place(g, 'blue-supportGunner', at.x + 8, at.z);
-    const done = play(g, {}, 3);
+    const thrown = update(g, { ...idle, throwGrenade: true }, frame, noStray);
+    expect(fighter(thrown.state, playerId).load.grenades).toBe(2);
+    const done = play(thrown.state, {}, 3);
     expect(done.events.some((e) => e.kind === 'burst')).toBe(true);
     expect(fighter(done.state, 'blue-medic').status.health).toBe(65);
     expect(fighter(done.state, 'blue-squadLeader').status.health).toBe(75);

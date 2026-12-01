@@ -20,6 +20,7 @@ with his dad and with Claude.
 | --- | --- |
 | W, A, X, D | Move forward, left, back and right |
 | S | Jump |
+| C | Crouch (tap again to stand up) |
 | Mouse | Aim |
 | F or left mouse button | Shoot (tap, or double-tap and hold for automatic fire) |
 | G | Throw a grenade |
