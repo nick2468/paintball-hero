@@ -3,7 +3,7 @@
 // the sounds start working on the first click or key press.
 //
 // Phase 5 added the splat, shot and click sounds, phase 7 the cheer, and phase 8 the
-// burst. Phase 10 adds the victory music. Phase 10 adds the M key that turns sound on and off.
+// burst. Phase 10 added the victory music and turning all sound on and off (the M key).
 
 /** Sounds further away than this many steps are hardly heard. */
 const hearingSteps = 8;
@@ -27,9 +27,14 @@ export function startSound(): void {
   for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
 }
 
-/** Turns all sound on or off. */
+/** Turns all sound on or off. Turning it off also stops the victory music. */
 export function setSoundOn(on: boolean): void {
   soundOn = on;
+  if (!on) stopVictoryMusic();
+}
+
+export function isSoundOn(): boolean {
+  return soundOn;
 }
 
 /** How loud a sound is, from 1 (right here) towards 0 (far away). */
@@ -150,4 +155,83 @@ export function playBurst(loudness: number): void {
   if (!r) return;
   noiseBurst(r.ctx, r.buffer, 'lowpass', 600, 0.9 * loudness, 0.45);
   tone(r.ctx, 'sine', 140, 40, 0.6 * loudness, 0.35);
+}
+
+// --- Victory music (SPEC 10.5): James asked for a happy, bouncy tune that loops. ---
+
+/** The tune: each note is [beat it starts on, number of beats, pitch in hertz]. */
+const tune: readonly (readonly [number, number, number])[] = [
+  [0, 0.5, 523], // C
+  [0.5, 0.5, 659], // E
+  [1, 0.5, 784], // G
+  [1.5, 0.5, 659], // E
+  [2, 1, 880], // A
+  [3, 1, 784], // G
+  [4, 0.5, 698], // F
+  [4.5, 0.5, 880], // A
+  [5, 0.5, 1047], // high C
+  [5.5, 0.5, 880], // A
+  [6, 0.5, 784], // G
+  [6.5, 0.5, 659], // E
+  [7, 1, 523], // C
+];
+/** A bouncy bass note on every beat: C, C, F, F, G, G, C, C. */
+const bass: readonly number[] = [131, 131, 175, 175, 196, 196, 131, 131];
+const beatSeconds = 0.22;
+const tuneBeats = 8;
+
+let musicTimer: ReturnType<typeof setTimeout> | null = null;
+let musicNodes: OscillatorNode[] = [];
+
+/** One note that starts later, at a time on the sound clock. */
+function note(
+  ctx: AudioContext,
+  wave: OscillatorType,
+  hertz: number,
+  at: number,
+  seconds: number,
+  loudness: number,
+): void {
+  const osc = ctx.createOscillator();
+  osc.type = wave;
+  osc.frequency.value = hertz;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(loudness, at);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + seconds);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(at);
+  osc.stop(at + seconds);
+  musicNodes.push(osc);
+  osc.onended = () => {
+    musicNodes = musicNodes.filter((n) => n !== osc);
+  };
+}
+
+/** Plays the tune once from a time on the sound clock, then sets up the next time round. */
+function playTuneFrom(ctx: AudioContext, start: number): void {
+  for (const [beat, beats, hertz] of tune) {
+    note(ctx, 'square', hertz, start + beat * beatSeconds, beats * beatSeconds * 0.9, 0.06);
+  }
+  bass.forEach((hertz, beat) => {
+    note(ctx, 'triangle', hertz, start + beat * beatSeconds, beatSeconds * 0.6, 0.2);
+  });
+  const next = start + tuneBeats * beatSeconds;
+  // Set up the next time round a little before this one ends, so there is no gap.
+  const wait = (next - ctx.currentTime - 0.1) * 1000;
+  musicTimer = setTimeout(() => playTuneFrom(ctx, next), Math.max(0, wait));
+}
+
+/** Starts the victory music. It loops until stopVictoryMusic. */
+export function startVictoryMusic(): void {
+  stopVictoryMusic();
+  const r = ready(1);
+  if (!r) return;
+  playTuneFrom(r.ctx, r.ctx.currentTime + 0.05);
+}
+
+export function stopVictoryMusic(): void {
+  if (musicTimer) clearTimeout(musicTimer);
+  musicTimer = null;
+  for (const n of musicNodes) n.stop();
+  musicNodes = [];
 }

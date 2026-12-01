@@ -1,19 +1,22 @@
-// The entry point of the game. It connects the controls, the game rules, the sounds and
-// the 3D view. The rules live in src/game.ts; this file only joins things up.
+// The entry point of the game. It connects the controls, the game rules, the screens, the
+// sounds and the 3D view. The rules live in src/game.ts; this file only joins things up.
+//
+// The game is always on one of these: the start screen, playing, paused, or the end screen.
 
 import './style.css';
+import './screens.css';
 import { showFrozenLook } from './characters/frost';
 import { buildCharacter, type CharacterModel } from './characters/model';
+import { showCharacters } from './characters/show';
 import { buildViewmodel } from './characters/viewmodel';
 import { GrenadeView } from './combat/grenade-view';
-import { burstSize, FlyingPaint, showPaintOn, Splashes } from './combat/paint-view';
+import { FlyingPaint, Splashes } from './combat/paint-view';
 import type { Point3 } from './combat/rays';
 import { startFrameCounter } from './fps';
 import { FlagView } from './field/flag-view';
 import type { TeamName } from './field/layout';
 import {
   eyes,
-  type Fighter,
   fighter,
   type GameEvent,
   type GameState,
@@ -23,27 +26,28 @@ import {
   update,
 } from './game';
 import { startControls } from './input';
+import { browserKeyStore, hintLines, loadKeys, resetKeys, saveKeys, type KeyTable } from './keys';
+import { secondsLeft, type Winner } from './points';
+import { makeControlsScreen } from './screens/controls';
 import { makeFrozenScreen } from './screens/frozen';
 import { makeHud } from './screens/hud';
-import { byId } from './screens/page';
-import { secondsLeft } from './points';
-import {
-  loudnessAt,
-  playBurst,
-  playCheer,
-  playClick,
-  playShot,
-  playSplat,
-  startSound,
-} from './sound';
+import { makeEndScreen, makePauseScreen, makeStartScreen } from './screens/menus';
+import { byId, type Overlay } from './screens/page';
+import { progressRing } from './progress';
+import { placeCamera } from './camera';
+import { teamColours } from './settings';
+import { showEvents } from './show-events';
+import { isSoundOn, setSoundOn, startSound, startVictoryMusic, stopVictoryMusic } from './sound';
 import { addTestHooks } from './test-hooks';
-import type { Job } from './characters/roster';
-import type { AskResult } from './items';
-import { brush, flag, movement } from './settings';
 import { createView } from './view';
 
 const container = byId('view');
 const hint = byId('hint');
+const hudElement = byId('hud');
+document.documentElement.style.setProperty('--team-red', teamColours.red);
+
+const keyStore = browserKeyStore();
+let keys: KeyTable = loadKeys(keyStore);
 
 let game: GameState = newGame();
 const found = game.fighters.find((f) => f.info.isPlayer)?.info;
@@ -51,14 +55,14 @@ if (!found) throw new Error('The teams have no player.');
 const you = found;
 
 const view = createView(container);
-const controls = startControls(container, you.startYaw);
+const controls = startControls(container, you.startYaw, keys);
 const frameCounter = startFrameCounter();
 const hud = makeHud();
 
-// Every other character gets a model. The player sees their own arm and gun instead.
+// Every character gets a model. The player sees their own arm and gun instead, so their
+// model shows only in the victory dance.
 const models = new Map<string, CharacterModel>();
 for (const f of game.fighters) {
-  if (f.info.isPlayer) continue;
   const model = buildCharacter(f.info);
   view.scene.add(model.object);
   models.set(f.info.id, model);
@@ -70,37 +74,10 @@ const splashes = new Splashes(view.scene);
 const flagView = new FlagView(view.scene);
 const grenadeView = new GrenadeView(view.scene);
 
-/** Each giver's name, for messages. */
-const giverName: Readonly<Record<Job, string>> = {
-  squadLeader: 'Squad leader',
-  grenadeSoldier: 'Grenade soldier',
-  ammoSoldier: 'Ammo soldier',
-  thirdSoldier: 'Soldier',
-  medic: 'Medic',
-  supportGunner: 'Support gunner',
-};
-
-/** The message for asking a giver (SPEC 10.3). Getting the item needs no message. */
-function askMessage(giver: Job, result: AskResult): string | null {
-  switch (result.kind) {
-    case 'frozen':
-      return `${giverName[giver]} is frozen`;
-    case 'wait':
-      return `Wait ${result.seconds}s`;
-    case 'full':
-      return 'You are full';
-    case 'given':
-    case 'givesNothing':
-      return null;
-  }
-}
-
-/** A team's name, with a capital letter, for messages. */
-const teamName: Readonly<Record<TeamName, string>> = { red: 'Red', blue: 'Blue' };
-
-const frozenScreen = makeFrozenScreen(() => {
-  handle(respawn(game, you.id));
-});
+type Mode = 'start' | 'playing' | 'paused' | 'ended';
+let mode: Mode = 'start';
+/** Seconds since the game ended, for the victory dance. */
+let endedSeconds = 0;
 
 // Browsers only allow sound after a click or a key press.
 window.addEventListener('keydown', startSound);
@@ -111,71 +88,123 @@ function distanceToPlayer(at: Point3): number {
   return Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z);
 }
 
-/** Plays sounds and shows pictures for the things that happened. */
-function show(events: readonly GameEvent[]): void {
-  for (const e of events) {
-    switch (e.kind) {
-      case 'shot':
-        playShot(loudnessAt(distanceToPlayer(e.at)));
-        break;
-      case 'click':
-        if (e.characterId === you.id) playClick();
-        break;
-      case 'splat':
-        playSplat(loudnessAt(distanceToPlayer(e.at)));
-        splashes.add(e.at, e.team);
-        break;
-      case 'froze':
-        if (e.characterId === you.id) {
-          controls.unlock(); // So the player can click a button.
-          frozenScreen.show();
-        }
-        break;
-      case 'respawned':
-        if (e.characterId === you.id) frozenScreen.hide();
-        break;
-      case 'flagTaken':
-        hud.message(`${teamName[e.flag]} flag taken!`);
-        break;
-      case 'flagDropped':
-        hud.message(`${teamName[e.flag]} flag dropped!`);
-        break;
-      case 'flagHome':
-        hud.message(`${teamName[e.flag]} flag is home`);
-        break;
-      case 'capture':
-        hud.message(`${teamName[e.team]} captures!`);
-        playCheer();
-        break;
-      case 'won':
-        // The end screen comes in phase 10. Until then, the game stops with a message.
-        hud.message(`${teamName[e.team]} wins!`);
-        break;
-      case 'burst':
-        playBurst(loudnessAt(distanceToPlayer(e.at)));
-        splashes.add(e.at, e.team, burstSize);
-        break;
-      case 'asked': {
-        const text = askMessage(e.giverJob, e.result);
-        if (text) hud.message(text);
-        break;
-      }
-      case 'healed':
-        if (e.characterId === you.id) frozenScreen.hide();
-        break;
-      case 'friendlyPaint':
-      case 'flagPickedUp':
-      case 'threw':
-      case 'brushed':
-        break;
-    }
-  }
-}
+const frozenScreen = makeFrozenScreen(() => handle(respawn(game, you.id)));
 
 function handle(result: { state: GameState; events: GameEvent[] }): void {
   game = result.state;
-  show(result.events);
+  showEvents(result.events, {
+    playerId: you.id,
+    hud,
+    splashes,
+    distanceToPlayer,
+    playerFrozen: (frozen) => {
+      if (!frozen) return frozenScreen.hide();
+      controls.unlock(); // So the player can click a button.
+      frozenScreen.show();
+    },
+  });
 }
+
+function showHint(): void {
+  hint.replaceChildren(
+    ...hintLines(keys).flatMap((line, i) =>
+      i === 0 ? [line] : [document.createElement('br'), line],
+    ),
+  );
+}
+showHint();
+
+function useKeys(table: KeyTable): void {
+  keys = table;
+  saveKeys(keyStore, keys);
+  controls.setKeys(keys);
+  showHint();
+}
+
+function toggleSound(): void {
+  setSoundOn(!isSoundOn());
+  startScreen.showSound(isSoundOn());
+}
+
+/** Starts a fresh game and plays it. */
+function play(): void {
+  startScreen.hide();
+  endScreen.hide();
+  stopVictoryMusic();
+  game = newGame();
+  frozenScreen.hide();
+  controls.face(you.startYaw);
+  controls.clear();
+  mode = 'playing';
+  controls.lock();
+}
+
+function pause(): void {
+  if (mode !== 'playing') return;
+  mode = 'paused';
+  controls.unlock();
+  pauseScreen.show();
+}
+
+function resume(): void {
+  pauseScreen.hide();
+  controls.clear();
+  mode = 'playing';
+  controls.lock();
+}
+
+function quitToStart(): void {
+  pauseScreen.hide();
+  endScreen.hide();
+  frozenScreen.hide();
+  stopVictoryMusic();
+  game = newGame();
+  mode = 'start';
+  startScreen.show();
+}
+
+function endGame(winner: Winner): void {
+  mode = 'ended';
+  endedSeconds = 0;
+  controls.unlock();
+  frozenScreen.hide();
+  endScreen.show({ winner, score: game.score, captures: game.captures });
+  if (winner === you.team) startVictoryMusic();
+}
+
+/** The screen to go back to from the controls screen. */
+let controlsFrom: Overlay | null = null;
+function openControls(from: Overlay): void {
+  from.hide();
+  controlsFrom = from;
+  controlsScreen.show();
+}
+
+const startScreen = makeStartScreen({
+  play,
+  controls: () => openControls(startScreen),
+  sound: (on) => setSoundOn(on),
+});
+const pauseScreen = makePauseScreen({
+  resume,
+  controls: () => openControls(pauseScreen),
+  quit: quitToStart,
+});
+const endScreen = makeEndScreen({ again: play, quit: quitToStart });
+const controlsScreen = makeControlsScreen({
+  keys: () => keys,
+  change: useKeys,
+  reset: () => useKeys(resetKeys()),
+  back: () => {
+    controlsScreen.hide();
+    controlsFrom?.show();
+  },
+});
+
+// Esc lets go of the mouse. While playing, that pauses the game (SPEC 12.1).
+document.addEventListener('pointerlockchange', () => {
+  if (!controls.locked() && mode === 'playing' && !fighter(game, you.id).status.frozen) pause();
+});
 
 /** The browser tests can switch the AI players off, to test the player's own actions. */
 let aiPlayers = true;
@@ -189,55 +218,50 @@ addTestHooks(
 );
 
 container.dataset.characters = String(game.fighters.length);
-container.dataset.characterModels = String(models.size);
-
-/**
- * How full the progress ring is (SPEC 10.2): while the player uses a brush, waits in the
- * enemy flag circle, or climbs a ladder. Null hides the ring.
- */
-function progressRing(me: Fighter): number | null {
-  const waited = game.pickUpSeconds[me.info.id];
-  if (waited !== undefined && waited > 0) return waited / flag.pickUpSeconds;
-  if (me.brushing) return 1 - me.brushing.secondsLeft / brush.useSeconds;
-  const climb = me.mover.climb;
-  if (climb) return climb.elapsedSeconds / movement.ladderClimbSeconds;
-  return null;
-}
+// Not counting the player's own model, which shows only in the victory dance.
+container.dataset.characterModels = String(models.size - 1);
 
 view.start((seconds) => {
   frameCounter?.(seconds);
-  const { look } = controls;
-  handle(
-    update(
-      game,
-      {
-        forward: controls.held('moveForward'),
-        back: controls.held('moveBack'),
-        left: controls.held('moveLeft'),
-        right: controls.held('moveRight'),
-        jump: controls.held('jump'),
-        shoot: controls.held('shoot'),
-        throwGrenade: controls.takePress('throwGrenade'),
-        useBrush: controls.takePress('useBrush'),
-        ask: controls.takeDoublePress('askGiver'),
-        yaw: look.yaw,
-        pitch: look.pitch,
-      },
-      seconds,
-      Math.random,
-      { aiPlayers },
-    ),
-  );
-
-  for (const f of game.fighters) {
-    const model = models.get(f.info.id);
-    if (!model) continue;
-    model.object.position.set(f.mover.position.x, f.mover.feetY, f.mover.position.z);
-    model.object.rotation.y = f.yaw;
-    model.gun.setPaintballs(f.load.paintballs);
-    showPaintOn(model.object, f.status.paint);
-    showFrozenLook(model.object, f.status.frozen, true);
+  if (!controlsScreen.waitingForKey()) {
+    if (controls.takePress('toggleSound')) toggleSound();
+    if (controls.takePress('pause')) {
+      if (mode === 'playing') pause();
+      else if (mode === 'paused' && pauseScreen.shown()) resume();
+    }
   }
+
+  if (mode === 'playing') {
+    const { look } = controls;
+    handle(
+      update(
+        game,
+        {
+          forward: controls.held('moveForward'),
+          back: controls.held('moveBack'),
+          left: controls.held('moveLeft'),
+          right: controls.held('moveRight'),
+          jump: controls.held('jump'),
+          shoot: controls.held('shoot'),
+          throwGrenade: controls.takePress('throwGrenade'),
+          useBrush: controls.takePress('useBrush'),
+          ask: controls.takeDoublePress('askGiver'),
+          yaw: look.yaw,
+          pitch: look.pitch,
+        },
+        seconds,
+        Math.random,
+        { aiPlayers },
+      ),
+    );
+    if (game.winner) endGame(game.winner);
+  } else {
+    controls.clear(); // Keys pressed on a screen do nothing in the game later.
+  }
+  if (mode === 'ended') endedSeconds += seconds;
+
+  const dancing = mode === 'ended' && game.winner === you.team;
+  showCharacters(game.fighters, models, dancing ? { team: you.team, seconds: endedSeconds } : null);
   flyingPaint.show(game.paintballs);
   grenadeView.show(game.grenades, game.time);
   flagView.show(game.flags, (id) => {
@@ -251,9 +275,8 @@ view.start((seconds) => {
   const me = fighter(game, you.id);
   viewmodel.gun.setPaintballs(me.load.paintballs);
   showFrozenLook(viewmodel.object, me.status.frozen, false);
-  const eye = eyes(me);
-  view.camera.position.set(eye.x, eye.y, eye.z);
-  view.camera.rotation.set(look.pitch, look.yaw, 0);
+  viewmodel.object.visible = !dancing;
+  placeCamera(view.camera, eyes(me), controls.look, dancing ? endedSeconds : null, you.team);
 
   hud.show({
     score: game.score,
@@ -262,10 +285,12 @@ view.start((seconds) => {
     load: me.load,
     health: me.status.health,
     order: game.ai.orders.order[you.team],
-    progress: progressRing(me),
+    progress: progressRing(game, me),
   });
-  hint.hidden = controls.locked() || me.status.frozen;
+  hint.hidden = mode !== 'playing' || controls.locked() || me.status.frozen;
+  hudElement.hidden = mode === 'start' || mode === 'ended';
   // Browser tests read these.
+  container.dataset.mode = mode;
   container.dataset.playerX = me.mover.position.x.toFixed(2);
   container.dataset.playerZ = me.mover.position.z.toFixed(2);
   container.dataset.playerHealth = String(me.status.health);

@@ -412,6 +412,13 @@ Show a ring around the aiming dot that fills up while:
 - When the red team wins, the end screen shows a victory banner, the red team does a
   victory dance, and the victory music plays.
 - When the red team loses or it is a tie, nothing special happens. Show the end screen.
+- James's choices (phase 10):
+  - Banner: a big red banner across the top of the end screen that says "VICTORY!".
+  - Dance: every red character waves their paintball gun up in the air.
+  - The red team gathers in a group around the red flag pole and dances there.
+  - The camera flies out of the player's head and looks at the whole red team dancing,
+    the player too.
+  - Victory music: a happy, bouncy tune that loops while the end screen shows.
 
 ## 11. AI players
 
@@ -492,6 +499,8 @@ Show a ring around the aiming dot that fills up while:
 - On the controls screen, the player can click a key and press a new key for it.
 - A key can do only one thing. If the new key is already used, swap the two keys.
 - A "Reset" button puts all keys back to the table in 12.1.
+- Esc cannot be given to an action: it always lets go of the mouse and pauses.
+- On the pause screen, P resumes the game too.
 - Save the keys in the browser (local storage) so they stay for the next game.
 
 ### 12.3 Jumping
@@ -589,6 +598,9 @@ them after he plays the game.
 | AI path grid square | 0.5 steps | Starting value |
 | AI path refresh | Every 1.5 seconds | Starting value |
 | AI arrived at a spot | Within 0.6 steps | Starting value |
+| Victory dance ring | 2.5 steps from the flag pole | Starting value |
+| Victory camera | 9 steps away, 3.5 steps up, flies out in 2 seconds | Starting value |
+| Victory gun wave | 2 waves a second, 15 degrees, 0.08-step bounce | Starting value |
 
 ## 15. Open questions
 

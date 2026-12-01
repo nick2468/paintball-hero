@@ -194,21 +194,21 @@ no errors.
 
 Goal: the game is complete from start to end.
 
-- [ ] Start, controls, pause and end screens (10.4).
-- [ ] When the timer reaches 0:00, the game ends. The team with the most points wins.
+- [x] Start, controls, pause and end screens (10.4).
+- [x] When the timer reaches 0:00, the game ends. The team with the most points wins.
       With the same points, it is a tie (SPEC 2, 9.3 and 10.4).
-- [ ] Change keys, reset keys and save keys in the browser (12.2).
-- [ ] Make the "Click to play" hint in `index.html` show the current keys from the key
+- [x] Change keys, reset keys and save keys in the browser (12.2).
+- [x] Make the "Click to play" hint in `index.html` show the current keys from the key
       table, not fixed text, so it stays right after a key change.
-- [ ] P and Esc pause. M turns sound on and off (12.1, 13.2).
-- [ ] Winning: victory banner, victory dance and victory music (10.5).
+- [x] P and Esc pause. M turns sound on and off (12.1, 13.2).
+- [x] Winning: victory banner, victory dance and victory music (10.5).
 
 Test: unit tests for key changes (swap, reset, save). A browser test plays from the
 start screen to the end screen with a short time limit.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
 
 ## Phase 11 - Play test and polish
 

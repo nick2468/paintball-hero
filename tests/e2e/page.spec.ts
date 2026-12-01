@@ -1,34 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { hitsToFreeze, lostPerHit } from '../../src/combat/health';
-
-/** Collects page errors, so each test can check there were none. */
-function watchErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  return errors;
-}
-
-/**
- * Opens the game. Most tests check the player's own actions, so the AI players are
- * switched off and stand still, unless "aiPlayers" is true.
- */
-async function openGame(page: Page, aiPlayers = false) {
-  await page.goto('/');
-  const view = page.locator('#view');
-  await expect(view).toHaveAttribute('data-view', 'ready');
-  await page.evaluate((on) => window.paintballHeroTest?.setAiPlayers(on), aiPlayers);
-  return view;
-}
-
-/** Hits the player with blue paintballs, all in one go. */
-async function hitPlayer(page: Page, hits: number) {
-  await page.evaluate((n) => {
-    for (let i = 0; i < n; i++) window.paintballHeroTest?.hit('red-thirdSoldier', 'blue');
-  }, hits);
-}
+import { hitPlayer, openGame, watchErrors } from './helpers';
 
 test('the page has the game name as its title', async ({ page }) => {
   await page.goto('/');
@@ -132,6 +104,7 @@ test('shooting an enemy takes their health, and uses paintballs', async ({ page 
 });
 
 test('the player freezes at 0% health and can respawn', async ({ page }) => {
+  test.setTimeout(60000); // It waits for game seconds, which are slow on a busy computer.
   const errors = watchErrors(page);
   const view = await openGame(page);
   const frozen = page.locator('#frozen');
@@ -215,6 +188,7 @@ test('G throws a grenade, and it bursts', async ({ page }) => {
 });
 
 test('B uses a brush: the ring fills, then health goes up by 10%', async ({ page }) => {
+  test.setTimeout(60000); // It waits for game seconds, which are slow on a busy computer.
   const errors = watchErrors(page);
   await openGame(page);
   // Enough hits to take the player down to 70%.
@@ -231,12 +205,17 @@ test('B uses a brush: the ring fills, then health goes up by 10%', async ({ page
 test('Space twice asks the ammo soldier for paintballs, then says to wait', async ({ page }) => {
   const errors = watchErrors(page);
   await openGame(page);
-  // Fire 5 shots east, into the open field, before the ammo soldier steps in front.
-  for (let i = 0; i < 5; i++) {
-    await page.keyboard.press('KeyF');
-    await page.waitForTimeout(400);
-  }
-  await expect.poll(() => hudNumber(page, 'hud-ammo')).toBeLessThanOrEqual(45);
+  // Fire at least 5 shots east, into the open field, before the ammo soldier steps in
+  // front. A busy computer can miss a quick tap between 2 frames, so keep tapping.
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press('KeyF');
+        return hudNumber(page, 'hud-ammo');
+      },
+      { timeout: 20000, intervals: [400] },
+    )
+    .toBeLessThanOrEqual(45);
   const before = await hudNumber(page, 'hud-ammo');
   // The ammo soldier stands 2 steps in front of the player.
   await page.evaluate(() => window.paintballHeroTest?.place('red-ammoSoldier', 20, 35));

@@ -1,0 +1,100 @@
+// Plays sounds and shows pictures and messages for the things that happened in the game
+// (SPEC 10.3 and 13.2). The game rules make the events (src/game.ts); this file reacts.
+
+import type { Job } from './characters/roster';
+import { burstSize, type Splashes } from './combat/paint-view';
+import type { Point3 } from './combat/rays';
+import type { GameEvent } from './game';
+import type { AskResult } from './items';
+import { teamNames as teamName } from './points';
+import type { Hud } from './screens/hud';
+import { loudnessAt, playBurst, playCheer, playClick, playShot, playSplat } from './sound';
+
+/** Each giver's name, for messages. */
+const giverName: Readonly<Record<Job, string>> = {
+  squadLeader: 'Squad leader',
+  grenadeSoldier: 'Grenade soldier',
+  ammoSoldier: 'Ammo soldier',
+  thirdSoldier: 'Soldier',
+  medic: 'Medic',
+  supportGunner: 'Support gunner',
+};
+
+/** The message for asking a giver (SPEC 10.3). Getting the item needs no message. */
+function askMessage(giver: Job, result: AskResult): string | null {
+  switch (result.kind) {
+    case 'frozen':
+      return `${giverName[giver]} is frozen`;
+    case 'wait':
+      return `Wait ${result.seconds}s`;
+    case 'full':
+      return 'You are full';
+    case 'given':
+    case 'givesNothing':
+      return null;
+  }
+}
+
+export interface EventShowing {
+  readonly playerId: string;
+  readonly hud: Hud;
+  readonly splashes: Splashes;
+  /** How far a spot is from the player's eyes, for how loud a sound is. */
+  distanceToPlayer(at: Point3): number;
+  /** The player froze, or came back. */
+  playerFrozen(frozen: boolean): void;
+}
+
+/** Plays sounds and shows pictures for the things that happened. */
+export function showEvents(events: readonly GameEvent[], to: EventShowing): void {
+  for (const e of events) {
+    switch (e.kind) {
+      case 'shot':
+        playShot(loudnessAt(to.distanceToPlayer(e.at)));
+        break;
+      case 'click':
+        if (e.characterId === to.playerId) playClick();
+        break;
+      case 'splat':
+        playSplat(loudnessAt(to.distanceToPlayer(e.at)));
+        to.splashes.add(e.at, e.team);
+        break;
+      case 'froze':
+        if (e.characterId === to.playerId) to.playerFrozen(true);
+        break;
+      case 'respawned':
+      case 'healed':
+        if (e.characterId === to.playerId) to.playerFrozen(false);
+        break;
+      case 'flagTaken':
+        to.hud.message(`${teamName[e.flag]} flag taken!`);
+        break;
+      case 'flagDropped':
+        to.hud.message(`${teamName[e.flag]} flag dropped!`);
+        break;
+      case 'flagHome':
+        to.hud.message(`${teamName[e.flag]} flag is home`);
+        break;
+      case 'capture':
+        to.hud.message(`${teamName[e.team]} captures!`);
+        playCheer();
+        break;
+      case 'burst':
+        playBurst(loudnessAt(to.distanceToPlayer(e.at)));
+        to.splashes.add(e.at, e.team, burstSize);
+        break;
+      case 'asked': {
+        const text = askMessage(e.giverJob, e.result);
+        if (text) to.hud.message(text);
+        break;
+      }
+      case 'won': // The end screen shows the result (src/main.ts).
+      case 'tie':
+      case 'friendlyPaint':
+      case 'flagPickedUp':
+      case 'threw':
+      case 'brushed':
+        break;
+    }
+  }
+}

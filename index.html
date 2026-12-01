@@ -42,18 +42,51 @@
         <div class="quarter"><b id="hud-brushes"></b><span>brushes</span></div>
       </div>
     </div>
-    <p id="hint" class="hint">
-      Click to play.<br />
-      W A X D to move, S to jump, mouse to look, F or left mouse button to shoot.<br />
-      G throws a grenade, B uses a brush, Space twice asks a teammate for items.<br />
-      Esc lets go of the mouse.
-    </p>
+    <!-- The hint is made from the current keys in src/keys.ts. -->
+    <p id="hint" class="hint" hidden></p>
     <div id="frozen" class="overlay" hidden>
       <div class="panel">
         <h2>You are frozen!</h2>
         <p id="frozen-waiting" hidden>Waiting for a medic…</p>
         <button id="frozen-respawn" type="button">Respawn at the flag (-5 points)</button>
         <button id="frozen-wait" type="button">Wait for a medic</button>
+      </div>
+    </div>
+    <div id="start" class="overlay start">
+      <div class="panel">
+        <h1>Paintball Hero</h1>
+        <button id="start-play" type="button">Play</button>
+        <button id="start-controls" type="button">Controls</button>
+        <label class="switch"><input id="start-sound" type="checkbox" checked /> Sound on</label>
+      </div>
+    </div>
+    <div id="controls" class="overlay" hidden>
+      <div class="panel">
+        <h2>Controls</h2>
+        <p>Click a key, then press the new key for it.</p>
+        <table class="key-table">
+          <tbody id="controls-keys"></tbody>
+        </table>
+        <button id="controls-reset" type="button">Reset</button>
+        <button id="controls-back" type="button">Back</button>
+      </div>
+    </div>
+    <div id="pause" class="overlay" hidden>
+      <div class="panel">
+        <h2>Paused</h2>
+        <button id="pause-resume" type="button">Resume</button>
+        <button id="pause-controls" type="button">Controls</button>
+        <button id="pause-quit" type="button">Quit to start screen</button>
+      </div>
+    </div>
+    <div id="end" class="overlay end" hidden>
+      <p id="end-banner" class="victory-banner" hidden>VICTORY!</p>
+      <div class="panel">
+        <h2 id="end-result"></h2>
+        <p id="end-points"></p>
+        <p id="end-captures"></p>
+        <button id="end-again" type="button">Play again</button>
+        <button id="end-quit" type="button">Quit to start screen</button>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

@@ -7,6 +7,7 @@ import {
   orderFor,
   secondsLeft,
   startingScore,
+  timeUpWinner,
 } from '../../src/points';
 
 describe('points', () => {
@@ -80,5 +81,15 @@ describe('the timer', () => {
   });
   it('stops at 0:00', () => {
     expect(clock(secondsLeft(99999))).toBe('0:00');
+  });
+});
+
+describe('when the time runs out (SPEC 2 and 9.3)', () => {
+  it('the team with more points wins', () => {
+    expect(timeUpWinner({ red: 30, blue: 20 })).toBe('red');
+    expect(timeUpWinner({ red: 5, blue: 45 })).toBe('blue');
+  });
+  it('the same points is a tie', () => {
+    expect(timeUpWinner({ red: 25, blue: 25 })).toBe('tie');
   });
 });

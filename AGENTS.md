@@ -25,8 +25,10 @@ If the rules and the brief disagree about gameplay, the rules win.
 
 ## 3. Ground rules
 
-1. **Do one phase per session.** Open `docs/PLAN.md`, find the first phase that is not
-   done, and do only that phase.
+1. **Do one phase per pull request.** Open `docs/PLAN.md`, find the first phase that is
+   not done, and do only that phase. You may stay in the same session for the next
+   phase (Dad's decision). Before you start it, switch to `main` and get the latest
+   copy, so you build on what was merged.
 2. **Work on a branch.** Name it `build/phase-N-short-name`. Never work on `main`.
 3. **Open a pull request. Never merge.** `main` is protected. Dad merges.
 4. **Never put personal details about James or the family in any file.** No full
