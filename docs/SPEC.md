@@ -640,6 +640,9 @@ them after he plays the game.
 | Victory dance ring | 2.5 steps from the flag pole | Starting value |
 | Victory camera | 9 steps away, 3.5 steps up, flies out in 2 seconds | Starting value |
 | Victory gun wave | 2 waves a second, 15 degrees, 0.08-step bounce | Starting value |
+| Light graphics: shadow detail | 1024 pixels across | Starting value (17.3) |
+| Light graphics: most screen sharpness | 1.5 times | Starting value (17.3) |
+| Touch aim: turn for each point dragged | The same as the mouse, 0.0025 | Starting value (17.2) |
 
 ## 15. Open questions
 
@@ -652,6 +655,12 @@ with a comment that points to this list.
 3. Can a character use the ammo box as often as they like? The spec says yes.
 4. How long does a frozen AI player wait for a medic before it respawns? The spec uses
    20 seconds.
+5. Touch controls (17.2): where each button goes, how big they are, and what they look
+   like. The spec gives a starting layout.
+6. Touch controls: should one tap on the Ask button ask a giver, instead of two taps?
+   The spec uses one tap.
+7. Touch controls: should the iPad show the Controls button? Keys mean nothing without
+   a keyboard. The spec hides it on a touch screen.
 
 **For Dad (technical):** none. Dad answered them on 30 November 2026. The answers
 are in `AGENTS.md`, section 4 ("Technology").
@@ -669,3 +678,64 @@ James cut these from version 1. Do not build them now.
 - Moving with the mouse.
 - More than one field.
 - An app version for iPad, macOS, Windows and Ubuntu (Tauri).
+
+## 17. Playing on an iPad (phase 12)
+
+James wants to show the game on his iPad, which has no keyboard or mouse. The iPad is
+an iPad Pro 9.7-inch from 2016 with iPadOS 16.7 (Safari 16.7) and 2 GB of memory. This
+is still the web game, in Safari. It is not the app version in section 16.
+
+### 17.1 Where the game lives
+
+- GitHub Pages serves the built game at `https://nick2468.github.io/paintball-hero/`
+  (Dad's decision, 2 December 2026).
+- `.github/workflows/pages.yml` builds and publishes the game each time a pull request
+  is merged into `main`. It runs the lint and the unit tests first.
+- `vite.config.ts` uses `base: './'`, so the game works in a sub-folder.
+- The built game must load in Safari 16.7. If it does not, set `build.target` in
+  `vite.config.ts` to suit it.
+
+### 17.2 Touch controls
+
+- Use touch controls when the screen is a touch screen with no mouse, for example when
+  `matchMedia('(pointer: coarse)')` is true. Keep the keys and mouse working as before.
+- Use Pointer Events for touch, so one set of code handles fingers, and browser tests
+  can send them. Several fingers must work at once: move and aim together.
+- The starting layout (James decides the final one, see 15):
+
+| Control | Where | What it does |
+| --- | --- | --- |
+| Move stick | Lower left. It appears where the left thumb touches down. | Drag to move, like W, A, X and D. |
+| Aim | Drag anywhere on the right half that is not a button | Turns the view, like the mouse. |
+| Shoot | Lower right, the biggest button | Hold to shoot, like F. |
+| Grenade, Brush, Crouch, Jump, Ask | Small buttons above and beside Shoot | The same as G, B, C, S and Space twice. One tap on Ask asks the giver in the aiming dot. |
+| Pause | Top, next to the order | The same as P. |
+
+- The buttons must not cover the HUD. Move the load circle if the move stick needs its
+  place.
+- On a touch screen, the start hint says "Tap Play to start" and shows no keys. Hide
+  the Controls button (see 15).
+- The menus, the frozen screen and the end screen already use buttons. Taps must work
+  on all of them.
+- Stop the page from scrolling, zooming or selecting text while playing.
+- Sound starts with the tap on Play, because Safari allows sound only after a tap.
+
+### 17.3 Light graphics
+
+- On a touch screen, use lighter graphics: smaller shadows and less screen sharpness
+  (the values are in section 14). The Mac and the PC keep the full values.
+- Aim for at least 30 frames a second on the iPad, with the AI playing. Check with
+  `?fps` at the end of the address.
+- If it is still slow, try turning off antialiasing on the iPad, or fewer shadows.
+
+### 17.4 Home screen and offline
+
+- Add a web app manifest and an icon, so James can add the game to his home screen
+  (Share, then "Add to Home Screen"). It then opens full screen, with no Safari bars.
+  Draw the icon from simple shapes, like the models.
+- Add a small service worker, written by hand (no new package). Once the iPad has
+  opened the game, it keeps a copy, so the game plays with no internet.
+  - Try the network first, and use the saved copy when there is no network. Then a new
+    version shows as soon as the iPad is online.
+  - Register it only in the built game, not on the dev server, so tests are not
+    affected.

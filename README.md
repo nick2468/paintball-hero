@@ -33,9 +33,15 @@ You can change the keys on the controls screen.
 
 The full rules are in [docs/GAME-RULES.md](docs/GAME-RULES.md).
 
+## Play it online
+
+Once Dad turns on GitHub Pages, the game is at
+<https://nick2468.github.io/paintball-hero/>. Every merge into `main` updates it.
+Touch controls for an iPad come in phase 12.
+
 ## How to run it
 
-The game is still being built. You need [Node.js](https://nodejs.org/) version 24 or
+You need [Node.js](https://nodejs.org/) version 24 or
 later. Then:
 
 ```bash

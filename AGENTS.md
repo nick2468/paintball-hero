@@ -5,8 +5,9 @@ all of it before you write any code.
 
 ## 1. The goal
 
-Paintball Hero is a 3D, first-person capture-the-flag game that runs in a web browser,
-served from the computer you build on (Dad's Windows PC or James's Mac). It is for young players. Nobody dies and nothing is violent: paint
+Paintball Hero is a 3D, first-person capture-the-flag game that runs in a web browser.
+You build and test it on Dad's Windows PC or James's Mac. GitHub Pages also serves the
+built game, so it plays on James's iPad too (SPEC 17). It is for young players. Nobody dies and nothing is violent: paint
 makes characters freeze, and brushes clean the paint off.
 
 James (age 12) designed the game. Dad checks the work.
