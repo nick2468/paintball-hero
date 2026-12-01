@@ -40,7 +40,11 @@ test('the HUD shows the score, the timer, the order and the load', async ({ page
   await openGame(page);
   await expect(page.locator('#hud-red')).toHaveText('Red 25');
   await expect(page.locator('#hud-blue')).toHaveText('Blue 25');
-  await expect(page.locator('#hud-clock')).toHaveText('60:00');
+  // The game clock starts at 60:00 and is already running, so on a slow computer it may
+  // have moved on a few seconds by now.
+  const clock = page.locator('#hud-clock');
+  await expect(clock).toHaveText(/^(60:00|59:[0-5]\d)$/);
+  const firstReading = await clock.textContent();
   await expect(page.locator('#hud-order')).toHaveText('Squad leader: Attack!');
   await expect(page.locator('#hud-ammo')).toHaveText('50');
   await expect(page.locator('#hud-grenades')).toHaveText('3');
@@ -48,7 +52,8 @@ test('the HUD shows the score, the timer, the order and the load', async ({ page
   await expect(page.locator('#hud-brushes')).toHaveText('3');
   await expect(page.locator('.capture-flag')).toHaveCount(6);
   // The clock counts down.
-  await expect(page.locator('#hud-clock')).toHaveText('59:59', { timeout: 10000 });
+  await expect(clock).not.toHaveText(firstReading ?? '', { timeout: 10000 });
+  await expect(clock).toHaveText(/^59:[0-5]\d$/);
   expect(errors).toEqual([]);
 });
 

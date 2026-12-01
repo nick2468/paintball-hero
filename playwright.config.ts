@@ -9,6 +9,9 @@ const url = `http://localhost:${testPort}`;
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
+  // Each test draws a 3D game with 11 AI players. More than 4 at once makes a busy
+  // computer draw so few frames that tests waiting for game time run out of time.
+  workers: 4,
   reporter: 'list',
   use: {
     baseURL: url,
