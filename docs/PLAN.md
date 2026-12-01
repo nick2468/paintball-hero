@@ -214,14 +214,14 @@ start screen to the end screen with a short time limit.
 
 Goal: James plays the game and the team fixes what he finds.
 
-- [ ] James plays at least 3 full games.
-- [ ] Write down what James wants changed. Change tuning values in
+- [x] James plays at least 3 full games.
+- [x] Write down what James wants changed. Change tuning values in
       `src/settings.ts` only.
-- [ ] Fix any bugs found.
-- [ ] Update `README.md` with any new steps.
+- [x] Fix any bugs found.
+- [x] Update `README.md` with any new steps.
 
 Test: all earlier tests still pass.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.

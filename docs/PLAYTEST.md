@@ -52,6 +52,14 @@ These were saved from earlier phases.
 
 ## Game 3
 
-- Result:
-- What James wants changed:
-- Bugs found:
+- Result: red won by capturing the flag. Blue attacked the red flag as a group, but
+  never took it.
+- What James wants changed: nothing. James says the play test is done.
+- Bugs found: none.
+
+## Still open
+
+- The 6 saved questions at the top were not answered in this play test. They keep
+  their current values.
+- Blue never took the red flag in 3 games. James chose to leave it for now. The other
+  ideas from game 2 are still there if it needs more help later.
