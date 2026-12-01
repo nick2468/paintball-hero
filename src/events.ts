@@ -33,4 +33,6 @@ export type GameEvent =
       readonly giverJob: Job;
       readonly result: AskResult;
     }
+  /** The time ran out with the same points (SPEC 2). A win is the 'won' flag event. */
+  | { readonly kind: 'tie' }
   | FlagEvent;

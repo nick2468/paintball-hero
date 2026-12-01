@@ -68,6 +68,18 @@ export function secondsLeft(gameSeconds: number): number {
   return Math.max(0, Math.ceil(game.timeLimitSeconds - gameSeconds));
 }
 
+/** Each team's name, with a capital letter, for the screen. */
+export const teamNames: Readonly<Record<TeamName, string>> = { red: 'Red', blue: 'Blue' };
+
+/** How a game ended: a team won, or the points were the same (SPEC 2 and 9.3). */
+export type Winner = TeamName | 'tie';
+
+/** When the time runs out, the team with more points wins. The same points is a tie. */
+export function timeUpWinner(score: Score): Winner {
+  if (score.red === score.blue) return 'tie';
+  return score.red > score.blue ? 'red' : 'blue';
+}
+
 /** Shows seconds as minutes and seconds, such as "60:00" or "4:05". */
 export function clock(seconds: number): string {
   const minutes = Math.floor(seconds / 60);

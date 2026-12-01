@@ -11,7 +11,7 @@ import {
   update as realUpdate,
 } from '../../src/game';
 import { bases } from '../../src/field/layout';
-import { brush, health, load } from '../../src/settings';
+import { brush, game, health, load } from '../../src/settings';
 import { hitsToFreeze, lostPerHit } from '../../src/combat/health';
 
 const east = -Math.PI / 2;
@@ -203,6 +203,29 @@ describe('the game and the flags', () => {
     expect(r.events).toContainEqual({ kind: 'capture', team: 'red' });
     expect(r.state.winner).toBe('red');
     expect(r.state.captures.red).toBe(3);
+  });
+
+  it('ends when the time runs out: the team with more points wins', () => {
+    const late = {
+      ...newGame(),
+      time: game.timeLimitSeconds - frame / 2,
+      score: { red: 30, blue: 20 },
+    };
+    const r = update(late, idle, frame, noStray);
+    expect(r.state.winner).toBe('red');
+    expect(r.events).toContainEqual({ kind: 'won', team: 'red' });
+  });
+
+  it('is a tie when the time runs out with the same points', () => {
+    const late = { ...newGame(), time: game.timeLimitSeconds - frame / 2 };
+    const r = update(late, idle, frame, noStray);
+    expect(r.state.winner).toBe('tie');
+    expect(r.events).toContainEqual({ kind: 'tie' });
+  });
+
+  it('goes on while there is time left', () => {
+    const r = update({ ...newGame(), time: game.timeLimitSeconds - 2 }, idle, frame, noStray);
+    expect(r.state.winner).toBeNull();
   });
 });
 

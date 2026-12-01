@@ -3,37 +3,27 @@
 // so tests can check it.
 
 import { makeTeams } from './characters/roster';
-import { type Grenade, moveGrenades } from './combat/grenades';
+import type { Grenade } from './combat/grenades';
 import { fly, type Paintball } from './combat/paintballs';
 import type { GameEvent } from './events';
 import {
   aimedTeammate,
-  applyBurst,
   applyHit,
   atAmmoBox,
   type Fighter,
-  healedByMedic,
   newFighter,
   act,
   type PlayerInput,
   respawned,
-  runnerOf,
   targetOf,
 } from './fighters';
+import { asks, type Gifts, grenadesBurst, medicsAtWork, runners, scored } from './game-steps';
 import type { TeamName } from './field/layout';
-import {
-  carriedFlag,
-  type FlagRunner,
-  type Flags,
-  flagsAtHome,
-  spawnPointFor,
-  updateFlags,
-} from './flags';
-import { askGiver, giftKey, medicsHeal } from './items';
+import { carriedFlag, type Flags, flagsAtHome, spawnPointFor, updateFlags } from './flags';
 import { updateOrders } from './ai/orders';
 import { aiTurn, type AiState, firstAi } from './ai/team-play';
 import { facing } from './movement';
-import { losePointsFor, type Score, startingScore } from './points';
+import { type Score, secondsLeft, startingScore, timeUpWinner, type Winner } from './points';
 import { ai, body } from './settings';
 
 export type { GameEvent } from './events';
@@ -49,8 +39,11 @@ export interface GameState {
   readonly flags: Flags;
   /** Seconds each character has stood in the enemy flag circle, in a row (SPEC 9.1). */
   readonly pickUpSeconds: Readonly<Record<string, number>>;
-  /** The team that made 3 captures, or null while the game goes on. */
-  readonly winner: TeamName | null;
+  /**
+   * Who won: the team that made 3 captures, or when the time ran out, the team with more
+   * points, or 'tie'. Null while the game goes on (SPEC 2 and 9.3).
+   */
+  readonly winner: Winner | null;
   readonly grenades: readonly Grenade[];
   /** When each giver last gave each receiver something (SPEC 7.2). See giftKey. */
   readonly giftTimes: Readonly<Record<string, number>>;
@@ -75,82 +68,6 @@ export function newGame(): GameState {
     medicHealSeconds: {},
     ai: firstAi,
   };
-}
-
-/** Moves points for the things that happened (SPEC 8). Flag points move in src/flags.ts. */
-function scored(score: Score, events: readonly GameEvent[]): Score {
-  let s = score;
-  for (const e of events) {
-    if (e.kind === 'froze') s = losePointsFor(s, e.team, 'freeze').score;
-    if (e.kind === 'friendlyPaint') s = losePointsFor(s, e.shooterTeam, 'friendlyPaint').score;
-    if (e.kind === 'respawned') s = losePointsFor(s, e.team, 'respawn').score;
-  }
-  return s;
-}
-
-function runners(fighters: readonly Fighter[]): FlagRunner[] {
-  return fighters.map(runnerOf);
-}
-
-type Gifts = { fighters: readonly Fighter[]; giftTimes: Readonly<Record<string, number>> };
-
-/**
- * A character asks a teammate for items (SPEC 7.2). The player asks the teammate they aim
- * at; an AI player asks the teammate it walked up to.
- */
-function asks(
-  gifts: Gifts,
-  askerId: string,
-  giverId: string | null,
-  time: number,
-  events: GameEvent[],
-): Gifts {
-  const { fighters, giftTimes } = gifts;
-  const me = fighters.find((f) => f.info.id === askerId);
-  const giver = fighters.find((f) => f.info.id === giverId);
-  if (!me || !giver || me.status.frozen) return gifts;
-  const key = giftKey(me.info.id, giver.info.id);
-  const asked = { id: giver.info.id, job: giver.info.job, frozen: giver.status.frozen };
-  const result = askGiver(me.load, asked, giftTimes[key], time);
-  events.push({ kind: 'asked', characterId: me.info.id, giverJob: giver.info.job, result });
-  if (result.kind !== 'given') return { fighters, giftTimes };
-  return {
-    fighters: fighters.map((f) => (f === me ? { ...f, load: result.load } : f)),
-    giftTimes: { ...giftTimes, [key]: time },
-  };
-}
-
-/** Grenades fly, land and burst. Bursts hurt enemies nearby (SPEC 5.4). */
-function grenadesBurst(
-  grenades: readonly Grenade[],
-  fighters: readonly Fighter[],
-  seconds: number,
-  events: GameEvent[],
-): { grenades: Grenade[]; fighters: readonly Fighter[] } {
-  const { live, bursts } = moveGrenades(grenades, seconds);
-  let after = fighters;
-  for (const burst of bursts) {
-    events.push({ kind: 'burst', at: burst.at, team: burst.team });
-    after = after.map((f) => applyBurst(f, burst, events));
-  }
-  return { grenades: live, fighters: after };
-}
-
-/** Medics heal frozen teammates near them (SPEC 6). */
-function medicsAtWork(
-  healSeconds: Readonly<Record<string, number>>,
-  fighters: readonly Fighter[],
-  seconds: number,
-  events: GameEvent[],
-): { medicHealSeconds: Record<string, number>; fighters: readonly Fighter[] } {
-  const patients = runners(fighters).map((r, i) => ({
-    ...r,
-    isMedic: fighters[i]?.info.role === 'medic',
-  }));
-  const { healSeconds: medicHealSeconds, healed } = medicsHeal(healSeconds, patients, seconds);
-  for (const id of healed) events.push({ kind: 'healed', characterId: id });
-  const after = fighters.map((f) => (healed.includes(f.info.id) ? healedByMedic(f) : f));
-  return { medicHealSeconds, fighters: after };
 }
 
 /** Moves the game on by a short time: the player, the AI players, paint, grenades, healing and flags. */
@@ -219,6 +136,12 @@ export function update(
   const flagged = updateFlags(before, runners(fighters), seconds);
   events.push(...flagged.events);
   const won = flagged.events.find((e) => e.kind === 'won');
+  let winner: Winner | null = won?.kind === 'won' ? won.team : null;
+  if (!winner && secondsLeft(time) === 0) {
+    // Time is up. The team with more points wins (SPEC 2).
+    winner = timeUpWinner(flagged.round.score);
+    events.push(winner === 'tie' ? { kind: 'tie' } : { kind: 'won', team: winner });
+  }
   let after: GameState = {
     ...state,
     ...flagged.round,
@@ -229,7 +152,7 @@ export function update(
     giftTimes,
     medicHealSeconds: healing.medicHealSeconds,
     ai: brains.ai,
-    winner: won?.kind === 'won' ? won.team : null,
+    winner,
   };
   // Frozen AI players who gave up waiting for a medic respawn (SPEC 11.5).
   for (const [id, decision] of brains.decisions) {
