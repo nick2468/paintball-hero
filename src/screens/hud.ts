@@ -8,7 +8,7 @@
 
 import type { Load } from '../characters/roster';
 import type { TeamName } from '../field/layout';
-import { clock, type Order, type Score } from '../points';
+import { clock, type Order, type Score, teamNames } from '../points';
 import { game } from '../settings';
 import { byId } from './page';
 
@@ -81,8 +81,8 @@ export function makeHud(): Hud {
 
   return {
     show(info) {
-      setText(parts.red, `Red ${info.score.red}`);
-      setText(parts.blue, `Blue ${info.score.blue}`);
+      setText(parts.red, `${teamNames.red} ${info.score.red}`);
+      setText(parts.blue, `${teamNames.blue} ${info.score.blue}`);
       setText(parts.clock, clock(info.secondsLeft));
       setCaptures(parts.redCaptures, info.captures.red);
       setCaptures(parts.blueCaptures, info.captures.blue);

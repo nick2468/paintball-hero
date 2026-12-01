@@ -1,6 +1,7 @@
-// What an AI player can see (SPEC 11.3). An AI player sees an enemy who is within 40
-// steps, in front of them (in a 120 degree view), not hidden in a bush, and not behind an
-// obstacle. Paint goes through bushes, and so does sight: a bush only hides who is in it.
+// What an AI player can see (SPEC 11.3). An AI player sees an enemy who is within the
+// sight distance (15 steps), in front of them (in a 120 degree view), not hidden in a bush,
+// and not behind an obstacle. Paint goes through bushes, and so does sight: a bush only
+// hides who is in it.
 // It holds no 3D drawing, so tests can check it.
 
 import { stopperBoxes } from '../combat/paintballs';

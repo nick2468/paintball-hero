@@ -44,7 +44,12 @@ const handsAt: THREE.Vector3Tuple = [0.08, 1.2, -0.38];
 export interface CharacterModel {
   readonly object: THREE.Group;
   readonly gun: GunModel;
+  /** The arms and the gun, which turn together at the shoulders (for the victory dance). */
+  readonly arms: THREE.Group;
 }
+
+/** The height of the shoulders, where the arms turn. */
+const shoulderY = parts.shoulder * body.heightSteps - 0.06;
 
 function buildLegs(group: THREE.Group, team: string): void {
   const h = body.heightSteps;
@@ -100,15 +105,22 @@ function buildTorso(group: THREE.Group, team: string, role: Role): void {
 }
 
 /** Arms reach forward to the gun. */
-function buildArms(group: THREE.Group, team: string, role: Role): void {
-  const shoulderY = parts.shoulder * body.heightSteps - 0.06;
+/** The arms, in a group whose middle is between the shoulders, so it can turn there. */
+function buildArms(team: string, role: Role): THREE.Group {
+  const arms = new THREE.Group();
+  arms.position.y = shoulderY;
   const width = torsoWidth[role];
   const [handX, handY, handZ] = handsAt;
   for (const side of [-1, 1]) {
-    const from = new THREE.Vector3(side * (width / 2 + armThickness / 2), shoulderY, 0);
-    const to = new THREE.Vector3(handX + side * 0.06, handY - 0.04, handZ + (side < 0 ? 0.12 : 0));
-    limb(group, from, to, armThickness, team, { radius: 0.055, colour: palette.bootsAndGloves });
+    const from = new THREE.Vector3(side * (width / 2 + armThickness / 2), 0, 0);
+    const to = new THREE.Vector3(
+      handX + side * 0.06,
+      handY - 0.04 - shoulderY,
+      handZ + (side < 0 ? 0.12 : 0),
+    );
+    limb(arms, from, to, armThickness, team, { radius: 0.055, colour: palette.bootsAndGloves });
   }
+  return arms;
 }
 
 function buildHead(group: THREE.Group): void {
@@ -210,13 +222,14 @@ export function buildCharacter(c: Character): CharacterModel {
   group.name = c.id;
   buildLegs(group, team);
   buildTorso(group, team, c.role);
-  buildArms(group, team, c.role);
+  const arms = buildArms(team, c.role);
+  group.add(arms);
   buildHead(group);
   buildRoleLook(group, team, c.role);
 
   const gun = buildGun(c.gun, team);
-  gun.object.position.set(...handsAt);
+  gun.object.position.set(handsAt[0], handsAt[1] - shoulderY, handsAt[2]);
   gun.setPaintballs(c.load.paintballs);
-  group.add(gun.object);
-  return { object: group, gun };
+  arms.add(gun.object);
+  return { object: group, gun, arms };
 }

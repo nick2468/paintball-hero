@@ -245,6 +245,17 @@ export const ai = {
   arriveSteps: 0.6,
 } as const;
 
+/** The victory dance (SPEC 10.5). James chose the dance; these sizes are starting values. */
+export const victory = {
+  danceCircleSteps: 2.5, // The red team stands in a ring this far from the flag pole.
+  cameraBackSteps: 9, // The camera looks at the ring from this far away,
+  cameraUpSteps: 3.5, // and this high up.
+  cameraFlySeconds: 2, // The camera takes this long to fly out of the player's head.
+  wavesPerSecond: 2, // How fast the guns wave in the air,
+  waveDegrees: 15, // and how far they sway.
+  bounceSteps: 0.08, // How high the dancers bounce.
+} as const;
+
 /** The actions a player can do with a key (SPEC 12.1). */
 export type Action =
   | 'moveForward'

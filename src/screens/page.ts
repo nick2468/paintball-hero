@@ -6,3 +6,29 @@ export function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   if (!element) throw new Error(`The page has no #${id}.`);
   return element as T;
 }
+
+/** A screen shown over the 3D view, such as the pause screen. */
+export interface Overlay {
+  show(): void;
+  hide(): void;
+  shown(): boolean;
+}
+
+/** Shows and hides the screen with this id. */
+export function overlay(id: string): Overlay {
+  const element = byId(id);
+  return {
+    show: () => {
+      element.hidden = false;
+    },
+    hide: () => {
+      element.hidden = true;
+    },
+    shown: () => !element.hidden,
+  };
+}
+
+/** Calls a function when the button with this id is clicked. */
+export function onClick(id: string, run: () => void): void {
+  byId<HTMLButtonElement>(id).addEventListener('click', run);
+}

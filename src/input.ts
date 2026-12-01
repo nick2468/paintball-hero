@@ -1,9 +1,10 @@
 // Reads the keyboard and the mouse (SPEC 12.1).
-// Keys come from the key table in src/settings.ts. The mouse turns the view while it is
+// Keys come from the player's key table (src/keys.ts), which they can change. The mouse turns the view while it is
 // locked to the game, and the left mouse button shoots, the same as the shoot key.
 // Click the game to lock the mouse. Esc unlocks it.
 
-import { type Action, defaultKeys, givers, mouse } from './settings';
+import type { KeyTable } from './keys';
+import { type Action, givers, mouse } from './settings';
 
 export interface Controls {
   /** True while the key for this action is held down. */
@@ -21,16 +22,26 @@ export interface Controls {
   locked(): boolean;
   /** Lets go of the mouse, for example so the player can click buttons. */
   unlock(): void;
+  /** Locks the mouse to the game. Call it from a click. */
+  lock(): void;
+  /** Uses new keys, after the player changes them (SPEC 12.2). */
+  setKeys(keys: KeyTable): void;
+  /** Forgets every key held or pressed, for example after a pause. */
+  clear(): void;
+  /** Turns the view to face this way, for example at the start of a new game. */
+  face(yaw: number): void;
 }
 
 /** The left mouse button's number in mouse events. */
 const leftButton = 0;
 
-export function startControls(target: HTMLElement, startYaw: number): Controls {
+export function startControls(target: HTMLElement, startYaw: number, keys: KeyTable): Controls {
   const actionForKey = new Map<string, Action>();
-  for (const [action, key] of Object.entries(defaultKeys)) {
-    actionForKey.set(key, action as Action);
-  }
+  const setKeys = (table: KeyTable) => {
+    actionForKey.clear();
+    for (const [action, key] of Object.entries(table)) actionForKey.set(key, action as Action);
+  };
+  setKeys(keys);
   const heldActions = new Set<Action>();
   const presses = new Set<Action>();
   const doublePresses = new Set<Action>();
@@ -64,12 +75,17 @@ export function startControls(target: HTMLElement, startYaw: number): Controls {
   });
 
   const locked = () => document.pointerLockElement === target;
+  // The browser may refuse to lock the mouse (for example, too soon after Esc). That is fine:
+  // the player can click again.
+  const requestLock = () => {
+    Promise.resolve(target.requestPointerLock()).catch(() => undefined);
+  };
   let mouseShooting = false;
   target.addEventListener('mousedown', (event) => {
     if (event.button !== leftButton) return;
     // The first click only locks the mouse. Once it is locked, the left button shoots.
     if (locked()) mouseShooting = true;
-    else void target.requestPointerLock();
+    else requestLock();
   });
   window.addEventListener('mouseup', (event) => {
     if (event.button === leftButton) mouseShooting = false;
@@ -92,6 +108,20 @@ export function startControls(target: HTMLElement, startYaw: number): Controls {
     locked,
     unlock: () => {
       if (locked()) document.exitPointerLock();
+    },
+    lock: () => {
+      if (!locked()) requestLock();
+    },
+    setKeys,
+    clear: () => {
+      heldActions.clear();
+      presses.clear();
+      doublePresses.clear();
+      mouseShooting = false;
+    },
+    face: (yaw) => {
+      look.yaw = yaw;
+      look.pitch = 0;
     },
   };
 }

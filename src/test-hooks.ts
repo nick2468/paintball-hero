@@ -4,6 +4,7 @@
 import type { TeamName } from './field/layout';
 import type { GameState } from './game';
 import { isHidden } from './hiding';
+import { game } from './settings';
 
 export interface TestHooks {
   /** Each character's id, team, position, health, frozen state, and if a bush hides them. */
@@ -24,6 +25,10 @@ export interface TestHooks {
   message(text: string): void;
   /** Switches the AI players on or off. Off, they stand still. */
   setAiPlayers(on: boolean): void;
+  /** Game seconds since the start. */
+  time(): number;
+  /** Moves the game clock on, so the game ends in this many seconds. */
+  endIn(seconds: number): void;
 }
 
 declare global {
@@ -63,5 +68,9 @@ export function addTestHooks(
     hit,
     message,
     setAiPlayers,
+    time: () => get().time,
+    endIn(seconds) {
+      set({ ...get(), time: game.timeLimitSeconds - seconds });
+    },
   };
 }

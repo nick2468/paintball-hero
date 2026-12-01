@@ -1,0 +1,88 @@
+/* The start, controls, pause and end screens (SPEC 10.4 and 10.5). The shared look of
+   every screen (.overlay, .panel, buttons) is in style.css. */
+
+.panel h1 {
+  margin: 0 0 8px;
+  font-size: 2.6rem;
+  letter-spacing: 0.02em;
+}
+
+/* The start screen hides the game behind it a little more. */
+.overlay.start {
+  background: rgb(20 60 110 / 55%);
+}
+
+.switch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.switch input {
+  width: 20px;
+  height: 20px;
+}
+
+/* The controls screen's key table. */
+.key-table {
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.key-table td {
+  padding: 3px 8px;
+}
+
+.key-table button {
+  min-width: 110px;
+  padding: 6px 10px;
+  font-size: 1rem;
+}
+
+/* The end screen sits low, so the victory dance shows above it. */
+.overlay.end {
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-bottom: 40px;
+  background: transparent;
+}
+
+/* James's victory banner: big, red, across the top (SPEC 10.5). */
+.victory-banner {
+  position: fixed;
+  top: 24px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 12px 0;
+  background: var(--team-red);
+  color: #ffffff;
+  font-size: 4.5rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-shadow: 0 4px 0 rgb(0 0 0 / 30%);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+  animation: banner-in 0.6s ease-out;
+}
+
+.victory-banner[hidden] {
+  display: none;
+}
+
+@keyframes banner-in {
+  from {
+    transform: translateY(-140%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* The HUD hides on the start and end screens. */
+.hud[hidden] {
+  display: none;
+}

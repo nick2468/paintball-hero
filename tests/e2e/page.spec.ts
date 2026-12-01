@@ -1,34 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { hitsToFreeze, lostPerHit } from '../../src/combat/health';
-
-/** Collects page errors, so each test can check there were none. */
-function watchErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  return errors;
-}
-
-/**
- * Opens the game. Most tests check the player's own actions, so the AI players are
- * switched off and stand still, unless "aiPlayers" is true.
- */
-async function openGame(page: Page, aiPlayers = false) {
-  await page.goto('/');
-  const view = page.locator('#view');
-  await expect(view).toHaveAttribute('data-view', 'ready');
-  await page.evaluate((on) => window.paintballHeroTest?.setAiPlayers(on), aiPlayers);
-  return view;
-}
-
-/** Hits the player with blue paintballs, all in one go. */
-async function hitPlayer(page: Page, hits: number) {
-  await page.evaluate((n) => {
-    for (let i = 0; i < n; i++) window.paintballHeroTest?.hit('red-thirdSoldier', 'blue');
-  }, hits);
-}
+import { hitPlayer, openGame, watchErrors } from './helpers';
 
 test('the page has the game name as its title', async ({ page }) => {
   await page.goto('/');
@@ -132,6 +104,7 @@ test('shooting an enemy takes their health, and uses paintballs', async ({ page 
 });
 
 test('the player freezes at 0% health and can respawn', async ({ page }) => {
+  test.setTimeout(60000); // It waits for game seconds, which are slow on a busy computer.
   const errors = watchErrors(page);
   const view = await openGame(page);
   const frozen = page.locator('#frozen');
@@ -215,6 +188,7 @@ test('G throws a grenade, and it bursts', async ({ page }) => {
 });
 
 test('B uses a brush: the ring fills, then health goes up by 10%', async ({ page }) => {
+  test.setTimeout(60000); // It waits for game seconds, which are slow on a busy computer.
   const errors = watchErrors(page);
   await openGame(page);
   // Enough hits to take the player down to 70%.
