@@ -739,3 +739,15 @@ is still the web game, in Safari. It is not the app version in section 16.
     version shows as soon as the iPad is online.
   - Register it only in the built game, not on the dev server, so tests are not
     affected.
+
+### 17.5 Testing on the iPad
+
+- GitHub Pages shows only what is on `main`, so it cannot show a phase before Dad
+  merges it.
+- While building, test on the iPad over the home Wi-Fi. Run `npm run dev -- --host` on
+  the Mac. Vite then prints a "Network" address, such as `http://192.168.1.20:5180`.
+  Open that address in Safari on the iPad. The Mac and the iPad must be on the same
+  Wi-Fi. If the Mac asks whether to allow incoming connections for `node`, allow them.
+- The touch controls, the light graphics and the frame rate can all be tested this way.
+- The home screen app and offline play need the real web address (`https`), so test
+  them on GitHub Pages after the merge.

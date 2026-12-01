@@ -236,8 +236,12 @@ address (SPEC 17). Before you start, ask James where he wants the touch buttons 
 - [ ] Taps work on every screen. The start hint suits a touch screen (17.2).
 - [ ] Light graphics on a touch screen, with the numbers in `src/settings.ts` (17.3).
 - [ ] The manifest, the home screen icon and the service worker (17.4).
-- [ ] James plays on the iPad from the GitHub Pages address, and checks the frame rate
-      with `?fps`. Write down what he finds, and tune the light graphics if needed.
+- [ ] Before the pull request, James plays on the iPad over the home Wi-Fi (SPEC 17.5):
+      run `npm run dev -- --host` on the Mac, and open the Mac's address on the iPad.
+      He checks the touch controls and the frame rate with `?fps`. Write down what he
+      finds, and tune the light graphics if needed.
+- [ ] After Dad merges, James checks the home screen icon and offline play from the
+      GitHub Pages address. These need the real web address (SPEC 17.5).
 - [ ] Update `README.md`: how to add the game to the iPad home screen.
 
 Test: unit tests for the move stick (a drag to keys) and for choosing touch controls.
