@@ -28,7 +28,7 @@ Read `AGENTS.md` first.
 | Giver | A character who gives items: the grenade soldier, the ammo soldier, the medic and the support gunner. |
 | Frozen | The state of a character whose health is 0%. |
 | Load | What a character carries: paintballs, grenades and brushes. |
-| Full load | 50 paintballs, 3 grenades and 3 brushes. |
+| Full load | 150 paintballs, 3 grenades and 3 brushes. |
 | Step | 1 metre in the game world. |
 | Spawn | To appear on the field at the start of a game or after a respawn. |
 | HUD | Heads-up display: the information drawn on top of the 3D view. |
@@ -58,11 +58,11 @@ Each team has the same 6 roles:
 | Squad leader | 1 | Semi-automatic pistol | Nothing. Gives orders. | 3rd |
 | Soldier | 3 | Sub-machine gun | See below | 1st (fastest) |
 | Medic | 1 | Rifle | Brushes. Heals frozen teammates. | 2nd |
-| Support gunner | 1 | Machine gun | 30 paintballs | 4th (slowest) |
+| Support gunner | 1 | Machine gun | 90 paintballs | 4th (slowest) |
 
 The 3 soldiers on each team are:
 - **Grenade soldier**: gives grenades.
-- **Ammo soldier**: gives 15 paintballs.
+- **Ammo soldier**: gives 45 paintballs.
 - **Third soldier**: gives nothing. On the red team, the player is the third soldier.
 
 There is no character selection. The player is always the red third soldier.
@@ -88,8 +88,10 @@ Carrying a flag does not change a character's speed.
 
 ### 3.4 Load
 
-- Every character starts with a full load: 50 paintballs, 3 grenades, 3 brushes.
-- The most a character can carry is 50 paintballs, 3 grenades and 3 brushes.
+- Every character starts with a full load: 150 paintballs, 3 grenades, 3 brushes.
+- The most a character can carry is 150 paintballs, 3 grenades and 3 brushes.
+- James made every paintball amount 3 times bigger in the play test (phase 11): the
+  load, the ammo box and the givers.
 - A character gets a full load again when they respawn.
 
 ## 4. The field
@@ -178,6 +180,19 @@ spawn points and the bridge.
 - Paint cannot go through any obstacle, except bushes. Paint goes through bushes, like
   leaves (James, 30 November 2026). No obstacle can break.
 - Characters can jump over every obstacle except bushes.
+- James added 8 bushes in the play test (phase 11): 2 near each end of the bridge and
+  2 in front of each flag, either side of the flag circle.
+
+### 4.7 Characters are solid (James, play test)
+
+- Characters cannot walk through each other: teammates, enemies and frozen
+  characters all block. Two characters who bump push each other back.
+- A frozen character, or one on a ladder, cannot be pushed.
+- Nobody is pushed into a wall. A character high up (on a tower) does not bump one
+  below.
+- An AI player stuck behind someone steps sideways to get round them.
+- AI paths keep away from the foot of each ladder, so they do not climb by accident.
+  An AI player that ends up on a tower climbs back down.
 
 ## 5. Guns and grenades
 
@@ -263,11 +278,11 @@ scope. Use `docs/mockups/guns.svg` as the guide.
 | Giver | Gives |
 | --- | --- |
 | Grenade soldier | Grenades, up to 3 |
-| Ammo soldier | 15 paintballs |
-| Support gunner | 30 paintballs |
+| Ammo soldier | 45 paintballs |
+| Support gunner | 90 paintballs |
 | Medic | Brushes, up to 3 |
 
-- A load never goes over its most (50 paintballs, 3 grenades, 3 brushes).
+- A load never goes over its most (150 paintballs, 3 grenades, 3 brushes).
 - Each character can get items from the same giver only once every 1.5 minutes. Keep
   a separate timer for each pair of character and giver.
 - If the giver cannot give (frozen, or the 1.5 minutes have not passed), show a short
@@ -276,8 +291,8 @@ scope. Use `docs/mockups/guns.svg` as the guide.
 
 ### 7.3 The ammo box
 
-- A character who walks within 2 steps of their own team's ammo box gets 50
-  paintballs at once. There is no wait time.
+- A character who walks within 2 steps of their own team's ammo box gets a full
+  load of paintballs (150) at once. There is no wait time.
 - The ammo box gives paintballs only.
 
 ### 7.4 The flag carrier
@@ -488,6 +503,7 @@ Show a ring around the aiming dot that fills up while:
 | Space, twice | Ask a giver for an item |
 | P | Pause |
 | M | Turn the sound on or off |
+| C | Crouch, or stand up (James, play test) |
 
 - The player moves with the keys only, not the mouse.
 - Click on the 3D view to lock the mouse to the game. Press Esc to unlock it. Esc also
@@ -507,6 +523,18 @@ Show a ring around the aiming dot that fills up while:
 
 - A jump lifts the character up to 1.3 steps off the ground. This is enough to clear
   every obstacle except bushes.
+
+### 12.3a Crouching (James, play test)
+
+- Tap C to crouch. Tap C again to stand up.
+- A crouching character walks at half speed.
+- A crouching character is 0.95 steps tall, lower than a crate, rock or brick wall, so
+  those give cover. Paint can hit less of them in the open too.
+- Respawning stands a character up.
+- AI players crouch too: an AI player that was hit in the last 3 seconds, standing
+  next to something low (not a bush), stops and crouches behind it. When 3 seconds
+  pass with no new hit, it stands up to look and shoot again.
+- Characters' legs swing while they run, and fold down while they crouch.
 
 ### 12.4 The settings file
 
@@ -560,10 +588,10 @@ them after he plays the game.
 | Grenade fuse after landing | 3 seconds | James |
 | Brush heal | 10% | James |
 | Brush time | 5 seconds | James |
-| Most brushes, grenades, paintballs | 3, 3, 50 | James |
+| Most brushes, grenades, paintballs | 3, 3, 150 | James (was 50) |
 | Giver wait time | 1.5 minutes | James |
-| Ammo soldier gives | 15 paintballs | James |
-| Support gunner gives | 30 paintballs | James |
+| Ammo soldier gives | 45 paintballs | James (was 15) |
+| Support gunner gives | 90 paintballs | James (was 30) |
 | Flag pick-up time at the pole | 10 seconds | James |
 | Dropped flag goes home after | 10 seconds | James |
 | Points: freeze, flag, friendly paint, respawn | 10, 15, 5, 5 | James |
