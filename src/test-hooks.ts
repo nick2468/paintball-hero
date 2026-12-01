@@ -22,6 +22,8 @@ export interface TestHooks {
   hit(id: string, team: TeamName): void;
   /** Shows a HUD message. */
   message(text: string): void;
+  /** Switches the AI players on or off. Off, they stand still. */
+  setAiPlayers(on: boolean): void;
 }
 
 declare global {
@@ -35,6 +37,7 @@ export function addTestHooks(
   set: (state: GameState) => void,
   hit: (id: string, team: TeamName) => void,
   message: (text: string) => void,
+  setAiPlayers: (on: boolean) => void,
 ): void {
   if (!import.meta.env.DEV) return;
   window.paintballHeroTest = {
@@ -59,5 +62,6 @@ export function addTestHooks(
     },
     hit,
     message,
+    setAiPlayers,
   };
 }

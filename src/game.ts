@@ -14,9 +14,10 @@ import {
   type Fighter,
   healedByMedic,
   newFighter,
-  playerActs,
+  act,
   type PlayerInput,
   respawned,
+  runnerOf,
   targetOf,
 } from './fighters';
 import type { TeamName } from './field/layout';
@@ -29,9 +30,11 @@ import {
   updateFlags,
 } from './flags';
 import { askGiver, giftKey, medicsHeal } from './items';
+import { updateOrders } from './ai/orders';
+import { aiTurn, type AiState, firstAi } from './ai/team-play';
 import { facing } from './movement';
 import { losePointsFor, type Score, startingScore } from './points';
-import { body } from './settings';
+import { ai, body } from './settings';
 
 export type { GameEvent } from './events';
 export { eyes, type Fighter, type PlayerInput } from './fighters';
@@ -53,6 +56,8 @@ export interface GameState {
   readonly giftTimes: Readonly<Record<string, number>>;
   /** How long a medic has been healing each frozen character (SPEC 6). */
   readonly medicHealSeconds: Readonly<Record<string, number>>;
+  /** The squad leaders' orders, and what each AI player remembers (SPEC 11). */
+  readonly ai: AiState;
 }
 
 export function newGame(): GameState {
@@ -68,6 +73,7 @@ export function newGame(): GameState {
     grenades: [],
     giftTimes: {},
     medicHealSeconds: {},
+    ai: firstAi,
   };
 }
 
@@ -83,24 +89,26 @@ function scored(score: Score, events: readonly GameEvent[]): Score {
 }
 
 function runners(fighters: readonly Fighter[]): FlagRunner[] {
-  return fighters.map((f) => ({
-    id: f.info.id,
-    team: f.info.team,
-    position: f.mover.position,
-    frozen: f.status.frozen,
-  }));
+  return fighters.map(runnerOf);
 }
 
-/** The player asks the teammate they aim at for items (SPEC 7.2). */
-function playerAsks(
-  fighters: readonly Fighter[],
-  giftTimes: Readonly<Record<string, number>>,
+type Gifts = { fighters: readonly Fighter[]; giftTimes: Readonly<Record<string, number>> };
+
+/**
+ * A character asks a teammate for items (SPEC 7.2). The player asks the teammate they aim
+ * at; an AI player asks the teammate it walked up to.
+ */
+function asks(
+  gifts: Gifts,
+  askerId: string,
+  giverId: string | null,
   time: number,
   events: GameEvent[],
-): { fighters: readonly Fighter[]; giftTimes: Readonly<Record<string, number>> } {
-  const me = fighters.find((f) => f.info.isPlayer);
-  const giver = me && !me.status.frozen ? aimedTeammate(me, fighters) : null;
-  if (!me || !giver) return { fighters, giftTimes };
+): Gifts {
+  const { fighters, giftTimes } = gifts;
+  const me = fighters.find((f) => f.info.id === askerId);
+  const giver = fighters.find((f) => f.info.id === giverId);
+  if (!me || !giver || me.status.frozen) return gifts;
   const key = giftKey(me.info.id, giver.info.id);
   const asked = { id: giver.info.id, job: giver.info.job, frozen: giver.status.frozen };
   const result = askGiver(me.load, asked, giftTimes[key], time);
@@ -145,25 +153,53 @@ function medicsAtWork(
   return { medicHealSeconds, fighters: after };
 }
 
-/** Moves the game on by a short time. AI players stand still until phase 9. */
+/** Moves the game on by a short time: the player, the AI players, paint, grenades, healing and flags. */
 export function update(
   state: GameState,
   input: PlayerInput,
   seconds: number,
   random: () => number = Math.random,
+  options: { readonly aiPlayers: boolean } = { aiPlayers: true },
 ): { state: GameState; events: GameEvent[] } {
   if (state.winner) return { state, events: [] }; // The game is over.
   const time = state.time + seconds;
   const events: GameEvent[] = [];
   const thrown = { paintballs: [] as Paintball[], grenades: [] as Grenade[] };
+  const view = { fighters: state.fighters, flags: state.flags, score: state.score, time };
+  // Tests of the player's own actions can switch the AI players off, so they stand still.
+  // The squad leaders still check the score, so the order on the HUD stays right.
+  const brains = options.aiPlayers
+    ? aiTurn(view, state.ai, seconds)
+    : {
+        ai: { ...state.ai, orders: updateOrders(state.ai.orders, state.score, seconds) },
+        decisions: new Map(),
+      };
   let fighters: readonly Fighter[] = state.fighters.map((f) => {
-    if (!f.info.isPlayer) return f;
-    const rules = { carryingFlag: carriedFlag(state.flags, f.info.id) !== null };
-    return playerActs(f, input, rules, time, seconds, random, events, thrown);
+    const own = f.info.isPlayer ? input : brains.decisions.get(f.info.id)?.input;
+    if (!own) return f;
+    const rules = {
+      carryingFlag: carriedFlag(state.flags, f.info.id) !== null,
+      extraSpreadDegrees: f.info.isPlayer ? 0 : ai.extraSpreadDegrees,
+    };
+    return act(f, own, rules, time, seconds, random, events, thrown);
   });
   fighters = fighters.map(atAmmoBox);
-  let giftTimes = state.giftTimes;
-  if (input.ask) ({ fighters, giftTimes } = playerAsks(fighters, giftTimes, time, events));
+  let gifts: Gifts = { fighters, giftTimes: state.giftTimes };
+  const player = fighters.find((f) => f.info.isPlayer);
+  if (input.ask && player) {
+    gifts = asks(
+      gifts,
+      player.info.id,
+      aimedTeammate(player, fighters)?.info.id ?? null,
+      time,
+      events,
+    );
+  }
+  for (const [id, decision] of brains.decisions) {
+    if (decision.askId) gifts = asks(gifts, id, decision.askId, time, events);
+  }
+  fighters = gifts.fighters;
+  const giftTimes = gifts.giftTimes;
 
   const targets = fighters.map(targetOf);
   const { flying, landed } = fly([...state.paintballs, ...thrown.paintballs], seconds, targets);
@@ -183,20 +219,26 @@ export function update(
   const flagged = updateFlags(before, runners(fighters), seconds);
   events.push(...flagged.events);
   const won = flagged.events.find((e) => e.kind === 'won');
-  return {
-    state: {
-      ...state,
-      ...flagged.round,
-      time,
-      fighters,
-      paintballs: flying,
-      grenades: burst.grenades,
-      giftTimes,
-      medicHealSeconds: healing.medicHealSeconds,
-      winner: won?.kind === 'won' ? won.team : null,
-    },
-    events,
+  let after: GameState = {
+    ...state,
+    ...flagged.round,
+    time,
+    fighters,
+    paintballs: flying,
+    grenades: burst.grenades,
+    giftTimes,
+    medicHealSeconds: healing.medicHealSeconds,
+    ai: brains.ai,
+    winner: won?.kind === 'won' ? won.team : null,
   };
+  // Frozen AI players who gave up waiting for a medic respawn (SPEC 11.5).
+  for (const [id, decision] of brains.decisions) {
+    if (!decision.respawn) continue;
+    const r = respawn(after, id);
+    after = r.state;
+    events.push(...r.events);
+  }
+  return { state: after, events };
 }
 
 /**

@@ -1,0 +1,266 @@
+// What an AI player does each frame (SPEC 11). It decides where to go (its job), where to
+// look, and whether to shoot, throw a grenade or use a brush. It gives back the same kind
+// of input the player gives with the keys, so the AI plays by the same rules.
+// It holds no 3D drawing, so tests can check it.
+
+import { lobDegrees } from '../combat/grenades';
+import { eyes, type Fighter, type PlayerInput, runnerOf } from '../fighters';
+import { towers } from '../field/layout';
+import { carriedFlag, type Flags } from '../flags';
+import { distance, type Point } from '../geometry';
+import { isHidden } from '../hiding';
+import type { Order } from '../points';
+import { facing, yawTowards } from '../movement';
+import {
+  ai,
+  body,
+  givers,
+  grenade,
+  gravityStepsPerSecondSquared as gravity,
+  paintball,
+} from '../settings';
+import { goalFor, type Member, patientOf, type Reason } from './jobs';
+import { findPath, onTowerArea } from './paths';
+import { canSee } from './sight';
+
+/** What an AI player remembers from frame to frame. */
+export interface Mind {
+  readonly path: readonly Point[];
+  /** The spot the path goes to. */
+  readonly goal: Point | null;
+  readonly reason: Reason | null;
+  /** Seconds until the path is worked out again. */
+  readonly replanIn: number;
+  readonly lastGrenadeAt: number;
+  readonly frozenSeconds: number;
+  /** The AI presses and lets go of the trigger on turns, so each press fires 1 shot. */
+  readonly triggerDown: boolean;
+}
+
+export const freshMind: Mind = {
+  path: [],
+  goal: null,
+  reason: null,
+  replanIn: 0,
+  lastGrenadeAt: -Infinity,
+  frozenSeconds: 0,
+  triggerDown: false,
+};
+
+export interface World {
+  readonly fighters: readonly Fighter[];
+  readonly flags: Flags;
+  readonly order: Order;
+  readonly time: number;
+}
+
+export interface Decision {
+  readonly input: PlayerInput;
+  readonly mind: Mind;
+  /** True when a frozen AI player gives up waiting for a medic (SPEC 11.5). */
+  readonly respawn: boolean;
+  /** A teammate to ask for items now, or null. */
+  readonly askId: string | null;
+}
+
+/** How far a direction must point forward or sideways before the AI presses that key. */
+const keyThreshold = 0.38;
+/** Where the AI aims: the chest. */
+const aimHeight = 1.2;
+
+const standStill: Omit<PlayerInput, 'yaw' | 'pitch'> = {
+  forward: false,
+  back: false,
+  left: false,
+  right: false,
+  jump: false,
+  shoot: false,
+  throwGrenade: false,
+  useBrush: false,
+  ask: false,
+};
+
+function member(f: Fighter): Member {
+  return {
+    ...runnerOf(f),
+    job: f.info.job,
+    upTower: upTower(f),
+    paintballs: f.load.paintballs,
+    brushes: f.load.brushes,
+  };
+}
+
+/** True while a character climbs a tower ladder or stands on a tower platform. */
+function upTower(f: Fighter): boolean {
+  if (f.mover.climb) return true;
+  return f.mover.feetY > body.stepUpSteps && towers.some((t) => onTowerArea(f.mover.position, t));
+}
+
+/** The pitch to hit a target, aiming a little higher for the drop of a paintball. */
+function pitchTowards(from: Fighter, target: Fighter): number {
+  const eye = eyes(from);
+  const along = distance(eye, target.mover.position);
+  const flight = along / paintball.speedStepsPerSecond;
+  const drop = 0.5 * gravity * flight * flight;
+  const rise = target.mover.feetY + aimHeight + drop - eye.y;
+  return Math.atan2(rise, along);
+}
+
+/** The enemies this AI player can see now (SPEC 11.3). */
+export function visibleEnemies(me: Fighter, everyone: readonly Fighter[]): Fighter[] {
+  const looker = { eyes: eyes(me), yaw: me.yaw };
+  return everyone.filter(
+    (f) =>
+      f.info.team !== me.info.team &&
+      !f.status.frozen &&
+      canSee(looker, {
+        feet: { ...f.mover.position, y: f.mover.feetY },
+        hidden: isHidden(f.mover.position, f.gaveAwayIn),
+      }),
+  );
+}
+
+/**
+ * A place to throw a grenade (SPEC 11.3): 3 or more enemies within 5 steps of one another,
+ * 8 to 15 steps away. Gives the middle of the group, or null.
+ */
+export function grenadeTarget(me: Fighter, enemies: readonly Fighter[]): Point | null {
+  for (const e of enemies) {
+    const group = enemies.filter(
+      (o) => distance(o.mover.position, e.mover.position) <= ai.grenadeGroupSteps,
+    );
+    if (group.length < ai.grenadeGroupSize) continue;
+    const middle = {
+      x: group.reduce((sum, o) => sum + o.mover.position.x, 0) / group.length,
+      z: group.reduce((sum, o) => sum + o.mover.position.z, 0) / group.length,
+    };
+    const away = distance(me.mover.position, middle);
+    if (away >= ai.grenadeNearestSteps && away <= ai.grenadeFurthestSteps) return middle;
+  }
+  return null;
+}
+
+/** The pitch that lobs a grenade a distance on flat ground (see src/combat/grenades.ts). */
+function grenadePitch(away: number): number {
+  const fraction = Math.min(1, away / grenade.throwDistanceSteps);
+  return Math.asin(fraction) / 2 - (lobDegrees * Math.PI) / 180;
+}
+
+/** Turns a direction on the ground into the movement keys, for a character facing yaw. */
+function keysFor(
+  direction: Point | null,
+  yaw: number,
+): Pick<PlayerInput, 'forward' | 'back' | 'left' | 'right'> {
+  if (!direction) return { forward: false, back: false, left: false, right: false };
+  const ahead = facing(yaw);
+  const right = { x: -ahead.z, z: ahead.x };
+  const forwards = direction.x * ahead.x + direction.z * ahead.z;
+  const sideways = direction.x * right.x + direction.z * right.z;
+  return {
+    forward: forwards > keyThreshold,
+    back: forwards < -keyThreshold,
+    right: sideways > keyThreshold,
+    left: sideways < -keyThreshold,
+  };
+}
+
+/**
+ * A frozen AI player waits 20 seconds for a medic, then respawns if none is on the way. A
+ * medic is on the way if it is not frozen and this player is the one it is going to heal.
+ */
+function whileFrozen(me: Fighter, mind: Mind, world: World, seconds: number): Decision {
+  const frozenSeconds = mind.frozenSeconds + seconds;
+  const everyone = world.fighters.map(member);
+  const medicComing = everyone.some(
+    (m) =>
+      m.team === me.info.team &&
+      m.job === 'medic' &&
+      !m.frozen &&
+      patientOf(m, everyone)?.id === me.info.id,
+  );
+  return {
+    input: { ...standStill, yaw: me.yaw, pitch: 0 },
+    mind: { ...freshMind, frozenSeconds },
+    respawn: frozenSeconds >= ai.frozenWaitSeconds && !medicComing,
+    askId: null,
+  };
+}
+
+/** Works out the path again when the goal moves, or every so often. */
+function followPath(me: Fighter, mind: Mind, goal: Point, reason: Reason, seconds: number): Mind {
+  const at = me.mover.position;
+  const moved = mind.goal === null || distance(mind.goal, goal) > ai.arriveSteps * 2;
+  let path = mind.path;
+  let replanIn = mind.replanIn - seconds;
+  if (moved || replanIn <= 0) {
+    path = findPath(at, goal) ?? [];
+    replanIn = ai.pathRefreshSeconds;
+  }
+  let first = path[0];
+  while (first && distance(at, first) <= ai.arriveSteps) {
+    path = path.slice(1);
+    first = path[0];
+  }
+  return { ...mind, path, goal, reason, replanIn };
+}
+
+/** What an AI player does now. */
+export function think(me: Fighter, mind: Mind, world: World, seconds: number): Decision {
+  if (me.status.frozen) return whileFrozen(me, mind, world, seconds);
+  const everyone = world.fighters.map(member);
+  const goal = goalFor(member(me), world.order, world.flags, everyone);
+  const next = followPath(me, { ...mind, frozenSeconds: 0 }, goal.to, goal.reason, seconds);
+  const at = me.mover.position;
+  const waypoint = next.path[0];
+  const direction = waypoint
+    ? {
+        x: (waypoint.x - at.x) / distance(at, waypoint),
+        z: (waypoint.z - at.z) / distance(at, waypoint),
+      }
+    : null;
+
+  const carrying = carriedFlag(world.flags, me.info.id) !== null;
+  const enemies = carrying ? [] : visibleEnemies(me, world.fighters);
+  const nearest = enemies.reduce<Fighter | null>(
+    (best, e) =>
+      !best || distance(at, e.mover.position) < distance(at, best.mover.position) ? e : best,
+    null,
+  );
+
+  // Where to look: at the nearest enemy, along the path, or out towards No Man's Land.
+  let yaw = waypoint ? yawTowards(at, waypoint) : me.info.startYaw;
+  let pitch = 0;
+  if (nearest) {
+    yaw = yawTowards(at, nearest.mover.position);
+    pitch = pitchTowards(me, nearest);
+  }
+
+  // A grenade at a group of enemies, at most once every 20 seconds.
+  const groupAt = me.load.grenades > 0 ? grenadeTarget(me, enemies) : null;
+  const throwNow = groupAt !== null && world.time - mind.lastGrenadeAt >= ai.grenadeWaitSeconds;
+  if (throwNow && groupAt) {
+    yaw = yawTowards(at, groupAt);
+    pitch = grenadePitch(distance(at, groupAt));
+  }
+
+  const triggerDown = nearest !== null && !throwNow && !mind.triggerDown;
+  const hurt = me.status.health < ai.brushBelowHealth && me.load.brushes > 0;
+  const giver = goal.askId ? world.fighters.find((f) => f.info.id === goal.askId) : undefined;
+  const nearGiver =
+    giver !== undefined && distance(at, giver.mover.position) <= givers.askDistanceSteps;
+
+  return {
+    input: {
+      ...standStill,
+      ...keysFor(direction, yaw),
+      yaw,
+      pitch,
+      shoot: triggerDown,
+      throwGrenade: throwNow,
+      useBrush: hurt && enemies.length === 0 && me.brushing === null,
+    },
+    mind: { ...next, triggerDown, lastGrenadeAt: throwNow ? world.time : mind.lastGrenadeAt },
+    respawn: false,
+    askId: nearGiver ? (goal.askId ?? null) : null,
+  };
+}

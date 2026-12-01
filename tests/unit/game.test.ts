@@ -8,7 +8,7 @@ import {
   paintHit,
   type PlayerInput,
   respawn,
-  update,
+  update as realUpdate,
 } from '../../src/game';
 import { bases } from '../../src/field/layout';
 import { health, load } from '../../src/settings';
@@ -28,6 +28,11 @@ const idle: PlayerInput = {
   ask: false,
 };
 const noStray = () => 0;
+
+/** These tests check the player's own actions, so the AI players stand still. */
+function update(state: GameState, input: PlayerInput, seconds: number, random = noStray) {
+  return realUpdate(state, input, seconds, random, { aiPlayers: false });
+}
 const frame = 1 / 60;
 const playerId = 'red-thirdSoldier';
 

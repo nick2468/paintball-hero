@@ -10,10 +10,15 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
-async function openGame(page: Page) {
+/**
+ * Opens the game. Most tests check the player's own actions, so the AI players are
+ * switched off and stand still, unless "aiPlayers" is true.
+ */
+async function openGame(page: Page, aiPlayers = false) {
   await page.goto('/');
   const view = page.locator('#view');
   await expect(view).toHaveAttribute('data-view', 'ready');
+  await page.evaluate((on) => window.paintballHeroTest?.setAiPlayers(on), aiPlayers);
   return view;
 }
 
@@ -135,7 +140,8 @@ test('the player freezes at 0% health and can respawn', async ({ page }) => {
   // Being frozen moved 10 points to blue, and respawning moved 5 more.
   await expect(page.locator('#hud-red')).toHaveText('Red 10');
   await expect(page.locator('#hud-blue')).toHaveText('Blue 40');
-  await expect(page.locator('#hud-order')).toHaveText('Squad leader: Defend!');
+  // The squad leader checks the score every 5 seconds (SPEC 11.1).
+  await expect(page.locator('#hud-order')).toHaveText('Squad leader: Defend!', { timeout: 20000 });
   expect(errors).toEqual([]);
 });
 
@@ -243,4 +249,20 @@ test('a bush hides the player until they fire', async ({ page }) => {
   await expect.poll(hidden).toBe(true);
   await page.keyboard.press('KeyF');
   await expect.poll(hidden).toBe(false);
+});
+
+test('the AI players play for 60 seconds with no errors', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = watchErrors(page);
+  await openGame(page, true);
+  const start = await page.evaluate(() => window.paintballHeroTest?.characters() ?? []);
+  await page.waitForTimeout(60000);
+  const end = await page.evaluate(() => window.paintballHeroTest?.characters() ?? []);
+  // The AI players moved.
+  const moved = end.filter((c) => {
+    const before = start.find((s) => s.id === c.id);
+    return before && Math.hypot(c.x - before.x, c.z - before.z) > 3;
+  });
+  expect(moved.length).toBeGreaterThan(5);
+  expect(errors).toEqual([]);
 });
