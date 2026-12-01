@@ -32,6 +32,8 @@ export const points = {
 export const health = {
   full: 100,
   lostPerPaintballHit: 10, // James
+  /** The player loses less, so they are harder to freeze. James, play-testing phase 9. */
+  playerLostPerPaintballHit: 2,
 } as const;
 
 /** The most a character can carry (SPEC 3.4 and 14). All set by James. */
@@ -219,10 +221,28 @@ export const autoFireDoublePressSeconds = 0.3;
 /** AI players (SPEC 11 and 14). */
 export const ai = {
   orderCheckSeconds: 5,
-  sightDistanceSteps: 40,
+  sightDistanceSteps: 15, // James's ruling (phase 9). Was 40.
   viewDegrees: 120,
   extraSpreadDegrees: 4,
   frozenWaitSeconds: 20,
+  /** AI players go for a dropped flag they see this close (SPEC 11.2). */
+  droppedFlagNoticeSteps: 10,
+  /** Grenades (SPEC 11.3): this many enemies, this close together, this far away. */
+  grenadeGroupSize: 3,
+  grenadeGroupSteps: 5,
+  grenadeNearestSteps: 8,
+  grenadeFurthestSteps: 15,
+  grenadeWaitSeconds: 20,
+  /** Looking after themselves (SPEC 11.5). */
+  brushBelowHealth: 50,
+  medicWithinSteps: 30,
+  ammoBelowPaintballs: 10,
+  /** Path finding: the size of each square of the map grid, in steps. A starting value. */
+  pathGridSteps: 0.5,
+  /** How often an AI player works out its path again, in seconds. A starting value. */
+  pathRefreshSeconds: 1.5,
+  /** An AI player has reached a spot when it is this close, in steps. A starting value. */
+  arriveSteps: 0.6,
 } as const;
 
 /** The actions a player can do with a key (SPEC 12.1). */

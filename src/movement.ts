@@ -49,6 +49,11 @@ export function facing(yaw: number): Point {
   return { x: -Math.sin(yaw), z: -Math.cos(yaw) };
 }
 
+/** The yaw that faces from one spot towards another: the opposite of facing. */
+export function yawTowards(from: Point, to: Point): number {
+  return Math.atan2(-(to.x - from.x), -(to.z - from.z));
+}
+
 /** The speed to leave the ground at, so that a jump reaches the jump height. */
 export const jumpSpeed = Math.sqrt(2 * gravity * movement.jumpHeightSteps);
 

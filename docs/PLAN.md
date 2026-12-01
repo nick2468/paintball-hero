@@ -175,20 +175,20 @@ distances, and bush hiding.
 
 Goal: the 11 AI players play the game.
 
-- [ ] One path-finding module that goes around obstacles, over the bridge and up
+- [x] One path-finding module that goes around obstacles, over the bridge and up
       ladders (11.4).
-- [ ] Seeing and shooting (11.3).
-- [ ] Squad leader orders and jobs (11.1, 11.2). Show the red order on the HUD.
-- [ ] Looking after themselves: brushes, medic, ammo box, waiting when frozen (11.5).
-- [ ] AI players pick up, carry and capture flags (11.2).
+- [x] Seeing and shooting (11.3).
+- [x] Squad leader orders and jobs (11.1, 11.2). Show the red order on the HUD.
+- [x] Looking after themselves: brushes, medic, ammo box, waiting when frozen (11.5).
+- [x] AI players pick up, carry and capture flags (11.2).
 
 Test: unit tests for the order rule, AI sight (range, view, bushes, obstacles) and
 paths (never through the river). A browser test lets the AI play for 60 seconds with
 no errors.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
 
 ## Phase 10 - Screens, keys and sound
 

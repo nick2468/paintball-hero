@@ -18,6 +18,7 @@ import { afterFiring, type GaveAwayIn } from './hiding';
 import { type Brushing, canStartBrush, healedByBrush, refillAtAmmoBox, startBrush } from './items';
 import { pullTrigger, restingTrigger, type TriggerState } from './combat/trigger';
 import type { GameEvent } from './events';
+import type { FlagRunner } from './flags';
 import type { TeamName } from './field/layout';
 import type { Point } from './geometry';
 import { type MoveInput, type MoverState, startState, step } from './movement';
@@ -88,6 +89,11 @@ export function healedByMedic(f: Fighter): Fighter {
   return { ...f, status: healedStatus(), brushing: null };
 }
 
+/** What the flag rules, the medic and the AI need to know about a character. */
+export function runnerOf(f: Fighter): FlagRunner {
+  return { id: f.info.id, team: f.info.team, position: f.mover.position, frozen: f.status.frozen };
+}
+
 /** Where a character's eyes are. Paintballs start here, and the player's camera sits here. */
 export function eyes(f: Fighter): Point3 {
   const p = f.mover.position;
@@ -129,21 +135,24 @@ function brushOn(f: Fighter, seconds: number, events: GameEvent[]): Fighter {
   return { ...f, status, brushing: null };
 }
 
-/** What the player may do this frame. */
-export interface PlayerRules {
-  /** True while the player carries a flag (SPEC 7.4). */
+/** What a character may do this frame. */
+export interface ActRules {
+  /** True while the character carries a flag (SPEC 7.4). */
   readonly carryingFlag: boolean;
+  /** More spread on every shot. AI players have some, because their aim is not perfect (SPEC 11.3). */
+  readonly extraSpreadDegrees: number;
 }
 
 /**
- * The player moves, aims, shoots, throws and uses brushes. Frozen players cannot do any of
- * these. A flag carrier cannot shoot, throw or use a brush (SPEC 7.4). While a brush is in
- * use, the player can move but cannot shoot or throw (SPEC 7.1).
+ * A character moves, aims, shoots, throws and uses brushes. The player's input comes from
+ * the keys and the AI's from src/ai/brain.ts. Frozen characters cannot do any of these.
+ * A flag carrier cannot shoot, throw or use a brush (SPEC 7.4). While a brush is in use,
+ * the character can move but cannot shoot or throw (SPEC 7.1).
  */
-export function playerActs(
+export function act(
   before: Fighter,
   input: PlayerInput,
-  rules: PlayerRules,
+  rules: ActRules,
   time: number,
   seconds: number,
   random: () => number,
@@ -173,7 +182,15 @@ export function playerActs(
   if (pulled.clicks) events.push({ kind: 'click', characterId: id });
   if (pulled.fires) {
     const eye = eyes(f);
-    const ball = launch(team, id, eye, input.yaw, input.pitch, gun.spreadDegrees, random);
+    const ball = launch(
+      team,
+      id,
+      eye,
+      input.yaw,
+      input.pitch,
+      gun.spreadDegrees + rules.extraSpreadDegrees,
+      random,
+    );
     const speed = Math.hypot(ball.velocity.x, ball.velocity.y, ball.velocity.z);
     const ahead = muzzleSteps / speed;
     const start = {
@@ -243,7 +260,12 @@ export function applyBurst(f: Fighter, burst: Burst, events: GameEvent[]): Fight
 
 /** A paintball hits a character: health, paint, freezing and friendly paint. */
 export function applyHit(f: Fighter, ball: Paintball, at: Point3, events: GameEvent[]): Fighter {
-  const result: HitResult = hitByPaintball(f.status, f.info.team, splashOn(f, at, ball.team));
+  const result: HitResult = hitByPaintball(
+    f.status,
+    f.info.team,
+    splashOn(f, at, ball.team),
+    f.info.isPlayer,
+  );
   if (result.kind === 'froze') {
     events.push({ kind: 'froze', characterId: f.info.id, team: f.info.team, byTeam: ball.team });
   }

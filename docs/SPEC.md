@@ -81,7 +81,8 @@ Carrying a flag does not change a character's speed.
 ### 3.3 Health
 
 - Every character starts with 100% health.
-- One paintball hit takes 10% health. This is the same for every gun.
+- One paintball hit takes 10% health from an AI player and 2% from the player (James's
+  ruling while play-testing phase 9). This is the same for every gun.
 - Grenades take 35% or 25% (see 5.4).
 - Health never goes below 0%. At 0%, the character is frozen (see 6).
 
@@ -208,7 +209,7 @@ scope. Use `docs/mockups/guns.svg` as the guide.
 - A paintball flies at 40 steps per second and drops slightly with gravity
   (9.8 steps per second per second).
 - A paintball stops at the first thing it hits.
-- If it hits an enemy, the enemy loses 10% health. Paint stays on that character (see
+- If it hits an enemy, the enemy loses 10% health (2% for the player). Paint stays on that character (see
   7.5).
 - If it hits a teammate, the teammate's health does not change, but the shooter's
   team loses 5 points (see 8).
@@ -426,18 +427,20 @@ Show a ring around the aiming dot that fills up while:
 
 | Role | Attack | Defend |
 | --- | --- | --- |
-| Squad leader | Guard own flag circle | Guard own flag circle |
+| Squad leader | Go for the enemy flag (James's ruling, phase 9) | Guard own flag circle |
 | Soldiers (AI) | Go for the enemy flag | 1 goes for the enemy flag, the others guard own flag area |
-| Medic | Follow the attackers. Heal frozen teammates. | Stay in own flag area. Heal frozen teammates. |
-| Support gunner | Guard the bridge from own side | Guard own flag area |
+| Medic | Follow the nearest attacker on the ground, the player too, but not one up a tower (James's ruling, phase 9). Heal frozen teammates. | Stay in own flag area. Heal frozen teammates. |
+| Support gunner | Go for the enemy flag (James's ruling, phase 9) | Guard own flag area |
 
 - Any AI player who picks up a flag carries it to the right flag circle by the
   shortest path.
 - Any AI player who sees a dropped flag within 10 steps goes for it.
+- A medic goes to heal the nearest frozen teammate, however far away. Healing comes
+  before the medic's other jobs.
 
 ### 11.3 Seeing and shooting
 
-- An AI player can see an enemy who is within 40 steps, in front of them (in a 120
+- An AI player can see an enemy who is within 15 steps (James's ruling, phase 9), in front of them (in a 120
   degree view), not hidden in a bush, and not behind an obstacle.
 - When an AI player sees an enemy, they turn to face them and shoot.
 - AI aim is not perfect. Add 4 degrees of extra spread to every AI shot.
@@ -457,7 +460,8 @@ Show a ring around the aiming dot that fills up while:
   within 30 steps.
 - An AI player with fewer than 10 paintballs goes to their ammo box.
 - A frozen AI player waits for a medic for 20 seconds. If no medic is on the way, they
-  respawn.
+  respawn. A medic is on the way if it is not frozen and this player is the frozen
+  teammate it is going to heal.
 
 ## 12. Controls
 
@@ -541,7 +545,7 @@ them after he plays the game.
 | Game time limit | 60 minutes | James |
 | Captures to win | 3 | James |
 | Starting points per team | 25 | James |
-| Health lost per paintball hit | 10% | James |
+| Health lost per paintball hit | 10% (the player: 2%) | James |
 | Grenade loss, 0 to 3 steps | 35% | James |
 | Grenade loss, over 3 to 5 steps | 25% | James |
 | Grenade fuse after landing | 3 seconds | James |
@@ -579,9 +583,12 @@ them after he plays the game.
 | Ammo box reach | 2 steps | Starting value |
 | Medic heal time and reach | 3 seconds, 2 steps | Starting value |
 | AI order check | Every 5 seconds | Starting value |
-| AI sight distance and view | 40 steps, 120 degrees | Starting value |
+| AI sight distance and view | 15 steps (James's ruling), 120 degrees | Starting value |
 | AI extra spread | 4 degrees | Starting value |
 | AI frozen wait | 20 seconds | Starting value |
+| AI path grid square | 0.5 steps | Starting value |
+| AI path refresh | Every 1.5 seconds | Starting value |
+| AI arrived at a spot | Within 0.6 steps | Starting value |
 
 ## 15. Open questions
 

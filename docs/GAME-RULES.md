@@ -36,10 +36,13 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
 
    > When you spawn on the map you start with 100% health. When you get hit, it goes
    > down 10%.
+   >
+   > Change while play-testing phase 9: the player loses only 2% per hit, because they
+   > got frozen too easily. The AI players still lose 10%.
 
 4. How many hits can you take before you are out?
 
-   > Once you are down to 0% (10 hits), you are out.
+   > Once you are down to 0% (10 hits), you are out. (The player: 50 hits.)
 
 5. When you are out, what happens? (For example: go back to your base, wait a few
    seconds, or lose a life.)

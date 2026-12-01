@@ -2,7 +2,7 @@
 // This file holds data only, with no 3D drawing, so tests can check it.
 
 import { type Point } from '../geometry';
-import { bases, type TeamName, teams } from '../field/layout';
+import { bases, type TeamName, teams, towardsNoMansLand } from '../field/layout';
 import { guns, load, speeds } from '../settings';
 
 export type Role = 'squadLeader' | 'soldier' | 'medic' | 'supportGunner';
@@ -100,7 +100,7 @@ export function fullLoad(): Load {
 function makeCharacter(team: TeamName, job: Job): Character {
   const role = roleOfJob[job];
   const spawn = bases[team].normalSpawn;
-  const ahead = team === 'red' ? 1 : -1;
+  const ahead = towardsNoMansLand(team);
   const offset = startOffsets[job];
   return {
     id: `${team}-${job}`,

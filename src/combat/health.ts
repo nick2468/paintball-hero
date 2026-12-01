@@ -42,12 +42,27 @@ function withSplash(status: Status, splash: Splash): Status {
  * - A teammate's paint takes no health, but it is friendly paint (it costs points later).
  * - A frozen character cannot be hurt more.
  */
-export function hitByPaintball(target: Status, targetTeam: TeamName, splash: Splash): HitResult {
+export function hitByPaintball(
+  target: Status,
+  targetTeam: TeamName,
+  splash: Splash,
+  isPlayer: boolean,
+): HitResult {
   if (target.frozen) return { kind: 'none', status: withSplash(target, splash) };
   if (splash.team === targetTeam) {
     return { kind: 'friendlyPaint', status: withSplash(target, splash) };
   }
-  return loseHealth(withSplash(target, splash), health.lostPerPaintballHit);
+  return loseHealth(withSplash(target, splash), lostPerHit(isPlayer));
+}
+
+/** The health one paintball hit takes. The player loses less than the AI players (SPEC 3.3). */
+export function lostPerHit(isPlayer: boolean): number {
+  return isPlayer ? health.playerLostPerPaintballHit : health.lostPerPaintballHit;
+}
+
+/** How many paintball hits freeze a character from full health. */
+export function hitsToFreeze(isPlayer: boolean): number {
+  return Math.ceil(health.full / lostPerHit(isPlayer));
 }
 
 /**

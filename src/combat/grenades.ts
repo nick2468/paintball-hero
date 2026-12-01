@@ -32,7 +32,7 @@ export interface Burst {
  */
 const throwSpeed = Math.sqrt(gravity * grenade.throwDistanceSteps);
 /** A grenade is lobbed: it leaves this many degrees above the aim, up to 60 degrees up. */
-const lobDegrees = 25;
+export const lobDegrees = 25;
 const steepestDegrees = 60;
 
 export function throwGrenade(

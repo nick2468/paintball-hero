@@ -26,7 +26,7 @@ import { startControls } from './input';
 import { makeFrozenScreen } from './screens/frozen';
 import { makeHud } from './screens/hud';
 import { byId } from './screens/page';
-import { orderFor, secondsLeft } from './points';
+import { secondsLeft } from './points';
 import {
   loudnessAt,
   playBurst,
@@ -177,11 +177,15 @@ function handle(result: { state: GameState; events: GameEvent[] }): void {
   show(result.events);
 }
 
+/** The browser tests can switch the AI players off, to test the player's own actions. */
+let aiPlayers = true;
+
 addTestHooks(
   () => game,
   (state) => (game = state),
   (id: string, team: TeamName) => handle(paintHit(game, id, team)),
   (text) => hud.message(text),
+  (on) => (aiPlayers = on),
 );
 
 container.dataset.characters = String(game.fighters.length);
@@ -220,6 +224,8 @@ view.start((seconds) => {
         pitch: look.pitch,
       },
       seconds,
+      Math.random,
+      { aiPlayers },
     ),
   );
 
@@ -255,7 +261,7 @@ view.start((seconds) => {
     captures: game.captures,
     load: me.load,
     health: me.status.health,
-    order: orderFor(you.team, game.score),
+    order: game.ai.orders.order[you.team],
     progress: progressRing(me),
   });
   hint.hidden = controls.locked() || me.status.frozen;

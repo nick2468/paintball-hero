@@ -97,8 +97,8 @@ export interface Base {
   readonly farSpawn: Point;
 }
 
-/** +1 points east (towards blue), -1 points west (towards red). */
-function towardsNoMansLand(team: TeamName): number {
+/** +1 points east (towards blue), -1 points west (towards red): towards No Man's Land. */
+export function towardsNoMansLand(team: TeamName): number {
   return team === 'red' ? 1 : -1;
 }
 
