@@ -5,7 +5,7 @@
 
 import type { Point3 } from './combat/rays';
 import { bases, type TeamName, towardsNoMansLand } from './field/layout';
-import type { Point } from './geometry';
+import { type Point, radians } from './geometry';
 import { yawTowards } from './movement';
 import { victory } from './settings';
 
@@ -61,7 +61,7 @@ export function between(from: Point3, to: Point3, part: number): Point3 {
  */
 export function armsUp(seconds: number): number {
   const up = Math.PI * 0.85; // Nearly straight up, a little in front of the head.
-  const sway = (victory.waveDegrees * Math.PI) / 180;
+  const sway = radians(victory.waveDegrees);
   return up + sway * Math.sin(seconds * victory.wavesPerSecond * Math.PI * 2);
 }
 

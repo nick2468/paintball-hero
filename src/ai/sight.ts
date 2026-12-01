@@ -6,7 +6,7 @@
 
 import { stopperBoxes } from '../combat/paintballs';
 import { type Point3, segmentHitsBox } from '../combat/rays';
-import { distance } from '../geometry';
+import { distance, radians } from '../geometry';
 import { facing } from '../movement';
 import { ai } from '../settings';
 
@@ -40,7 +40,7 @@ export function canSee(looker: Looker, target: Seen): boolean {
     const ahead = facing(looker.yaw);
     const dx = (target.feet.x - looker.eyes.x) / away;
     const dz = (target.feet.z - looker.eyes.z) / away;
-    const halfView = ((ai.viewDegrees / 2) * Math.PI) / 180;
+    const halfView = radians(ai.viewDegrees / 2);
     if (ahead.x * dx + ahead.z * dz < Math.cos(halfView)) return false;
   }
   // The looker must see the target's middle (the waist when standing), so a low wall that

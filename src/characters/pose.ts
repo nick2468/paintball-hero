@@ -2,10 +2,9 @@
 // crouch (James, play test). The swing follows how far the character has moved, so a
 // faster character's legs swing faster.
 
+import { radians } from '../geometry';
 import { pose } from '../settings';
 import { type CharacterModel, hipY } from './model';
-
-const degrees = Math.PI / 180;
 
 /** How far along a stride the legs are, from how far the character has run, in turns. */
 export function strideAfter(stride: number, movedSteps: number): number {
@@ -14,7 +13,7 @@ export function strideAfter(stride: number, movedSteps: number): number {
 
 /** The angle of the left leg at a point in the stride. The right leg swings the other way. */
 export function legSwing(stride: number): number {
-  return Math.sin(stride * Math.PI * 2) * pose.legSwingDegrees * degrees;
+  return Math.sin(stride * Math.PI * 2) * radians(pose.legSwingDegrees);
 }
 
 /** Puts a model's legs and upper body in their pose for this frame. */
@@ -31,7 +30,7 @@ export function showPose(
   });
   // The upper body sits on top of the legs, and leans forward at the hips while crouching.
   // Leaning turns it round its own bottom, so move it back to keep the hips in place.
-  const lean = look.crouching ? pose.crouchLeanDegrees * degrees : 0;
+  const lean = look.crouching ? radians(pose.crouchLeanDegrees) : 0;
   model.upper.rotation.x = -lean;
   model.upper.position.y = hipY * (legScale - 1) + hipY * (1 - Math.cos(lean));
   model.upper.position.z = hipY * Math.sin(lean);

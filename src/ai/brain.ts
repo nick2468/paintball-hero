@@ -6,7 +6,7 @@
 import { lobDegrees } from '../combat/grenades';
 import { eyes, type Fighter, heightOf, type PlayerInput, runnerOf } from '../fighters';
 import { carriedFlag, type Flags } from '../flags';
-import { distance, type Point } from '../geometry';
+import { distance, type Point, radians } from '../geometry';
 import { isHidden } from '../hiding';
 import type { Order } from '../points';
 import { yawTowards } from '../movement';
@@ -147,7 +147,7 @@ export function grenadeTarget(me: Fighter, enemies: readonly Fighter[]): Point |
 /** The pitch that lobs a grenade a distance on flat ground (see src/combat/grenades.ts). */
 function grenadePitch(away: number): number {
   const fraction = Math.min(1, away / grenade.throwDistanceSteps);
-  return Math.asin(fraction) / 2 - (lobDegrees * Math.PI) / 180;
+  return Math.asin(fraction) / 2 - radians(lobDegrees);
 }
 
 /**
