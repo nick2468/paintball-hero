@@ -446,6 +446,7 @@ Add anything here that the questions did not ask about.
 > - Characters look like they are running when they move.
 > - A flag sign in the top right corner: a grey flag, which turns blue when you have
 >   the flag.
+> - A frozen medic respawns straight away, because nobody else can heal them.
 
 **The look**
 

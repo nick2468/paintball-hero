@@ -162,7 +162,8 @@ function whileFrozen(me: Fighter, mind: Mind, world: World, seconds: number): De
   return {
     input: { ...standStill, yaw: me.yaw, pitch: 0 },
     mind: { ...freshMind, frozenSeconds },
-    respawn: frozenSeconds >= ai.frozenWaitSeconds && !medicComing,
+    // A frozen medic respawns at once: nobody else can heal them (James, play test).
+    respawn: me.info.role === 'medic' || (frozenSeconds >= ai.frozenWaitSeconds && !medicComing),
     askId: null,
   };
 }

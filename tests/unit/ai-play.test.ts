@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { standStill } from '../../src/ai/steering';
 import { bases, towers } from '../../src/field/layout';
-import { tower } from '../../src/settings';
+import { ai, tower } from '../../src/settings';
+import { freshMind, think } from '../../src/ai/brain';
 import {
   fighter,
   type GameEvent,
@@ -85,19 +86,26 @@ describe('AI players in the game (SPEC 11)', () => {
   it('a frozen AI player with no medic on the way respawns after 20 seconds', () => {
     let g = newGame();
     for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-squadLeader', 'red').state;
-    // The medic is frozen too, so it cannot come.
+    // The medic is frozen too, so it is not on the way.
     g = change(g, 'blue-medic', (f) => ({
       ...f,
       status: { ...f.status, frozen: true, health: 0 },
     }));
-    const early = play(g, 19);
-    expect(fighter(early.state, 'blue-squadLeader').status.frozen).toBe(true);
-    const late = play(early.state, 1.5);
-    expect(late.events).toContainEqual({
-      kind: 'respawned',
-      characterId: 'blue-squadLeader',
-      team: 'blue',
-    });
+    const leader = fighter(g, 'blue-squadLeader');
+    const world = { fighters: g.fighters, flags: g.flags, order: 'attack' as const, time: 0 };
+    const waited = (seconds: number) =>
+      think(leader, { ...freshMind, frozenSeconds: seconds }, world, frame).respawn;
+    expect(waited(ai.frozenWaitSeconds - 1)).toBe(false);
+    expect(waited(ai.frozenWaitSeconds)).toBe(true);
+  });
+
+  it('a frozen AI medic respawns at once (James, play test)', () => {
+    let g = newGame();
+    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-medic', 'red').state;
+    expect(fighter(g, 'blue-medic').status.frozen).toBe(true);
+    const r = play(g, frame);
+    expect(r.events).toContainEqual({ kind: 'respawned', characterId: 'blue-medic', team: 'blue' });
+    expect(fighter(r.state, 'blue-medic').status.frozen).toBe(false);
   });
 
   it('a medic walks to a frozen teammate and heals them', () => {
@@ -117,7 +125,10 @@ describe('AI players in the game (SPEC 11)', () => {
     };
     const r = play(g, 25);
     expect(r.events).toContainEqual({ kind: 'healed', characterId: 'blue-supportGunner' });
-    expect(r.events.some((e) => e.kind === 'respawned')).toBe(false);
+    const gunnerRespawned = r.events.some(
+      (e) => e.kind === 'respawned' && e.characterId === 'blue-supportGunner',
+    );
+    expect(gunnerRespawned).toBe(false);
   });
 
   it('an AI player who ends up on a tower platform climbs back down', () => {

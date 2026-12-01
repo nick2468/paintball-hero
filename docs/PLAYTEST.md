@@ -30,6 +30,7 @@ These were saved from earlier phases.
   - A sign in the top right: a grey flag, which fills in blue while James carries the
     blue flag.
   - The AI was too easy. Better AI aim: extra spread 2 degrees (was 4).
+  - A frozen AI medic respawns at once, because nobody can heal them.
 - Bugs found:
   - AI players sometimes climbed a tower ladder by accident and then got stuck on the
     platform. Fixed: paths keep away from ladder feet, and an AI player on a tower

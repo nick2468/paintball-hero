@@ -486,6 +486,8 @@ Show a ring around the aiming dot that fills up while:
 - A frozen AI player waits for a medic for 20 seconds. If no medic is on the way, they
   respawn. A medic is on the way if it is not frozen and this player is the frozen
   teammate it is going to heal.
+- A frozen AI medic respawns at once, because nobody else can heal them (James, play
+  test).
 
 ## 12. Controls
 
