@@ -12,10 +12,6 @@ export function watchErrors(page: Page): string[] {
   return errors;
 }
 
-/**
- * Opens the game and clicks Play on the start screen. Most tests check the player's own
- * actions, so the AI players are switched off and stand still, unless "aiPlayers" is true.
- */
 /** Opens the start screen, and waits until the game is ready for clicks. */
 export async function openStart(page: Page) {
   await page.goto('/');
@@ -24,6 +20,10 @@ export async function openStart(page: Page) {
   return view;
 }
 
+/**
+ * Opens the game and clicks Play on the start screen. Most tests check the player's own
+ * actions, so the AI players are switched off and stand still, unless "aiPlayers" is true.
+ */
 export async function openGame(page: Page, aiPlayers = false) {
   const view = await openStart(page);
   await page.evaluate((on) => window.paintballHeroTest?.setAiPlayers(on), aiPlayers);

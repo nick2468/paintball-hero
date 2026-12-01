@@ -205,12 +205,17 @@ test('B uses a brush: the ring fills, then health goes up by 10%', async ({ page
 test('Space twice asks the ammo soldier for paintballs, then says to wait', async ({ page }) => {
   const errors = watchErrors(page);
   await openGame(page);
-  // Fire 5 shots east, into the open field, before the ammo soldier steps in front.
-  for (let i = 0; i < 5; i++) {
-    await page.keyboard.press('KeyF');
-    await page.waitForTimeout(400);
-  }
-  await expect.poll(() => hudNumber(page, 'hud-ammo')).toBeLessThanOrEqual(45);
+  // Fire at least 5 shots east, into the open field, before the ammo soldier steps in
+  // front. A busy computer can miss a quick tap between 2 frames, so keep tapping.
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press('KeyF');
+        return hudNumber(page, 'hud-ammo');
+      },
+      { timeout: 20000, intervals: [400] },
+    )
+    .toBeLessThanOrEqual(45);
   const before = await hudNumber(page, 'hud-ammo');
   // The ammo soldier stands 2 steps in front of the player.
   await page.evaluate(() => window.paintballHeroTest?.place('red-ammoSoldier', 20, 35));
