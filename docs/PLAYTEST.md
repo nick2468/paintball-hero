@@ -39,9 +39,16 @@ These were saved from earlier phases.
 
 ## Game 2
 
-- Result:
+- Result: red won. The blue team never got the red flag.
 - What James wants changed:
+  - Blue should attack together: AI attackers meet at their end of the bridge and go
+    for the flag as a group.
 - Bugs found:
+  - An AI player 7 seconds into taking the flag walked away when the order changed to
+    Defend. Fixed: once it starts counting, it stays.
+- Notes: in test games, blue reached the red flag circle often, but red defenders froze
+  them before 10 seconds in a row. Other ideas, if blue still never gets the flag: 2
+  attackers on Defend, attack when behind, or a shorter pick-up time.
 
 ## Game 3
 

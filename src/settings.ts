@@ -252,6 +252,15 @@ export const ai = {
   arriveSteps: 0.6,
   /** Stuck behind someone this long, an AI player steps sideways. A starting value. */
   unstickAfterSeconds: 0.5,
+  /**
+   * Attacking together (James, play test): attackers meet this far back from their end of
+   * the bridge, go when all are this close to it or after this long, and count as back
+   * home once the wave is this old. Starting values.
+   */
+  meetingSpotSteps: 4,
+  groupWithinSteps: 6,
+  groupWaitSeconds: 15,
+  waveCrossSeconds: 5,
   /** AI players crouch behind cover this close for this long after a hit. Starting values. */
   coverWithinSteps: 1.2,
   crouchAfterHitSeconds: 3,

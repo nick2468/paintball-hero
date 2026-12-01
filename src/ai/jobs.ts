@@ -17,6 +17,7 @@ import { distance, type Point } from '../geometry';
 import type { Order } from '../points';
 import { otherTeam } from '../points';
 import { ai } from '../settings';
+import { meetingSpot } from './waves';
 
 /** What the jobs need to know about each character. */
 export interface Member {
@@ -29,6 +30,8 @@ export interface Member {
   readonly upTower: boolean;
   readonly paintballs: number;
   readonly brushes: number;
+  /** True while standing in the enemy flag circle, counting up to take the flag. */
+  readonly takingFlag: boolean;
 }
 
 /** Why an AI player is going somewhere. Handy for tests and for watching the AI. */
@@ -39,6 +42,7 @@ export type Reason =
   | 'getBrushes'
   | 'getPaintballs'
   | 'attack'
+  | 'gather'
   | 'escort'
   | 'guardCircle'
   | 'guardArea'
@@ -79,14 +83,26 @@ function guardAreaSpot(team: TeamName, job: Job): Point {
   return { x: pole.x + towardsNoMansLand(team) * 7, z: pole.z + spread[job] * 3 };
 }
 
-/** The enemy flag: at its pole, carried, or on the ground. */
-function attackGoal(me: Member, flags: Flags, everyone: readonly Member[]): Goal {
+/**
+ * The enemy flag: at its pole, carried, or on the ground. While the team gathers to attack
+ * together, the way to the pole starts at the meeting spot (src/ai/waves.ts).
+ */
+function attackGoal(
+  me: Member,
+  flags: Flags,
+  everyone: readonly Member[],
+  gathering: boolean,
+): Goal {
   const enemy = otherTeam(me.team);
   const f = flags[enemy];
   if (f.where === 'ground') return { to: f.at, reason: 'droppedFlag' };
   if (f.where === 'carried') {
     const carrier = everyone.find((m) => m.id === f.carrierId);
     if (carrier) return { to: carrier.position, reason: 'escort' };
+  }
+  if (gathering) {
+    const spot = meetingSpot(me.team);
+    return { to: { x: spot.x, z: spot.z + spread[me.job] / 2 }, reason: 'gather' };
   }
   const pole = bases[enemy].flagPole;
   return { to: { x: pole.x, z: pole.z + spread[me.job] / 2 }, reason: 'attack' };
@@ -114,7 +130,13 @@ export function patientOf(medic: Member, everyone: readonly Member[]): Member | 
 }
 
 /** Where an AI player wants to be now, and why. */
-export function goalFor(me: Member, order: Order, flags: Flags, everyone: readonly Member[]): Goal {
+export function goalFor(
+  me: Member,
+  order: Order,
+  flags: Flags,
+  everyone: readonly Member[],
+  gathering = false,
+): Goal {
   // Carrying a flag: take it to our own flag circle, by the shortest path (SPEC 11.2).
   if (carriedFlag(flags, me.id) !== null)
     return { to: bases[me.team].flagPole, reason: 'carryFlagHome' };
@@ -124,6 +146,9 @@ export function goalFor(me: Member, order: Order, flags: Flags, everyone: readon
     const patient = patientOf(me, everyone);
     if (patient) return { to: patient.position, reason: 'heal' };
   }
+
+  // Started taking the enemy flag: stay in the circle until it is done, whatever the order.
+  if (me.takingFlag) return { to: me.position, reason: 'attack' };
 
   // A dropped flag close by (SPEC 11.2).
   for (const team of teams) {
@@ -147,7 +172,7 @@ export function goalFor(me: Member, order: Order, flags: Flags, everyone: readon
     return { to: bases[me.team].ammoBox, reason: 'getPaintballs' };
 
   // The job (SPEC 11.2).
-  if (attacks(me.job, order)) return attackGoal(me, flags, everyone);
+  if (attacks(me.job, order)) return attackGoal(me, flags, everyone, gathering);
   switch (me.job) {
     case 'squadLeader':
       return { to: guardCircleSpot(me.team, me.job), reason: 'guardCircle' };

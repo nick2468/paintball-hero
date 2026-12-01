@@ -448,6 +448,8 @@ Add anything here that the questions did not ask about.
 >   the flag.
 > - A frozen medic respawns straight away, because nobody else can heal them.
 > - A grenade bursts as soon as it hits the ground, not 3 seconds later.
+> - The AI players attack together: they meet at their end of the bridge and go for
+>   the flag as a group.
 
 **The look**
 

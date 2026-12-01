@@ -70,6 +70,10 @@ export interface World {
   readonly flags: Flags;
   readonly order: Order;
   readonly time: number;
+  /** True while the team's attackers gather to attack together (src/ai/waves.ts). */
+  readonly gathering: boolean;
+  /** Seconds each character has stood in the enemy flag circle, in a row (SPEC 9.1). */
+  readonly pickUpSeconds: Readonly<Record<string, number>>;
 }
 
 export interface Decision {
@@ -84,10 +88,11 @@ export interface Decision {
 /** Where the AI aims: the chest. */
 const aimHeight = 1.2;
 
-function member(f: Fighter): Member {
+function member(f: Fighter, world: World): Member {
   return {
     ...runnerOf(f),
     job: f.info.job,
+    takingFlag: (world.pickUpSeconds[f.info.id] ?? 0) > 0,
     upTower: upTower(f),
     paintballs: f.load.paintballs,
     brushes: f.load.brushes,
@@ -151,7 +156,7 @@ function grenadePitch(away: number): number {
  */
 function whileFrozen(me: Fighter, mind: Mind, world: World, seconds: number): Decision {
   const frozenSeconds = mind.frozenSeconds + seconds;
-  const everyone = world.fighters.map(member);
+  const everyone = world.fighters.map((f) => member(f, world));
   const medicComing = everyone.some(
     (m) =>
       m.team === me.info.team &&
@@ -198,8 +203,8 @@ export function think(me: Fighter, mind: Mind, world: World, seconds: number): D
       askId: null,
     };
   }
-  const everyone = world.fighters.map(member);
-  const goal = goalFor(member(me), world.order, world.flags, everyone);
+  const everyone = world.fighters.map((f) => member(f, world));
+  const goal = goalFor(member(me, world), world.order, world.flags, everyone, world.gathering);
   const next = followPath(me, { ...mind, frozenSeconds: 0 }, goal.to, goal.reason, seconds);
   const at = me.mover.position;
   const waypoint = next.path[0];

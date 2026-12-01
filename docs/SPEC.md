@@ -459,6 +459,12 @@ Show a ring around the aiming dot that fills up while:
 - Any AI player who picks up a flag carries it to the right flag circle by the
   shortest path.
 - Any AI player who sees a dropped flag within 10 steps goes for it.
+- Attacking together (James, play test): a team's AI attackers meet 4 steps back from
+  their own end of the bridge. They go for the enemy flag as a group when they are all
+  within 6 steps of the meeting spot, or after waiting 15 seconds. When everyone in the
+  group is frozen or back on their own side, the team gathers again.
+- An AI player who has started counting in the enemy flag circle stays there until the
+  flag is taken, whatever the order.
 - A medic goes to heal the nearest frozen teammate, however far away. Healing comes
   before the medic's other jobs.
 

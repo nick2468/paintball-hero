@@ -90,7 +90,13 @@ export function update(
   const time = state.time + seconds;
   const events: GameEvent[] = [];
   const thrown = { paintballs: [] as Paintball[], grenades: [] as Grenade[] };
-  const view = { fighters: state.fighters, flags: state.flags, score: state.score, time };
+  const view = {
+    fighters: state.fighters,
+    flags: state.flags,
+    score: state.score,
+    time,
+    pickUpSeconds: state.pickUpSeconds,
+  };
   // Tests of the player's own actions can switch the AI players off, so they stand still.
   // The squad leaders still check the score, so the order on the HUD stays right.
   const brains = options.aiPlayers

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { attacks, goalFor, type Member } from '../../src/ai/jobs';
+import { meetingSpot } from '../../src/ai/waves';
 import { bases } from '../../src/field/layout';
 import { flagsAtHome } from '../../src/flags';
 import { distance } from '../../src/geometry';
@@ -16,6 +17,7 @@ function member(
     position: bases[team].normalSpawn,
     frozen: false,
     upTower: false,
+    takingFlag: false,
     paintballs: 50,
     brushes: 3,
     ...extra,
@@ -57,6 +59,15 @@ describe('AI jobs (SPEC 11.2)', () => {
     const g = goalFor(member('ammoSoldier'), 'attack', flagsAtHome, team);
     expect(g.reason).toBe('attack');
     expect(distance(g.to, bases.red.flagPole)).toBeLessThan(2);
+  });
+  it('sends attackers to the meeting spot while the team gathers to attack together', () => {
+    const g = goalFor(member('ammoSoldier'), 'attack', flagsAtHome, team, true);
+    expect(g.reason).toBe('gather');
+    expect(distance(g.to, meetingSpot('blue'))).toBeLessThan(2);
+  });
+  it('keeps taking the enemy flag once started, even on Defend', () => {
+    const me = member('ammoSoldier', 'blue', { takingFlag: true, position: { x: 25, z: 35 } });
+    expect(goalFor(me, 'defend', flagsAtHome, team)).toEqual({ to: me.position, reason: 'attack' });
   });
   it('sends the support gunner for the enemy flag on Attack, and home on Defend', () => {
     expect(goalFor(member('supportGunner'), 'attack', flagsAtHome, team).reason).toBe('attack');

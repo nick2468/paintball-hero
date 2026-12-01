@@ -92,7 +92,14 @@ describe('AI players in the game (SPEC 11)', () => {
       status: { ...f.status, frozen: true, health: 0 },
     }));
     const leader = fighter(g, 'blue-squadLeader');
-    const world = { fighters: g.fighters, flags: g.flags, order: 'attack' as const, time: 0 };
+    const world = {
+      fighters: g.fighters,
+      flags: g.flags,
+      order: 'attack' as const,
+      time: 0,
+      gathering: false,
+      pickUpSeconds: {},
+    };
     const waited = (seconds: number) =>
       think(leader, { ...freshMind, frozenSeconds: seconds }, world, frame).respawn;
     expect(waited(ai.frozenWaitSeconds - 1)).toBe(false);
