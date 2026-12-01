@@ -236,7 +236,8 @@ scope. Use `docs/mockups/guns.svg` as the guide.
 - A character can carry up to 3 grenades.
 - Press the grenade key to throw a grenade where you aim. It flies in an arc and lands
   up to 15 steps away.
-- 3 seconds after it lands, it bursts in a splash of paint.
+- It bursts in a splash of paint as soon as it lands (James, play test: it was 3
+  seconds after it lands).
 - Enemies 0 to 3 steps away lose 35% health. Enemies more than 3 and up to 5 steps
   away lose 25% health. Enemies more than 5 steps away are not hurt.
 - A grenade never hurts teammates, and never costs points.
@@ -589,7 +590,7 @@ them after he plays the game.
 | Health lost per paintball hit | 10% (the player: 2%) | James |
 | Grenade loss, 0 to 3 steps | 35% | James |
 | Grenade loss, over 3 to 5 steps | 25% | James |
-| Grenade fuse after landing | 3 seconds | James |
+| Grenade fuse after landing | 0 seconds: bursts on landing | James (was 3 seconds) |
 | Brush heal | 10% | James |
 | Brush time | 5 seconds | James |
 | Most brushes, grenades, paintballs | 3, 3, 150 | James (was 50) |

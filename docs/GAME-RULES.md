@@ -447,6 +447,7 @@ Add anything here that the questions did not ask about.
 > - A flag sign in the top right corner: a grey flag, which turns blue when you have
 >   the flag.
 > - A frozen medic respawns straight away, because nobody else can heal them.
+> - A grenade bursts as soon as it hits the ground, not 3 seconds later.
 
 **The look**
 

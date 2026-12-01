@@ -51,7 +51,7 @@ export const brush = {
 
 /** Grenades (SPEC 5.4 and 14). */
 export const grenade = {
-  fuseSeconds: 3, // James
+  fuseSeconds: 0, // James: bursts when it lands (was 3 seconds after, until the play test)
   nearSteps: 3, // James: 0 to 3 steps
   nearLoss: 35, // James
   farSteps: 5, // James: over 3 to 5 steps

@@ -281,18 +281,23 @@ describe('the game and items', () => {
     expect(r.events.filter((e) => e.kind === 'shot' || e.kind === 'threw')).toHaveLength(0);
   });
 
-  it('a grenade thrown at enemies takes their health 3 seconds after it lands', () => {
-    // The player throws east, flat. Stand 2 blue soldiers where it lands.
-    let g = newGame();
-    const thrown = update(g, { ...idle, throwGrenade: true }, frame, noStray);
-    expect(fighter(thrown.state, playerId).load.grenades).toBe(2);
-    const landed = play(thrown.state, {}, 2);
-    const at = landed.state.grenades[0]?.position;
-    if (!at) throw new Error('The grenade has not landed');
-    g = place(landed.state, 'blue-medic', at.x + 1, at.z);
+  it('a grenade thrown at enemies takes their health when it lands', () => {
+    // A practice throw east, flat, finds where the grenade lands.
+    const practice = play(
+      update(newGame(), { ...idle, throwGrenade: true }, frame, noStray).state,
+      {},
+      3,
+    );
+    const landing = practice.events.find((e) => e.kind === 'burst');
+    if (landing?.kind !== 'burst') throw new Error('The grenade did not burst');
+    const at = landing.at;
+    // Stand 3 blue players there, near and far, and throw again.
+    let g = place(newGame(), 'blue-medic', at.x + 1, at.z);
     g = place(g, 'blue-squadLeader', at.x + 4, at.z);
     g = place(g, 'blue-supportGunner', at.x + 8, at.z);
-    const done = play(g, {}, 3);
+    const thrown = update(g, { ...idle, throwGrenade: true }, frame, noStray);
+    expect(fighter(thrown.state, playerId).load.grenades).toBe(2);
+    const done = play(thrown.state, {}, 3);
     expect(done.events.some((e) => e.kind === 'burst')).toBe(true);
     expect(fighter(done.state, 'blue-medic').status.health).toBe(65);
     expect(fighter(done.state, 'blue-squadLeader').status.health).toBe(75);
