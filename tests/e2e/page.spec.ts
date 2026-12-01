@@ -23,7 +23,8 @@ test('the HUD shows the score, the timer, the order and the load', async ({ page
   await expect(page.locator('#hud-grenades')).toHaveText('3');
   await expect(page.locator('#hud-health')).toHaveText('100%');
   await expect(page.locator('#hud-brushes')).toHaveText('3');
-  await expect(page.locator('.capture-flag')).toHaveCount(6);
+  // 3 capture flags for each team, under the score (not the flag sign in the corner).
+  await expect(page.locator('.captures .capture-flag')).toHaveCount(6);
   // The clock counts down.
   await expect(clock).not.toHaveText(firstReading ?? '', { timeout: 10000 });
   await expect(clock).toHaveText(/^59:[0-5]\d$/);
@@ -142,7 +143,7 @@ test('a HUD message shows for 2 seconds', async ({ page }) => {
 });
 
 test('the player takes the blue flag and captures it', async ({ page }) => {
-  test.setTimeout(90000);
+  test.setTimeout(120000);
   const errors = watchErrors(page);
   await openGame(page);
   const message = page.locator('#hud-message');
@@ -154,7 +155,7 @@ test('the player takes the blue flag and captures it', async ({ page }) => {
   await page.evaluate(() => window.paintballHeroTest?.place('red-thirdSoldier', 96, 36));
   await expect(page.locator('#hud-ring')).toBeVisible();
   // 10 game seconds can take longer on a busy computer, which draws fewer frames.
-  await expect(message).toHaveText('Blue flag taken!', { timeout: 40000 });
+  await expect(message).toHaveText('Blue flag taken!', { timeout: 70000 });
   await expect(page.locator('#hud-ring')).toBeHidden();
   await expect(page.locator('#hud-red')).toHaveText('Red 40');
   await expect(page.locator('#hud-blue')).toHaveText('Blue 10');

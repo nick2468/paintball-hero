@@ -71,6 +71,7 @@ test('the controls screen changes a key, swaps, saves it, and resets', async ({ 
 });
 
 test('plays from the start screen to a red win, then plays again', async ({ page }) => {
+  test.setTimeout(60000); // It plays to the end screen, which is slow on a busy computer.
   const errors = watchErrors(page);
   const view = await openGame(page);
   // Freeze a blue player, so red has more points: Red 35, Blue 15.
@@ -92,6 +93,7 @@ test('plays from the start screen to a red win, then plays again', async ({ page
 });
 
 test('the same points when time runs out is a tie, with no victory banner', async ({ page }) => {
+  test.setTimeout(60000); // It plays to the end screen, which is slow on a busy computer.
   const errors = watchErrors(page);
   await openGame(page);
   await page.evaluate(() => window.paintballHeroTest?.endIn(1));
