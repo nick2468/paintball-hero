@@ -146,6 +146,9 @@ test('the player takes the blue flag and captures it', async ({ page }) => {
   const errors = watchErrors(page);
   await openGame(page);
   const message = page.locator('#hud-message');
+  // The flag sign in the top right is grey and empty without a flag.
+  const flagSign = page.locator('#hud-flag');
+  await expect(flagSign).not.toHaveClass(/won/);
 
   // Stand in the blue flag circle. The ring fills up for 10 seconds.
   await page.evaluate(() => window.paintballHeroTest?.place('red-thirdSoldier', 96, 36));
@@ -155,11 +158,15 @@ test('the player takes the blue flag and captures it', async ({ page }) => {
   await expect(page.locator('#hud-ring')).toBeHidden();
   await expect(page.locator('#hud-red')).toHaveText('Red 40');
   await expect(page.locator('#hud-blue')).toHaveText('Blue 10');
+  // Now the flag sign is filled in blue.
+  await expect(flagSign).toHaveClass(/won/);
+  await expect(flagSign).toHaveClass(/blue/);
 
   // Carry it into the red flag circle: a capture.
   await page.evaluate(() => window.paintballHeroTest?.place('red-thirdSoldier', 23, 35));
   await expect(message).toHaveText('Red captures!');
   await expect(page.locator('#hud-captures-red .capture-flag.won')).toHaveCount(1);
+  await expect(flagSign).not.toHaveClass(/won/);
   await expect(page.locator('#hud-red')).toHaveText('Red 40');
   expect(errors).toEqual([]);
 });

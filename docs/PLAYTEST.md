@@ -27,6 +27,8 @@ These were saved from earlier phases.
     obstacles. AI players crouch behind cover when they are shot at.
   - 3 times more ammo: load and ammo box 150, ammo soldier 45, support gunner 90.
   - Characters should look like they are running.
+  - A sign in the top right: a grey flag, which fills in blue while James carries the
+    blue flag.
 - Bugs found:
   - AI players sometimes climbed a tower ladder by accident and then got stuck on the
     platform. Fixed: paths keep away from ladder feet, and an AI player on a tower

@@ -391,6 +391,7 @@ a red-sleeved arm.
 | Load circle | Bottom left | A circle split into 4 parts by a cross: grenades (top left), ammo (top right), health (bottom left), brushes (bottom right). Each part shows its number and a small label. |
 | Aiming dot | Centre | A small white dot with a dark edge |
 | Order | Top left | The squad leader's latest order: "Squad leader: Attack!" or "Squad leader: Defend!" |
+| Flag sign | Top right | A flag picture: grey and empty, or filled in the flag's colour while the player carries a flag (James, play test) |
 | Messages | Centre, above the aiming dot | Short messages for 2 seconds, such as "Flag picked up!" |
 
 ### 10.2 Progress rings

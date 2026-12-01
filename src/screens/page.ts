@@ -32,3 +32,10 @@ export function overlay(id: string): Overlay {
 export function onClick(id: string, run: () => void): void {
   byId<HTMLButtonElement>(id).addEventListener('click', run);
 }
+
+/** Shows lines of text in an element, with a line break between each. */
+export function showLines(element: HTMLElement, lines: readonly string[]): void {
+  element.replaceChildren(
+    ...lines.flatMap((line, i) => (i === 0 ? [line] : [document.createElement('br'), line])),
+  );
+}

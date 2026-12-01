@@ -444,6 +444,8 @@ Add anything here that the questions did not ask about.
 >   you can hide behind low things, and you are harder to hit. AI players crouch
 >   behind cover when they are shot at.
 > - Characters look like they are running when they move.
+> - A flag sign in the top right corner: a grey flag, which turns blue when you have
+>   the flag.
 
 **The look**
 

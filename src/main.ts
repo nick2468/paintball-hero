@@ -25,6 +25,7 @@ import {
   respawn,
   update,
 } from './game';
+import { carriedFlag } from './flags';
 import { startControls } from './input';
 import { browserKeyStore, hintLines, loadKeys, resetKeys, saveKeys, type KeyTable } from './keys';
 import { secondsLeft, type Winner } from './points';
@@ -32,7 +33,7 @@ import { makeControlsScreen } from './screens/controls';
 import { makeFrozenScreen } from './screens/frozen';
 import { makeHud } from './screens/hud';
 import { makeEndScreen, makePauseScreen, makeStartScreen } from './screens/menus';
-import { byId, type Overlay } from './screens/page';
+import { byId, type Overlay, showLines } from './screens/page';
 import { progressRing } from './progress';
 import { placeCamera } from './camera';
 import { teamColours } from './settings';
@@ -105,13 +106,7 @@ function handle(result: { state: GameState; events: GameEvent[] }): void {
   });
 }
 
-function showHint(): void {
-  hint.replaceChildren(
-    ...hintLines(keys).flatMap((line, i) =>
-      i === 0 ? [line] : [document.createElement('br'), line],
-    ),
-  );
-}
+const showHint = () => showLines(hint, hintLines(keys));
 showHint();
 
 function useKeys(table: KeyTable): void {
@@ -287,6 +282,7 @@ view.start((seconds) => {
     health: me.status.health,
     order: game.ai.orders.order[you.team],
     progress: progressRing(game, me),
+    carrying: carriedFlag(game.flags, you.id),
   });
   hint.hidden = mode !== 'playing' || controls.locked() || me.status.frozen;
   hudElement.hidden = mode === 'start' || mode === 'ended';
