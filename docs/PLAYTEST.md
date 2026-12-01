@@ -19,7 +19,7 @@ These were saved from earlier phases.
 
 ## Game 1
 
-- Result:
+- Result: red won easily, with 3 captures.
 - What James wants changed:
   - Characters went through each other. Now everyone is solid, frozen characters too.
   - More bushes: 2 near each end of the bridge and 2 near each flag.
@@ -29,6 +29,7 @@ These were saved from earlier phases.
   - Characters should look like they are running.
   - A sign in the top right: a grey flag, which fills in blue while James carries the
     blue flag.
+  - The AI was too easy. Better AI aim: extra spread 2 degrees (was 4).
 - Bugs found:
   - AI players sometimes climbed a tower ladder by accident and then got stuck on the
     platform. Fixed: paths keep away from ladder feet, and an AI player on a tower

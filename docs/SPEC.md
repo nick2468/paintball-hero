@@ -466,7 +466,8 @@ Show a ring around the aiming dot that fills up while:
 - An AI player can see an enemy who is within 15 steps (James's ruling, phase 9), in front of them (in a 120
   degree view), not hidden in a bush, and not behind an obstacle.
 - When an AI player sees an enemy, they turn to face them and shoot.
-- AI aim is not perfect. Add 4 degrees of extra spread to every AI shot.
+- AI aim is not perfect. Add 2 degrees of extra spread to every AI shot (James, play
+  test: it was 4, and the AI was too easy).
 - AI players throw a grenade when 3 or more enemies stand within 5 steps of one
   another, 8 to 15 steps away. They wait at least 20 seconds between throws.
 
@@ -622,7 +623,7 @@ them after he plays the game.
 | Medic heal time and reach | 3 seconds, 2 steps | Starting value |
 | AI order check | Every 5 seconds | Starting value |
 | AI sight distance and view | 15 steps (James's ruling), 120 degrees | Starting value |
-| AI extra spread | 4 degrees | Starting value |
+| AI extra spread | 2 degrees | James (was 4) |
 | AI frozen wait | 20 seconds | Starting value |
 | AI path grid square | 0.5 steps | Starting value |
 | AI path refresh | Every 1.5 seconds | Starting value |

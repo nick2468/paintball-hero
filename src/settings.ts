@@ -230,7 +230,7 @@ export const ai = {
   orderCheckSeconds: 5,
   sightDistanceSteps: 15, // James's ruling (phase 9). Was 40.
   viewDegrees: 120,
-  extraSpreadDegrees: 4,
+  extraSpreadDegrees: 2, // James, play test: was 4, the AI was too easy
   frozenWaitSeconds: 20,
   /** AI players go for a dropped flag they see this close (SPEC 11.2). */
   droppedFlagNoticeSteps: 10,
