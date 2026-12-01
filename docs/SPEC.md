@@ -643,6 +643,7 @@ them after he plays the game.
 | Light graphics: shadow detail | 1024 pixels across | Starting value (17.3) |
 | Light graphics: most screen sharpness | 1.5 times | Starting value (17.3) |
 | Touch aim: turn for each point dragged | The same as the mouse, 0.0025 | Starting value (17.2) |
+| Offline: how long to wait for the network | 3 seconds | Starting value (17.4) |
 
 ## 15. Open questions
 
@@ -737,6 +738,13 @@ is still the web game, in Safari. It is not the app version in section 16.
   opened the game, it keeps a copy, so the game plays with no internet.
   - Try the network first, and use the saved copy when there is no network. Then a new
     version shows as soon as the iPad is online.
+  - Use the saved copy too when the network is slow or answers with something that is
+    not the game, such as a Wi-Fi sign-in page at a school or a cafe:
+    - If the network has not answered within 3 seconds, use the saved copy.
+    - Use a network answer only if it is a success (status 200), comes from the game's
+      own site, and was not sent somewhere else (redirected). Otherwise use the saved
+      copy.
+  - Save every game file the first time it loads, so one visit online is enough.
   - Register it only in the built game, not on the dev server, so tests are not
     affected.
 

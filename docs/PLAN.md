@@ -242,7 +242,8 @@ address (SPEC 17). Before you start, ask James where he wants the touch buttons 
       finds, and tune the light graphics if needed.
 - [ ] After Dad merges, James checks the home screen icon and offline play from the
       GitHub Pages address. These need the real web address (SPEC 17.5).
-- [ ] Update `README.md`: how to add the game to the iPad home screen.
+- [ ] Update `README.md`: how to add the game to the iPad home screen, open it once
+      from the icon while online, and play it offline (Airplane Mode is safest).
 
 Test: unit tests for the move stick (a drag to keys) and for choosing touch controls.
 A browser test with a touch screen (Playwright `hasTouch`) moves, aims and shoots with
