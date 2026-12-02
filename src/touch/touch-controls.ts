@@ -94,9 +94,9 @@ function startTouchControls(controls: Controls): TouchControls {
       if (hasFinger('aim')) return;
       finger = { kind: 'aim', lastX: event.clientX, lastY: event.clientY };
     }
+    // A finger's moves keep coming to the controls, even if it slides off a button: the
+    // browser sends a touch's moves to where it touched down.
     fingers.set(event.pointerId, finger);
-    // Keep getting this finger's moves, even if it slides off where it started.
-    layer.setPointerCapture?.(event.pointerId);
   });
 
   layer.addEventListener('pointermove', (event) => {

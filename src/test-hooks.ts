@@ -7,12 +7,14 @@ import { isHidden } from './hiding';
 import { game } from './settings';
 
 export interface TestHooks {
-  /** Each character's id, team, position, health, frozen state, and if a bush hides them. */
+  /** Each character's id, team, position, facing, health, frozen state, and if a bush hides them. */
   characters(): {
     id: string;
     team: TeamName;
     x: number;
     z: number;
+    /** Which way they face: 0 is north. */
+    yaw: number;
     health: number;
     frozen: boolean;
     hidden: boolean;
@@ -54,6 +56,7 @@ export function addTestHooks(
         team: f.info.team,
         x: f.mover.position.x,
         z: f.mover.position.z,
+        yaw: f.yaw,
         health: f.status.health,
         frozen: f.status.frozen,
         hidden: isHidden(f.mover.position, f.gaveAwayIn),
