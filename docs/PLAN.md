@@ -252,4 +252,4 @@ check on the real iPad, because no test browser is an old iPad.
 
 - [x] All checks pass.
 - [x] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] Pull request opened.
