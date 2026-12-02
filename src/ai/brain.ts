@@ -9,7 +9,7 @@ import { carriedFlag, type Flags } from '../flags';
 import { distance, type Point, radians } from '../geometry';
 import { isHidden } from '../hiding';
 import type { Order } from '../points';
-import { yawTowards } from '../movement';
+import { keysFor, yawTowards } from '../movement';
 import {
   ai,
   givers,
@@ -21,7 +21,6 @@ import { goalFor, type Member, patientOf, type Reason } from './jobs';
 import { findPath } from './paths';
 import { canSee } from './sight';
 import {
-  keysFor,
   lowCoverNear,
   sidestep,
   standStill,

@@ -186,6 +186,25 @@ export const graphics = {
   shadowMapSizePixels: 4096,
   /** The most screen sharpness (pixel ratio). Infinity means the screen's own. */
   mostPixelRatio: Infinity,
+  /** Light graphics on a touch screen, such as the iPad (SPEC 17.3). Starting values. */
+  lightShadowMapSizePixels: 1024,
+  lightMostPixelRatio: 1.5,
+} as const;
+
+/** Touch controls on an iPad (SPEC 17.2). Starting values. */
+export const touch = {
+  /** How far the view turns for each point a finger drags: the same as the mouse. */
+  turnRadiansPerPoint: 0.0025,
+  /** How far the thumb drags the move stick from where it touched down, at the most. */
+  stickReachPoints: 60,
+  /** A drag shorter than this part of the reach does not move, so a resting thumb is still. */
+  stickDeadZone: 0.3,
+} as const;
+
+/** Playing with no internet (SPEC 17.4). A starting value. */
+export const offline = {
+  /** If the network has not answered within this time, use the saved copy of the game. */
+  networkWaitSeconds: 3,
 } as const;
 
 /** The mouse (SPEC 12.1). A starting value: how far the view turns for each pixel. */

@@ -2,6 +2,8 @@
 // Keys come from the player's key table (src/keys.ts), which they can change. The mouse turns the view while it is
 // locked to the game, and the left mouse button shoots, the same as the shoot key.
 // Click the game to lock the mouse. Esc unlocks it.
+// The touch controls (src/touch/touch-controls.ts) press actions and turn the view through
+// the same functions, so the game cannot tell a tap from a key.
 
 import { radians } from './geometry';
 import type { KeyTable } from './keys';
@@ -31,12 +33,27 @@ export interface Controls {
   clear(): void;
   /** Turns the view to face this way, for example at the start of a new game. */
   face(yaw: number): void;
+  /** Presses an action down, like a key. seconds is the time of the press, for double presses. */
+  press(action: Action, seconds: number): void;
+  /** Lets go of an action, like letting go of a key. */
+  release(action: Action): void;
+  /** Turns the view by a drag: across turns left and right, and up and down looks up and down. */
+  turn(across: number, down: number, radiansPerUnit: number): void;
 }
 
 /** The left mouse button's number in mouse events. */
 const leftButton = 0;
 
-export function startControls(target: HTMLElement, startYaw: number, keys: KeyTable): Controls {
+/**
+ * Starts reading the keys and the mouse. With pointerLock false (touch controls), the
+ * mouse is never locked to the game.
+ */
+export function startControls(
+  target: HTMLElement,
+  startYaw: number,
+  keys: KeyTable,
+  pointerLock = true,
+): Controls {
   const actionForKey = new Map<string, Action>();
   const setKeys = (table: KeyTable) => {
     actionForKey.clear();
@@ -50,24 +67,33 @@ export function startControls(target: HTMLElement, startYaw: number, keys: KeyTa
   const look = { yaw: startYaw, pitch: 0 };
   const mostPitch = radians(mouse.mostLookUpDownDegrees);
 
-  window.addEventListener('keydown', (event) => {
-    const action = actionForKey.get(event.code);
-    if (!action) return;
+  const press = (action: Action, now: number) => {
     heldActions.add(action);
-    event.preventDefault(); // Stops Space from scrolling the page.
-    if (event.repeat) return; // A key held down repeats. That is not a new press.
     presses.add(action);
-    const now = event.timeStamp / 1000;
     if (now - (lastPressAt.get(action) ?? -Infinity) <= givers.askDoublePressSeconds) {
       doublePresses.add(action);
       lastPressAt.delete(action); // A third press starts a new pair.
     } else {
       lastPressAt.set(action, now);
     }
+  };
+  const release = (action: Action) => heldActions.delete(action);
+  const turn = (across: number, down: number, radiansPerUnit: number) => {
+    look.yaw -= across * radiansPerUnit;
+    look.pitch -= down * radiansPerUnit;
+    look.pitch = Math.min(Math.max(look.pitch, -mostPitch), mostPitch);
+  };
+
+  window.addEventListener('keydown', (event) => {
+    const action = actionForKey.get(event.code);
+    if (!action) return;
+    event.preventDefault(); // Stops Space from scrolling the page.
+    if (event.repeat) return; // A key held down repeats. That is not a new press.
+    press(action, event.timeStamp / 1000);
   });
   window.addEventListener('keyup', (event) => {
     const action = actionForKey.get(event.code);
-    if (action) heldActions.delete(action);
+    if (action) release(action);
   });
   // Let go of every key when the window loses focus, so the player does not keep walking.
   window.addEventListener('blur', () => {
@@ -78,7 +104,9 @@ export function startControls(target: HTMLElement, startYaw: number, keys: KeyTa
   const locked = () => document.pointerLockElement === target;
   // The browser may refuse to lock the mouse (for example, too soon after Esc). That is fine:
   // the player can click again.
+  // Some browsers, such as Safari on an iPad, have no pointer lock at all.
   const requestLock = () => {
+    if (!pointerLock || !('requestPointerLock' in target)) return;
     Promise.resolve(target.requestPointerLock()).catch(() => undefined);
   };
   let mouseShooting = false;
@@ -95,10 +123,7 @@ export function startControls(target: HTMLElement, startYaw: number, keys: KeyTa
     if (!locked()) mouseShooting = false;
   });
   document.addEventListener('mousemove', (event) => {
-    if (!locked()) return;
-    look.yaw -= event.movementX * mouse.turnRadiansPerPixel;
-    look.pitch -= event.movementY * mouse.turnRadiansPerPixel;
-    look.pitch = Math.min(Math.max(look.pitch, -mostPitch), mostPitch);
+    if (locked()) turn(event.movementX, event.movementY, mouse.turnRadiansPerPixel);
   });
 
   return {
@@ -124,5 +149,8 @@ export function startControls(target: HTMLElement, startYaw: number, keys: KeyTa
       look.yaw = yaw;
       look.pitch = 0;
     },
+    press,
+    release,
+    turn,
   };
 }

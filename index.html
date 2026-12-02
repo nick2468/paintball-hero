@@ -2,7 +2,10 @@
 <html lang="en-AU">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
     <title>Paintball Hero</title>
   </head>
   <body>
@@ -44,6 +47,21 @@
         <div class="quarter"><b id="hud-brushes"></b><span>brushes</span></div>
       </div>
     </div>
+    <!-- Touch controls for an iPad (SPEC 17.2). Shown only on a touch screen, while playing. -->
+    <div id="touch" class="touch" hidden>
+      <div id="touch-stick" class="touch-stick" hidden>
+        <div id="touch-knob" class="touch-knob"></div>
+      </div>
+      <button class="touch-pause" type="button" data-action="pause" aria-label="Pause">II</button>
+      <div class="touch-buttons">
+        <button type="button" data-action="throwGrenade">Grenade</button>
+        <button type="button" data-action="useBrush">Brush</button>
+        <button type="button" data-action="crouch">Crouch</button>
+        <button type="button" data-action="jump">Jump</button>
+        <button type="button" data-action="askGiver">Ask</button>
+        <button class="touch-shoot" type="button" data-action="shoot">Shoot</button>
+      </div>
+    </div>
     <!-- The hint is made from the current keys in src/keys.ts. -->
     <p id="hint" class="hint" hidden></p>
     <div id="frozen" class="overlay" hidden>
@@ -57,6 +75,7 @@
     <div id="start" class="overlay start">
       <div class="panel">
         <h1>Paintball Hero</h1>
+        <p id="start-touch-hint" hidden>Tap Play to start</p>
         <button id="start-play" type="button">Play</button>
         <button id="start-controls" type="button">Controls</button>
         <label class="switch"><input id="start-sound" type="checkbox" checked /> Sound on</label>

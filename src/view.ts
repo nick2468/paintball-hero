@@ -12,14 +12,14 @@ const shadowReach = 80; // Half the size of the area that gets shadows.
 const fieldOfViewDegrees = 70;
 
 /** Adds sky light and sunlight from high in the north-west (SPEC 13.1). */
-function addLights(scene: THREE.Scene, centre: THREE.Vector3): void {
+function addLights(scene: THREE.Scene, centre: THREE.Vector3, shadowSize: number): void {
   scene.add(new THREE.HemisphereLight(palette.skyLight, palette.groundLight, 1.2));
   const sun = new THREE.DirectionalLight(palette.sunlight, 2.4);
   // North is towards smaller z, and west is towards smaller x.
   sun.position.set(centre.x - sunDistance, sunHeight, centre.z - sunDistance);
   sun.target.position.copy(centre);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(graphics.shadowMapSizePixels, graphics.shadowMapSizePixels);
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
   const cam = sun.shadow.camera;
   cam.left = -shadowReach;
   cam.right = shadowReach;
@@ -45,10 +45,14 @@ export interface View {
 /** The longest time one frame may cover, so a slow frame does not make things jump. */
 const longestFrameSeconds = 0.1;
 
-/** Makes the 3D view inside the given element. */
-export function createView(container: HTMLElement): View {
+/**
+ * Makes the 3D view inside the given element. Light graphics (on a touch screen, SPEC 17.3)
+ * draw smaller shadows and a less sharp picture, so an iPad keeps up.
+ */
+export function createView(container: HTMLElement, light = false): View {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, graphics.mostPixelRatio));
+  const mostPixelRatio = light ? graphics.lightMostPixelRatio : graphics.mostPixelRatio;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mostPixelRatio));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   container.appendChild(renderer.domElement);
@@ -56,7 +60,11 @@ export function createView(container: HTMLElement): View {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(palette.sky);
   const centre = new THREE.Vector3(field.lengthSteps / 2, 0, field.widthSteps / 2);
-  addLights(scene, centre);
+  addLights(
+    scene,
+    centre,
+    light ? graphics.lightShadowMapSizePixels : graphics.shadowMapSizePixels,
+  );
   scene.add(buildField());
 
   const camera = new THREE.PerspectiveCamera(fieldOfViewDegrees, 1, 0.05, 1000);

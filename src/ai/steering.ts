@@ -12,12 +12,10 @@ import {
   towers,
 } from '../field/layout';
 import { distance, type Point, rectOverlapsCircle } from '../geometry';
-import { facing, yawTowards } from '../movement';
+import { yawTowards } from '../movement';
 import { ai, body } from '../settings';
 import { ladderFootNear, onTowerArea } from './paths';
 
-/** How far a direction must point forward or sideways before the AI presses that key. */
-const keyThreshold = 0.38;
 /** Moving less than this in one frame counts as standing still, in steps. */
 const barelyMoved = 0.01;
 
@@ -34,24 +32,6 @@ export const standStill: Omit<PlayerInput, 'yaw' | 'pitch'> = {
   ask: false,
   crouch: false,
 };
-
-/** Turns a direction on the ground into the movement keys, for a character facing yaw. */
-export function keysFor(
-  direction: Point | null,
-  yaw: number,
-): Pick<PlayerInput, 'forward' | 'back' | 'left' | 'right'> {
-  if (!direction) return { forward: false, back: false, left: false, right: false };
-  const ahead = facing(yaw);
-  const right = { x: -ahead.z, z: ahead.x };
-  const forwards = direction.x * ahead.x + direction.z * ahead.z;
-  const sideways = direction.x * right.x + direction.z * right.z;
-  return {
-    forward: forwards > keyThreshold,
-    back: forwards < -keyThreshold,
-    right: sideways > keyThreshold,
-    left: sideways < -keyThreshold,
-  };
-}
 
 /** The direction from one spot to another, 1 step long. */
 export function towards(from: Point, to: Point): Point {
