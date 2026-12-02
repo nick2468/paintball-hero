@@ -39,10 +39,15 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
    >
    > Change while play-testing phase 9: the player loses only 2% per hit, because they
    > got frozen too easily. The AI players still lose 10%.
+   >
+   > Change after version 1 (2 December 2026): the AI players on both teams now lose
+   > only 2% per hit too, the same as the player.
 
 4. How many hits can you take before you are out?
 
    > Once you are down to 0% (10 hits), you are out. (The player: 50 hits.)
+   >
+   > Change after version 1: everyone takes 50 hits, the player and all AI players.
 
 5. When you are out, what happens? (For example: go back to your base, wait a few
    seconds, or lose a life.)
@@ -125,6 +130,12 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
     > Each team has: 1 squad leader, 3 soldiers, 1 medic and 1 support gunner. The
     > support gunner can give you twice as much ammo as a soldier can: a soldier
     > gives you 15 paintballs, and a support gunner gives you 30.
+    >
+    > Change after version 1 (2 December 2026): each team has 16 players. Red has 1
+    > real player and 15 AI players. Blue has 16 AI players.
+    >
+    > Each team has: 1 squad leader, 9 soldiers, 2 medics and 4 support gunners. You
+    > are one of the 9 soldiers.
 
 16. Some teams can be your **allies** (they help you), **independent** (they play for
     themselves) or **against you**. How does each kind of team act?
@@ -151,6 +162,10 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
 
     > There are 3 soldiers, and you are one of them. One of the other soldiers can
     > give you grenades, and the other one can give you ammo.
+    >
+    > Change after version 1: there are 9 soldiers. Soldiers do not give items any
+    > more. You get grenades from the grenade box at your flag, and ammo from a
+    > support gunner or the ammo box.
 
 20. What can the medic do that the others cannot?
 
@@ -198,6 +213,10 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
     > You can carry only 3 grenades. When you have 0 left, you can go to the soldier
     > who gives grenades to refill.
     >
+    > Change after version 1: there is 1 grenade box next to each team's flag. It
+    > fills you up to 3 grenades, any time, like the ammo box. Soldiers do not give
+    > grenades any more.
+    >
     > When a grenade lands, it goes off 3 seconds later. When it goes off:
     >
     > - If you are standing on top of it or right next to it (0 to 3 steps away),
@@ -213,6 +232,9 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
     > You can go back to the ammo box at your base at any time. It fills your paint
     > right up. You can carry up to 50 paintballs. Or you can go to the
     > soldier who gives ammo, if he is available.
+    >
+    > Change after version 1: soldiers do not give ammo any more. The 4 support
+    > gunners give ammo, and the ammo box at your base still fills you up.
     >
     > If a character who gives items is frozen, you cannot get items from them while
     > they are frozen. This is the same for every character who gives items.
@@ -450,6 +472,21 @@ Add anything here that the questions did not ask about.
 > - A grenade bursts as soon as it hits the ground, not 3 seconds later.
 > - The AI players attack together: they meet at their end of the bridge and go for
 >   the flag as a group.
+
+**Changes after version 1 (2 December 2026)**
+
+> - Bigger teams: 16 players on each side (see question 15).
+> - Soldiers do not give items. Grenades come from a grenade box at each flag (see
+>   question 26). Ammo comes from the support gunners and the ammo box (see
+>   question 27).
+> - Everyone, the player and all AI players, freezes after 50 hits (see question 4).
+> - The AI players can see 25 steps away (it was 15).
+> - Things fall slower: paintballs drop less, and jumps go higher. Start at half
+>   the gravity, and James tunes it in a play test.
+> - The blue team attacks more. It goes for the red flag more often, so red has to
+>   defend too.
+> - A best-score record: the game remembers the most points red has had at the end
+>   of a game, and shows it.
 
 **The look**
 
