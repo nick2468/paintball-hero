@@ -2,6 +2,9 @@ import { defineConfig } from 'vitest/config';
 
 // One config for the dev server, the build and the unit tests.
 export default defineConfig({
+  // Load the game's files from beside index.html, not from the top of the web site. Then
+  // the built game works in a sub-folder, such as GitHub Pages at /paintball-hero/.
+  base: './',
   server: {
     // The game has its own port. 5173 is Vite's default, and other projects on the same
     // computer often use it already.
