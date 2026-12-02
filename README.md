@@ -35,8 +35,8 @@ The full rules are in [docs/GAME-RULES.md](docs/GAME-RULES.md).
 
 ## Play it online
 
-Once Dad turns on GitHub Pages, the game is at
-<https://nick2468.github.io/paintball-hero/>. Every merge into `main` updates it.
+The game is at <https://nick2468.github.io/paintball-hero/>. Every merge into `main`
+updates it.
 
 ### On an iPad
 
