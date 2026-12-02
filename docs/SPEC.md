@@ -668,6 +668,15 @@ with a comment that points to this list.
 **For Dad (technical):** none. Dad answered them on 30 November 2026. The answers
 are in `AGENTS.md`, section 4 ("Technology").
 
+**Answered by Dad after phase 12 (2 December 2026):**
+1. Vite warns that `configLoader: 'native'` will need file extensions on imports. Leave
+   it. The warning is about a future Vite version, and the build works today.
+2. `src/settings.ts` is over 300 lines. Keep it as one file. The "one settings file" rule
+   matters more than the file size rule, and the file holds values, not logic.
+3. Do not add `@types/node`. The game and the build scripts share one type setup, and
+   Node's types would let code that only runs on a computer slip into the game.
+4. Keep the `?touch` switch in the shipped game. It is harmless, and the tests use it.
+
 ## 16. Ideas for later versions
 
 James cut these from version 1. Do not build them now.
