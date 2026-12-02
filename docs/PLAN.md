@@ -253,3 +253,58 @@ check on the real iPad, because no test browser is an old iPad.
 - [x] All checks pass.
 - [x] Reuse and duplication review done.
 - [x] Pull request opened.
+
+## Phase 13 - Bigger teams and the grenade box
+
+Goal: 16 players on each side, and the grenade box, with the game still fast enough on
+the iPad (SPEC 18.1 to 18.3). Before you start, ask James questions 9, 10, 12, 13 and
+14 in SPEC section 15, and write his answers in the spec.
+
+- [ ] Speed test first (18.1): put 16 characters on each team, with the AI playing.
+      Measure with `?fps` on the Mac and on the iPad over the home Wi-Fi. Write the
+      numbers in the pull request.
+- [ ] If the iPad is below 30 frames a second, make it faster without changing how the
+      game plays (18.1). If it is still below 30, stop and ask Dad.
+- [ ] The new teams: 1 squad leader, 9 soldiers, 2 medics, 4 support gunners. Soldiers
+      give nothing. Start positions around the spawn point (18.2).
+- [ ] AI jobs for more players: soldiers who attack under Defend, and the 2 medics
+      (18.2).
+- [ ] The grenade box: the model, filling up to 3 grenades, and AI players using it
+      (18.3).
+- [ ] The victory dance fits 16 red characters (18.2).
+- [ ] Update `README.md`: the team size, and where grenades come from.
+
+Test: unit tests for the team counts (1, 9, 2, 4 on each team), no soldier giving items,
+the grenade box (fills up to 3, only within reach, never over 3) and the Defend jobs. A
+browser test checks that 32 characters draw. The 60-second AI browser test passes with
+32 characters. All earlier tests still pass.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 14 - James's tuning and the best score
+
+Goal: the rest of James's changes after version 1 (SPEC 18.4 to 18.8), then a play test.
+Before you start, ask James questions 8, 11 and 15 in SPEC section 15, and write his
+answers in the spec. Check that Dad has answered his question 5.
+
+- [ ] Every character loses 2% per paintball hit (18.4).
+- [ ] AI sight of 25 steps (18.5).
+- [ ] Half gravity, and the jump height as its own value (18.6).
+- [ ] Blue attacks more (18.7).
+- [ ] The best score: saved, shown on the start and end screens, and "New best score!"
+      (18.8).
+- [ ] James plays at least 2 full games on the Mac and 1 on the iPad. He tunes the
+      gravity and the jump height in `src/settings.ts`. Write down what he finds in
+      `docs/PLAYTEST.md`.
+- [ ] Update `README.md`: the best score.
+
+Test: unit tests for the hit loss (50 hits freeze any character), AI sight at 25 steps,
+the jump height at the new gravity (and no jump over a bush), blue's order rule, and
+saving and loading the best score. A browser test plays to the end screen and checks the
+best score. All earlier tests still pass.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
