@@ -70,5 +70,8 @@ These were saved from earlier phases.
 - The touch controls work. James says they feel good: no changes.
 - The frame rate was about 35 frames a second, with the light graphics. The goal is at
   least 30, so the light graphics stay as they are.
-- Still to check after Dad merges: the home screen icon and offline play, from the
-  GitHub Pages address.
+- After Dad merged, James checked from the GitHub Pages address. The home screen icon
+  works. Offline play failed at first, because the icon had never been opened while
+  online: Safari's saved copy is not shared with the icon. After opening the icon
+  online, waiting, and closing it fully, the game plays in Airplane Mode. The README
+  steps now say this.
