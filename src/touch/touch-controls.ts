@@ -76,10 +76,10 @@ function startTouchControls(controls: Controls): TouchControls {
 
   layer.addEventListener('pointerdown', (event) => {
     event.preventDefault();
-    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-action]');
+    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-touch]');
     let finger: Finger;
     if (button) {
-      const action = button.dataset.action as Action;
+      const action = button.dataset.touch as Action;
       controls.press(action, event.timeStamp / 1000);
       button.classList.add('down');
       finger = { kind: 'button', action, button };

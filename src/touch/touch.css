@@ -89,19 +89,19 @@ body.touch-screen #pause-controls {
   height: 68px;
 }
 
-.touch-buttons [data-action='throwGrenade'] {
+.touch-buttons [data-touch='throwGrenade'] {
   grid-area: grenade;
 }
-.touch-buttons [data-action='useBrush'] {
+.touch-buttons [data-touch='useBrush'] {
   grid-area: brush;
 }
-.touch-buttons [data-action='crouch'] {
+.touch-buttons [data-touch='crouch'] {
   grid-area: crouch;
 }
-.touch-buttons [data-action='jump'] {
+.touch-buttons [data-touch='jump'] {
   grid-area: jump;
 }
-.touch-buttons [data-action='askGiver'] {
+.touch-buttons [data-touch='askGiver'] {
   grid-area: ask;
 }
 

@@ -64,7 +64,7 @@ test('the touch controls move, aim and shoot, with 2 fingers at once', async ({ 
   await expect(page.locator('#touch-stick')).toBeHidden();
 
   // Holding Shoot fires paintballs.
-  const shoot = '[data-action="shoot"]';
+  const shoot = '[data-touch="shoot"]';
   await finger(page, shoot, 'pointerdown', 3, 950, 700);
   await expect(page.locator('#view')).not.toHaveAttribute(
     'data-player-paintballs',
@@ -73,7 +73,7 @@ test('the touch controls move, aim and shoot, with 2 fingers at once', async ({ 
   await finger(page, shoot, 'pointerup', 3, 950, 700);
 
   // The pause button pauses, and a tap on Resume plays on.
-  await page.locator('[data-action="pause"]').tap();
+  await page.locator('[data-touch="pause"]').tap();
   await expect(page.locator('#view')).toHaveAttribute('data-mode', 'paused');
   await expect(page.locator('#touch')).toBeHidden();
   await page.getByRole('button', { name: 'Resume' }).tap();
