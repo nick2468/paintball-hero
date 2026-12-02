@@ -37,7 +37,42 @@ The full rules are in [docs/GAME-RULES.md](docs/GAME-RULES.md).
 
 Once Dad turns on GitHub Pages, the game is at
 <https://nick2468.github.io/paintball-hero/>. Every merge into `main` updates it.
-Touch controls for an iPad come in phase 12.
+
+### On an iPad
+
+On a touch screen the game has touch controls:
+
+- **Move:** put your left thumb down anywhere on the left half, and drag it.
+- **Aim:** drag a finger anywhere on the right half that is not a button.
+- **Shoot:** hold the big Shoot button in the lower right.
+- **Grenade, Brush, Crouch, Jump:** the small buttons above Shoot.
+- **Ask:** tap twice to ask a teammate for items.
+- **Pause:** the II button at the top left.
+
+To put the game on the home screen and play it with no internet:
+
+1. Open the game's address in Safari, while online.
+2. Tap Share, then "Add to Home Screen", then Add.
+3. Open the game once from the new icon while still online. It saves a copy of itself.
+4. Now it plays offline too. Airplane Mode is the safest way to be sure it is offline.
+
+When you are online again, opening the game gets the newest version.
+
+### Trying the iPad before a merge
+
+GitHub Pages only shows what is on `main`. To try new work on the iPad first, start the
+game so other devices on the home Wi-Fi can open it:
+
+```bash
+npm run dev -- --host
+```
+
+Vite prints a "Network" address, such as `http://192.168.1.20:5180`. Open it in Safari on
+the iPad. The Mac and the iPad must be on the same Wi-Fi. If the Mac asks whether to
+allow incoming connections for `node`, allow them. Add `?fps` to the end of the address to
+see the frame rate.
+
+To try the touch controls on a computer with a mouse, add `?touch` to the address.
 
 ## How to run it
 
@@ -68,6 +103,15 @@ npx playwright install chromium
 
 Run it again if a test says the browser is missing, for example after a Playwright
 update.
+
+### The home screen icon
+
+The icon is drawn in `src/offline/home-screen.ts`. After changing it, make the PNG files
+again and commit them:
+
+```bash
+npm run icons
+```
 
 ## How it is being built
 

@@ -232,17 +232,17 @@ Goal: James can play the game on his iPad, with no keyboard, from the GitHub Pag
 address (SPEC 17). Before you start, ask James where he wants the touch buttons (SPEC
 15, questions 5 to 7), and write his answers in the spec.
 
-- [ ] Touch controls: the move stick, aiming by dragging, and the buttons (17.2).
-- [ ] Taps work on every screen. The start hint suits a touch screen (17.2).
-- [ ] Light graphics on a touch screen, with the numbers in `src/settings.ts` (17.3).
-- [ ] The manifest, the home screen icon and the service worker (17.4).
-- [ ] Before the pull request, James plays on the iPad over the home Wi-Fi (SPEC 17.5):
+- [x] Touch controls: the move stick, aiming by dragging, and the buttons (17.2).
+- [x] Taps work on every screen. The start hint suits a touch screen (17.2).
+- [x] Light graphics on a touch screen, with the numbers in `src/settings.ts` (17.3).
+- [x] The manifest, the home screen icon and the service worker (17.4).
+- [x] Before the pull request, James plays on the iPad over the home Wi-Fi (SPEC 17.5):
       run `npm run dev -- --host` on the Mac, and open the Mac's address on the iPad.
       He checks the touch controls and the frame rate with `?fps`. Write down what he
       finds, and tune the light graphics if needed.
 - [ ] After Dad merges, James checks the home screen icon and offline play from the
       GitHub Pages address. These need the real web address (SPEC 17.5).
-- [ ] Update `README.md`: how to add the game to the iPad home screen, open it once
+- [x] Update `README.md`: how to add the game to the iPad home screen, open it once
       from the icon while online, and play it offline (Airplane Mode is safest).
 
 Test: unit tests for the move stick (a drag to keys) and for choosing touch controls.
@@ -250,6 +250,6 @@ A browser test with a touch screen (Playwright `hasTouch`) moves, aims and shoot
 the touch controls. All earlier tests still pass. The pull request also needs James's
 check on the real iPad, because no test browser is an old iPad.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.

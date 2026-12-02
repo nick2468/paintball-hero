@@ -2,13 +2,14 @@
 // icy look and their gun's paintballs. After a red win, the red team does the victory dance
 // at their flag instead (SPEC 10.5).
 
+import type * as THREE from 'three';
 import { showPaintOn } from '../combat/paint-view';
 import type { Fighter } from '../fighters';
 import type { TeamName } from '../field/layout';
 import { armsUp, bounce, danceSpots } from '../victory';
 import { distance, type Point } from '../geometry';
 import { showFrozenLook } from './frost';
-import type { CharacterModel } from './model';
+import { buildCharacter, type CharacterModel } from './model';
 import { showPose, strideAfter } from './pose';
 
 /** A model for every character, by id. The player's own model shows only in the dance. */
@@ -37,6 +38,20 @@ function runAndCrouch(f: Fighter, model: CharacterModel): void {
   const stride = was && running ? strideAfter(was.stride, moved) : (was?.stride ?? 0);
   strides.set(f.info.id, { at, stride });
   showPose(model, { crouching: f.crouching, stride, running });
+}
+
+/** Builds a model for every character and adds it to the scene, by character id. */
+export function addCharacters(
+  fighters: readonly Fighter[],
+  scene: THREE.Object3D,
+): Map<string, CharacterModel> {
+  const models = new Map<string, CharacterModel>();
+  for (const f of fighters) {
+    const model = buildCharacter(f.info);
+    scene.add(model.object);
+    models.set(f.info.id, model);
+  }
+  return models;
 }
 
 /** Shows the characters for this frame. With a dance, the dancing team gathers to dance. */

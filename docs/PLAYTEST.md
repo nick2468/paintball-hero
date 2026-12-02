@@ -63,3 +63,12 @@ These were saved from earlier phases.
   their current values.
 - Blue never took the red flag in 3 games. James chose to leave it for now. The other
   ideas from game 2 are still there if it needs more help later.
+
+## Phase 12: the iPad over the home Wi-Fi
+
+- James played on his iPad (SPEC 17.5), from `npm run dev -- --host` on the Mac.
+- The touch controls work. James says they feel good: no changes.
+- The frame rate was about 35 frames a second, with the light graphics. The goal is at
+  least 30, so the light graphics stay as they are.
+- Still to check after Dad merges: the home screen icon and offline play, from the
+  GitHub Pages address.

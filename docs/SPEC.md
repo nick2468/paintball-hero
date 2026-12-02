@@ -643,6 +643,8 @@ them after he plays the game.
 | Light graphics: shadow detail | 1024 pixels across | Starting value (17.3) |
 | Light graphics: most screen sharpness | 1.5 times | Starting value (17.3) |
 | Touch aim: turn for each point dragged | The same as the mouse, 0.0025 | Starting value (17.2) |
+| Touch move stick: how far the thumb drags, at the most | 60 points | Starting value (17.2) |
+| Touch move stick: a drag shorter than this part of that does not move | 0.3 | Starting value (17.2) |
 | Offline: how long to wait for the network | 3 seconds | Starting value (17.4) |
 
 ## 15. Open questions
@@ -656,12 +658,12 @@ with a comment that points to this list.
 3. Can a character use the ammo box as often as they like? The spec says yes.
 4. How long does a frozen AI player wait for a medic before it respawns? The spec uses
    20 seconds.
-5. Touch controls (17.2): where each button goes, how big they are, and what they look
-   like. The spec gives a starting layout.
-6. Touch controls: should one tap on the Ask button ask a giver, instead of two taps?
-   The spec uses one tap.
-7. Touch controls: should the iPad show the Controls button? Keys mean nothing without
-   a keyboard. The spec hides it on a touch screen.
+
+**Answered by James in phase 12:**
+5. Touch controls (17.2): James chose the starting layout, with medium buttons. He can
+   change it after he plays on the iPad.
+6. Touch controls: two taps on the Ask button ask a giver, the same as Space twice.
+7. Touch controls: hide the Controls button on a touch screen.
 
 **For Dad (technical):** none. Dad answered them on 30 November 2026. The answers
 are in `AGENTS.md`, section 4 ("Technology").
@@ -702,20 +704,22 @@ is still the web game, in Safari. It is not the app version in section 16.
   `matchMedia('(pointer: coarse)')` is true. Keep the keys and mouse working as before.
 - Use Pointer Events for touch, so one set of code handles fingers, and browser tests
   can send them. Several fingers must work at once: move and aim together.
-- The starting layout (James decides the final one, see 15):
+- The layout James chose in phase 12: the starting layout, with medium buttons (see 15):
 
 | Control | Where | What it does |
 | --- | --- | --- |
 | Move stick | Lower left. It appears where the left thumb touches down. | Drag to move, like W, A, X and D. |
 | Aim | Drag anywhere on the right half that is not a button | Turns the view, like the mouse. |
 | Shoot | Lower right, the biggest button | Hold to shoot, like F. |
-| Grenade, Brush, Crouch, Jump, Ask | Small buttons above and beside Shoot | The same as G, B, C, S and Space twice. One tap on Ask asks the giver in the aiming dot. |
+| Grenade, Brush, Crouch, Jump, Ask | Small buttons above and beside Shoot | The same as G, B, C, S and Space twice. Two taps on Ask ask the giver in the aiming dot (James). |
 | Pause | Top, next to the order | The same as P. |
 
 - The buttons must not cover the HUD. Move the load circle if the move stick needs its
   place.
 - On a touch screen, the start hint says "Tap Play to start" and shows no keys. Hide
-  the Controls button (see 15).
+  the Controls button (James, see 15).
+- Adding `?touch` to the address forces touch controls on a computer, to try them with a
+  mouse. A touch screen that also has a mouse or trackpad keeps the keys and mouse.
 - The menus, the frozen screen and the end screen already use buttons. Taps must work
   on all of them.
 - Stop the page from scrolling, zooming or selecting text while playing.
@@ -747,6 +751,9 @@ is still the web game, in Safari. It is not the app version in section 16.
   - Save every game file the first time it loads, so one visit online is enough.
   - Register it only in the built game, not on the dev server, so tests are not
     affected.
+- The icon is a red flag on the grass with a blue paint splat, drawn in
+  `src/offline/home-screen.ts`. `npm run icons` turns it into the PNG files an iPad needs,
+  in `public/icons`. Run it after changing the icon, and commit the PNG files.
 
 ### 17.5 Testing on the iPad
 

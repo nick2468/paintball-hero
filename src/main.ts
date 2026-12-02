@@ -5,9 +5,9 @@
 
 import './style.css';
 import './screens.css';
+import './touch/touch.css';
 import { showFrozenLook } from './characters/frost';
-import { buildCharacter, type CharacterModel } from './characters/model';
-import { showCharacters } from './characters/show';
+import { addCharacters, showCharacters } from './characters/show';
 import { buildViewmodel } from './characters/viewmodel';
 import { GrenadeView } from './combat/grenade-view';
 import { FlyingPaint, Splashes } from './combat/paint-view';
@@ -41,12 +41,16 @@ import { showEvents } from './show-events';
 import { isSoundOn, setSoundOn, startSound, startVictoryMusic, stopVictoryMusic } from './sound';
 import { addTestHooks } from './test-hooks';
 import { createView } from './view';
+import { wantsTouch } from './touch/choose';
+import { startTouchScreen } from './touch/touch-controls';
+import { keepOfflineCopy } from './offline/register';
 
 const container = byId('view');
 const hint = byId('hint');
 const hudElement = byId('hud');
 document.documentElement.style.setProperty('--team-red', teamColours.red);
 
+keepOfflineCopy();
 const keyStore = browserKeyStore();
 let keys: KeyTable = loadKeys(keyStore);
 
@@ -55,19 +59,16 @@ const found = game.fighters.find((f) => f.info.isPlayer)?.info;
 if (!found) throw new Error('The teams have no player.');
 const you = found;
 
-const view = createView(container);
-const controls = startControls(container, you.startYaw, keys);
+// An iPad gets touch controls and light graphics (SPEC 17). A computer keeps the keys and mouse.
+const touchScreen = wantsTouch((query) => window.matchMedia(query).matches, location.search);
+const view = createView(container, touchScreen);
+const controls = startControls(container, you.startYaw, keys, !touchScreen);
+const touchControls = touchScreen ? startTouchScreen(controls) : null;
 const frameCounter = startFrameCounter();
 const hud = makeHud();
 
-// Every character gets a model. The player sees their own arm and gun instead, so their
-// model shows only in the victory dance.
-const models = new Map<string, CharacterModel>();
-for (const f of game.fighters) {
-  const model = buildCharacter(f.info);
-  view.scene.add(model.object);
-  models.set(f.info.id, model);
-}
+// The player sees their own arm and gun. Their model shows only in the victory dance.
+const models = addCharacters(game.fighters, view.scene);
 const viewmodel = buildViewmodel(you);
 view.camera.add(viewmodel.object);
 const flyingPaint = new FlyingPaint(view.scene);
@@ -123,6 +124,7 @@ function toggleSound(): void {
 
 /** Starts a fresh game and plays it. */
 function play(): void {
+  startSound(); // Safari allows sound only after a tap, such as this one on Play.
   startScreen.hide();
   endScreen.hide();
   stopVictoryMusic();
@@ -284,7 +286,8 @@ view.start((seconds) => {
     progress: progressRing(game, me),
     carrying: carriedFlag(game.flags, you.id),
   });
-  hint.hidden = mode !== 'playing' || controls.locked() || me.status.frozen;
+  touchControls?.show(mode === 'playing');
+  hint.hidden = mode !== 'playing' || controls.locked() || me.status.frozen || touchScreen;
   hudElement.hidden = mode === 'start' || mode === 'ended';
   // Browser tests read these.
   container.dataset.mode = mode;

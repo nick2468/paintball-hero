@@ -1,0 +1,134 @@
+/* The touch controls on an iPad (SPEC 17.2). James chose the starting layout, with
+   medium buttons: the move stick on the left, Shoot and the small buttons on the right. */
+
+/* On a touch screen, stop the page from scrolling, zooming or selecting text. */
+body.touch-screen {
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body.touch-screen button {
+  touch-action: manipulation; /* No zoom from a quick double tap on a menu button. */
+}
+
+/* The move stick appears under the left thumb, so the load circle moves up out of its way. */
+body.touch-screen .hud-load {
+  top: 76px;
+  bottom: auto;
+}
+
+/* The pause button sits at the top, next to the order. */
+body.touch-screen .hud-order {
+  left: 84px;
+}
+
+/* No Controls button on a touch screen: keys mean nothing there (James, phase 12). */
+body.touch-screen #start-controls,
+body.touch-screen #pause-controls {
+  display: none;
+}
+
+/* The whole screen, above the 3D view and the HUD, but below the menus. */
+.touch {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+}
+
+.touch[hidden],
+.touch-stick[hidden] {
+  display: none;
+}
+
+.touch button {
+  border: 3px solid rgb(255 255 255 / 80%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 35%);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  touch-action: none;
+}
+
+.touch button.down {
+  background: rgb(255 255 255 / 45%);
+}
+
+.touch-pause {
+  position: absolute;
+  top: 12px;
+  left: 20px;
+  width: 52px;
+  height: 52px;
+}
+
+/* Shoot is the biggest button, in the lower right. The small buttons sit above and
+   beside it. */
+.touch-buttons {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: grid;
+  grid-template-columns: 68px 68px 112px;
+  grid-template-rows: 68px 68px 112px;
+  grid-template-areas:
+    '.       grenade brush'
+    '.       crouch  jump'
+    'ask     .       shoot';
+  gap: 12px;
+  align-items: end;
+  justify-items: end;
+}
+
+.touch-buttons button {
+  width: 68px;
+  height: 68px;
+}
+
+.touch-buttons [data-touch='throwGrenade'] {
+  grid-area: grenade;
+}
+.touch-buttons [data-touch='useBrush'] {
+  grid-area: brush;
+}
+.touch-buttons [data-touch='crouch'] {
+  grid-area: crouch;
+}
+.touch-buttons [data-touch='jump'] {
+  grid-area: jump;
+}
+.touch-buttons [data-touch='askGiver'] {
+  grid-area: ask;
+}
+
+.touch-buttons .touch-shoot {
+  grid-area: shoot;
+  width: 112px;
+  height: 112px;
+  font-size: 1.1rem;
+}
+
+/* The move stick: a ring where the thumb touched down, and a knob that follows it. Its
+   size comes from the stick reach in src/settings.ts. */
+.touch-stick {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 3px solid rgb(255 255 255 / 70%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 20%);
+  pointer-events: none;
+}
+
+.touch-knob {
+  position: absolute;
+  left: 25%;
+  top: 25%;
+  width: 50%;
+  height: 50%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 75%);
+}

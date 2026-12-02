@@ -2,8 +2,18 @@
 <html lang="en-AU">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
     <title>Paintball Hero</title>
+    <!-- Add to Home Screen on the iPad (SPEC 17.4). The build makes the manifest. -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Paintball Hero" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   </head>
   <body>
     <div id="view"></div>
@@ -44,6 +54,21 @@
         <div class="quarter"><b id="hud-brushes"></b><span>brushes</span></div>
       </div>
     </div>
+    <!-- Touch controls for an iPad (SPEC 17.2). Shown only on a touch screen, while playing. -->
+    <div id="touch" class="touch" hidden>
+      <div id="touch-stick" class="touch-stick" hidden>
+        <div id="touch-knob" class="touch-knob"></div>
+      </div>
+      <button class="touch-pause" type="button" data-touch="pause" aria-label="Pause">II</button>
+      <div class="touch-buttons">
+        <button type="button" data-touch="throwGrenade">Grenade</button>
+        <button type="button" data-touch="useBrush">Brush</button>
+        <button type="button" data-touch="crouch">Crouch</button>
+        <button type="button" data-touch="jump">Jump</button>
+        <button type="button" data-touch="askGiver">Ask</button>
+        <button class="touch-shoot" type="button" data-touch="shoot">Shoot</button>
+      </div>
+    </div>
     <!-- The hint is made from the current keys in src/keys.ts. -->
     <p id="hint" class="hint" hidden></p>
     <div id="frozen" class="overlay" hidden>
@@ -57,6 +82,7 @@
     <div id="start" class="overlay start">
       <div class="panel">
         <h1>Paintball Hero</h1>
+        <p id="start-touch-hint" hidden>Tap Play to start</p>
         <button id="start-play" type="button">Play</button>
         <button id="start-controls" type="button">Controls</button>
         <label class="switch"><input id="start-sound" type="checkbox" checked /> Sound on</label>

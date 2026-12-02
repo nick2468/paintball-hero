@@ -49,6 +49,30 @@ export function facing(yaw: number): Point {
   return { x: -Math.sin(yaw), z: -Math.cos(yaw) };
 }
 
+/** The 4 movement keys. */
+export type MoveKeys = Pick<MoveInput, 'forward' | 'back' | 'left' | 'right'>;
+
+/** How far a direction must point forward or sideways before its key is pressed. */
+const keyThreshold = 0.38;
+
+/**
+ * Turns a direction on the ground (1 step long) into the movement keys, for a character
+ * facing yaw. The AI players use it, and so does the touch move stick.
+ */
+export function keysFor(direction: Point | null, yaw: number): MoveKeys {
+  if (!direction) return { forward: false, back: false, left: false, right: false };
+  const ahead = facing(yaw);
+  const right = { x: -ahead.z, z: ahead.x };
+  const forwards = direction.x * ahead.x + direction.z * ahead.z;
+  const sideways = direction.x * right.x + direction.z * right.z;
+  return {
+    forward: forwards > keyThreshold,
+    back: forwards < -keyThreshold,
+    right: sideways > keyThreshold,
+    left: sideways < -keyThreshold,
+  };
+}
+
 /** The yaw that faces from one spot towards another: the opposite of facing. */
 export function yawTowards(from: Point, to: Point): number {
   return Math.atan2(-(to.x - from.x), -(to.z - from.z));
