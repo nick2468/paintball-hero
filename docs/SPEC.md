@@ -15,6 +15,8 @@ Read `AGENTS.md` first.
   so that James can change it after he plays the game.
 - If the spec does not answer a question, do not guess. Ask James about gameplay. Ask
   Dad about technical matters.
+- Section 18 holds James's changes after version 1 (phases 13 and 14). It changes some
+  earlier sections. Where section 18 and an earlier section disagree, section 18 wins.
 
 ### Words used in this document
 
@@ -25,7 +27,7 @@ Read `AGENTS.md` first.
 | Character | Any player or AI player. |
 | Teammate | A character on the same team. |
 | Enemy | A character on the other team. |
-| Giver | A character who gives items: the grenade soldier, the ammo soldier, the medic and the support gunner. |
+| Giver | A character who gives items: the grenade soldier, the ammo soldier, the medic and the support gunner. From phase 13: only the medics and the support gunners (see 18.2). |
 | Frozen | The state of a character whose health is 0%. |
 | Load | What a character carries: paintballs, grenades and brushes. |
 | Full load | 150 paintballs, 3 grenades and 3 brushes. |
@@ -41,6 +43,8 @@ paint off. Two teams of 6 play on one field. The player is a soldier on the red 
 with 5 AI teammates. The blue team is 6 AI players. The first team to capture the
 enemy flag 3 times wins. If no team does this in 1 hour, the team with the most points
 wins.
+
+From phase 13, each team has 16 players instead of 6 (see 18).
 
 ## 3. Teams and characters
 
@@ -665,6 +669,30 @@ with a comment that points to this list.
 6. Touch controls: two taps on the Ask button ask a giver, the same as Space twice.
 7. Touch controls: hide the Controls button on a touch screen.
 
+**For James, before phases 13 and 14 (see 18):** each has a starting answer. The
+builder asks James first and writes his answers here.
+8. Jumps at half gravity: how high? Today a jump goes 1.3 steps up. The code works out
+   the jump speed from the height, so halving gravity alone makes jumps slower and
+   floatier, but not higher. Starting answer: 1.9 steps. That clears more, but it stays
+   under a bush (2.2 steps), so nobody can jump over a bush.
+9. Where does each grenade box stand? Starting answer: 5 steps from the flag pole, to
+   the north, the same distance as the ammo box.
+10. Do AI players use the grenade box? Starting answer: yes. An AI player with 0
+    grenades goes to it, the same as an AI player low on paintballs goes to the ammo
+    box.
+11. How does blue attack more? Starting answer: blue's squad leader orders Defend only
+    when blue is more than 15 points behind. Red keeps the old rule (Defend when behind
+    at all).
+12. Under Defend, how many soldiers still go for the enemy flag? With 3 soldiers it was
+    1. Starting answer: 3 of the 9 soldiers.
+13. What do the 2 medics do under Attack? Starting answer: 1 medic follows the
+    attackers, as now. The other stays in the flag area to heal defenders.
+14. Each of the 4 support gunners gives 90 paintballs, with the 1.5-minute wait for
+    each giver. Is that right? Starting answer: yes.
+15. Where does the best score show? Starting answer: on the start screen ("Best score:
+    40") and on the end screen. The end screen says "New best score!" when red beats
+    it.
+
 **For Dad (technical):** none. Dad answered them on 30 November 2026. The answers
 are in `AGENTS.md`, section 4 ("Technology").
 
@@ -676,6 +704,11 @@ are in `AGENTS.md`, section 4 ("Technology").
 3. Do not add `@types/node`. The game and the build scripts share one type setup, and
    Node's types would let code that only runs on a computer slip into the game.
 4. Keep the `?touch` switch in the shipped game. It is harmless, and the tests use it.
+
+**For Dad, before phase 14:**
+5. Where is the best score saved? Starting answer: in the browser's local storage, the
+   same way as the keys. Each browser keeps its own best score, so the iPad and the Mac
+   have different ones.
 
 ## 16. Ideas for later versions
 
@@ -775,3 +808,126 @@ is still the web game, in Safari. It is not the app version in section 16.
 - The touch controls, the light graphics and the frame rate can all be tested this way.
 - The home screen app and offline play need the real web address (`https`), so test
   them on GitHub Pages after the merge.
+
+## 18. Changes after version 1 (phases 13 and 14)
+
+James changed his rules after he played version 1. The changes are in
+`docs/GAME-RULES.md`: each old answer has a "Change after version 1" note under it, and
+section 13 there lists them all. This section turns them into exact numbers. The
+questions still open are in section 15 (questions 8 to 15 for James, 5 for Dad).
+
+Four older lines in `docs/GAME-RULES.md` still describe version 1 and have no note:
+question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
+1.5-minute wait in question 27 (it names the soldiers as givers), and the phase 11 note
+("the ammo soldier gives 45"). Follow James's section 13 list, not those lines.
+
+### 18.1 Speed comes first
+
+- 32 characters replace 12. Each one is drawn, and each AI player looks for enemies and
+  finds paths. The iPad ran at about 35 frames a second with 12. The goal is still at
+  least 30 (17.3).
+- Phase 13 starts by putting all 32 characters on the field and measuring with `?fps`,
+  on the Mac and on the iPad, with the AI playing. Write the numbers in the pull request.
+- If the iPad is below 30, make the game faster without changing how it plays. For
+  example: share shapes and colours (geometry and materials) between characters, join
+  each character's parts into fewer pieces, spread the AI players' thinking over
+  several frames, or let fewer things cast shadows.
+- If it is still below 30, stop and ask Dad. Fewer characters on the iPad would change
+  the game, so that is James's decision too.
+
+### 18.2 Bigger teams (phase 13)
+
+| Role | Count on each team | Gives |
+| --- | --- | --- |
+| Squad leader | 1 | Nothing. Gives orders. |
+| Soldier | 9 | Nothing |
+| Medic | 2 | Brushes, up to 3. Heals frozen teammates. |
+| Support gunner | 4 | 90 paintballs (question 14) |
+
+- Red has the player and 15 AI players. Blue has 16 AI players. The player is one of
+  the 9 red soldiers.
+- The grenade soldier, the ammo soldier and the third soldier go away. All 9 soldiers
+  are the same, and none gives items. The givers are the medics and the support
+  gunners. The giver rules in 7.2 stay the same: the 1.5-minute wait is for each pair
+  of character and giver.
+- Guns, speeds and models stay the same for each role.
+- At the start, each team stands in a group around its normal spawn point, about 2
+  steps apart. Nobody starts inside a flag circle, an obstacle or another character.
+  The player stands on the spawn point itself, as now.
+- Under each order, the jobs in 11.2 stay the same, with these changes for more
+  players: under Defend, 3 of the 9 soldiers still go for the enemy flag (question 12),
+  and under Attack, 1 medic follows the attackers and the other stays in the flag area
+  (question 13).
+- The victory dance (10.5) fits all 16 red characters around the flag pole without
+  overlapping. Starting value: a ring 4 steps from the pole.
+- Character names in the code and the test hooks change with the jobs. Update the
+  browser tests to find the player by the new name.
+
+### 18.3 The grenade box (phase 13)
+
+- Each team has 1 grenade box in its flag area, 5 steps from the flag pole, to the
+  north (question 9). It is built from simple shapes, like the ammo box: a crate in the
+  team colour with a grenade picture on it.
+- A character who walks within 2 steps of their own team's grenade box gets grenades
+  up to 3 at once. There is no wait time, the same as the ammo box (7.3).
+- The grenade box gives grenades only. The ammo box still gives paintballs only.
+- AI players with 0 grenades go to their grenade box (question 10), the same way they
+  go to the ammo box with fewer than 10 paintballs (11.5).
+- Keep obstacles out of the grenade box's reach, as for the ammo box.
+
+### 18.4 Everyone takes 50 hits (phase 14)
+
+- One paintball hit takes 2% health from every character: the player and every AI
+  player on both teams. This replaces 10% for the AI in 3.3 and 5.3.
+- Grenades still take 35% or 25% (5.4).
+- AI players now take 5 times as many hits to freeze, so games may freeze fewer
+  characters. James watches this in the play test.
+
+### 18.5 AI sight (phase 14)
+
+- An AI player can see 25 steps (it was 15). The 120-degree view, bushes and obstacles
+  work as before (11.3).
+
+### 18.6 Half gravity (phase 14)
+
+- Gravity is half: 4.9 steps per second per second (it was 9.8). Paintballs and
+  grenades use it, and so do jumps.
+- Paintballs drop half as much over the same distance.
+- A grenade still lands up to 15 steps away. The throw speed is worked out from gravity,
+  so the arc is slower but the distance stays the same.
+- The jump height is its own value (question 8). Starting value: 1.9 steps, under the
+  height of a bush, so 4.6 and 7.6 stay true: nobody can jump over a bush.
+- James tunes gravity and the jump height in the play test. Both are in
+  `src/settings.ts`.
+
+### 18.7 Blue attacks more (phase 14)
+
+- Blue's squad leader orders Defend only when blue is more than 15 points behind
+  (question 11). Otherwise blue attacks. Red's squad leader keeps the rule in 11.1.
+- The order check stays every 5 seconds for both teams.
+
+### 18.8 Best score (phase 14)
+
+- The game remembers the most points red has had at the end of a game. Only a game that
+  reaches the end screen counts. Quitting from the pause screen does not.
+- Save it in the browser's local storage, like the keys (Dad's question 5).
+- Show it on the start screen and the end screen (question 15). When red beats it, the
+  end screen says "New best score!".
+- The test hooks get a way to clear the best score, so browser tests start the same
+  each time.
+
+### 18.9 New tuning values
+
+These go in `src/settings.ts`. They replace the matching rows in section 14.
+
+| Value | Number | Set by |
+| --- | --- | --- |
+| Team size | 16: 1 squad leader, 9 soldiers, 2 medics, 4 support gunners | James |
+| Health lost per paintball hit | 2%, for every character | James |
+| AI sight distance | 25 steps | James |
+| Gravity (jumps, paintballs, grenades) | 4.9 steps per second per second (half of 9.8) | James: start at half, tune in the play test |
+| Jump height | 1.9 steps | Starting value (question 8) |
+| Grenade box: distance from the flag pole, and reach | 5 steps to the north, 2 steps | Starting value (question 9) |
+| Soldiers who still attack under Defend | 3 of 9 | Starting value (question 12) |
+| Blue defends only when behind by more than | 15 points | Starting value (question 11) |
+| Victory dance ring | 4 steps from the flag pole | Starting value |
