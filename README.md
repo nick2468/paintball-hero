@@ -53,8 +53,11 @@ To put the game on the home screen and play it with no internet:
 
 1. Open the game's address in Safari, while online.
 2. Tap Share, then "Add to Home Screen", then Add.
-3. Open the game once from the new icon while still online. It saves a copy of itself.
-4. Now it plays offline too. Airplane Mode is the safest way to be sure it is offline.
+3. Open the game once from the new icon while still online. Wait about 10 seconds on
+   the start screen while it saves a copy of itself. Opening it in Safari is not
+   enough: the icon keeps its own copy.
+4. Close the game fully: swipe up from the bottom and hold, then swipe it away.
+5. Now it plays offline too. Airplane Mode is the safest way to be sure it is offline.
 
 When you are online again, opening the game gets the newest version.
 
