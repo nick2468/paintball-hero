@@ -43,12 +43,14 @@ import { addTestHooks } from './test-hooks';
 import { createView } from './view';
 import { wantsTouch } from './touch/choose';
 import { startTouchScreen } from './touch/touch-controls';
+import { keepOfflineCopy } from './offline/register';
 
 const container = byId('view');
 const hint = byId('hint');
 const hudElement = byId('hud');
 document.documentElement.style.setProperty('--team-red', teamColours.red);
 
+keepOfflineCopy();
 const keyStore = browserKeyStore();
 let keys: KeyTable = loadKeys(keyStore);
 
