@@ -670,25 +670,31 @@ with a comment that points to this list.
 7. Touch controls: hide the Controls button on a touch screen.
 
 **For James, before phases 13 and 14 (see 18):** each has a starting answer. The
-builder asks James first and writes his answers here.
+builder asks James first and writes his answers here. James answered 9, 10, 12, 13 and
+14 before phase 13 (3 December 2026).
 8. Jumps at half gravity: how high? Today a jump goes 1.3 steps up. The code works out
    the jump speed from the height, so halving gravity alone makes jumps slower and
    floatier, but not higher. Starting answer: 1.9 steps. That clears more, but it stays
    under a bush (2.2 steps), so nobody can jump over a bush.
 9. Where does each grenade box stand? Starting answer: 5 steps from the flag pole, to
    the north, the same distance as the ammo box.
+   **James: yes, 5 steps north of the flag pole.**
 10. Do AI players use the grenade box? Starting answer: yes. An AI player with 0
     grenades goes to it, the same as an AI player low on paintballs goes to the ammo
     box.
+    **James: yes, when they have 0 grenades.**
 11. How does blue attack more? Starting answer: blue's squad leader orders Defend only
     when blue is more than 15 points behind. Red keeps the old rule (Defend when behind
     at all).
 12. Under Defend, how many soldiers still go for the enemy flag? With 3 soldiers it was
     1. Starting answer: 3 of the 9 soldiers.
+    **James: none. Under Defend, all 9 soldiers defend.**
 13. What do the 2 medics do under Attack? Starting answer: 1 medic follows the
     attackers, as now. The other stays in the flag area to heal defenders.
+    **James: yes, 1 goes and 1 stays.**
 14. Each of the 4 support gunners gives 90 paintballs, with the 1.5-minute wait for
     each giver. Is that right? Starting answer: yes.
+    **James: yes.**
 15. Where does the best score show? Starting answer: on the start screen ("Best score:
     40") and on the end screen. The end screen says "New best score!" when red beats
     it.
@@ -855,7 +861,7 @@ question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
   steps apart. Nobody starts inside a flag circle, an obstacle or another character.
   The player stands on the spawn point itself, as now.
 - Under each order, the jobs in 11.2 stay the same, with these changes for more
-  players: under Defend, 3 of the 9 soldiers still go for the enemy flag (question 12),
+  players: under Defend, all 9 soldiers defend and none go for the enemy flag (question 12),
   and under Attack, 1 medic follows the attackers and the other stays in the flag area
   (question 13).
 - The victory dance (10.5) fits all 16 red characters around the flag pole without
@@ -928,6 +934,6 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
 | Gravity (jumps, paintballs, grenades) | 4.9 steps per second per second (half of 9.8) | James: start at half, tune in the play test |
 | Jump height | 1.9 steps | Starting value (question 8) |
 | Grenade box: distance from the flag pole, and reach | 5 steps to the north, 2 steps | Starting value (question 9) |
-| Soldiers who still attack under Defend | 3 of 9 | Starting value (question 12) |
+| Soldiers who still attack under Defend | 0 of 9 | James (question 12) |
 | Blue defends only when behind by more than | 15 points | Starting value (question 11) |
 | Victory dance ring | 4 steps from the flag pole | Starting value |
