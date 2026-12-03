@@ -714,7 +714,26 @@ are in `AGENTS.md`, section 4 ("Technology").
    Node's types would let code that only runs on a computer slip into the game.
 4. Keep the `?touch` switch in the shipped game. It is harmless, and the tests use it.
 
-**For James, about the mortar (a later phase, after 14):** James added a paint mortar
+**For James, before phase 15 (see 18.10 and 18.11):** each has a starting answer. The
+builder asks James first and writes his answers here.
+20. AI players paint their own teammates a lot. In 2 minutes of AI play, about 800
+    paintballs hit a teammate, and each one moves 5 points to the other team. So the
+    points swing by up to 40 in one second, and the winner at the time limit is mostly
+    luck. Starting answer: an AI player does not shoot while a teammate is in the way.
+    It waits until the way is clear. The rule stays the same: a paintball that hits a
+    teammate still costs 5 points.
+21. Points only move between the teams, and both start on 25, so red can never end a
+    game on more than 50. After one game that ends on 50, the best score can never be
+    beaten, and "New best score!" never shows again. Starting answer: the best score
+    counts every point red wins during the game, and does not take away points red
+    loses. For example, red freezes 12 enemies (120 points) and captures the flag twice
+    (30 points): red won 150 points in that game. The end screen says "Points won this
+    game: 150" above "Best score".
+22. A small one: your note in `docs/GAME-RULES.md` section 13 still says jumps "go
+    higher". After the phase 14 play test, jumps go just as high (1.3 steps) and float
+    longer. Do you want to change your note? Only James changes that file.
+
+**For James, about the mortar (phase 16):** James added a paint mortar
 to `docs/GAME-RULES.md` (section 13) in phase 13. It needs its own phase in the plan.
 These questions are still open:
 16. Does a mortar splash hurt your own team? (A grenade does not.)
@@ -828,12 +847,12 @@ is still the web game, in Safari. It is not the app version in section 16.
 - The home screen app and offline play need the real web address (`https`), so test
   them on GitHub Pages after the merge.
 
-## 18. Changes after version 1 (phases 13 and 14)
+## 18. Changes after version 1 (phases 13 to 15)
 
 James changed his rules after he played version 1. The changes are in
 `docs/GAME-RULES.md`: each old answer has a "Change after version 1" note under it, and
 section 13 there lists them all. This section turns them into exact numbers. The
-questions still open are in section 15 (questions 8 to 15 for James, 5 for Dad).
+questions are in section 15 (questions 8 to 15 and 20 to 22 for James, 5 for Dad).
 
 Four older lines in `docs/GAME-RULES.md` still describe version 1 and have no note:
 question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
@@ -967,3 +986,44 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
 | Blue defends only when behind by more than | 15 points | James (question 11) |
 | Victory dance ring | 4 steps from the flag pole | Starting value |
 | Grenade loss, 0 to 3 steps, and over 3 to 5 steps | 20% and 10% | James (phase 13) |
+
+### 18.10 AI players do not paint their teammates (phase 15)
+
+- In the phase 14 review, 2 minutes of AI play (the seeded play in the unit tests) fired
+  about 3,800 paintballs. About 800 hit a teammate, and 59 characters froze. Each
+  teammate hit moves 5 points to the other team (8), so the points swing by up to 40 in
+  one second.
+- Starting answer (question 20): an AI player does not shoot while a teammate is in the
+  way. "In the way" means a paintball fired now would reach that teammate before the
+  target. The AI player waits, and shoots as soon as the way is clear.
+- The rule in 5.3 and 8 stays: a paintball that hits a teammate costs 5 points. The
+  player can still do it by mistake, and a paintball can still drift into a teammate
+  through the gun's spread.
+- Goal: fewer than 50 teammate hits in the same 2 minutes of seeded AI play. Write the
+  counts before and after in the pull request.
+
+### 18.11 The best score counts points won (phase 15)
+
+- Points only move between the teams (8), so red's points at the end of a game can never
+  be more than 50. A best score of 50 can never be beaten.
+- Starting answer (question 21): the best score counts every point red wins during the
+  game: from freezes, captures, enemy paint on their own teammates, and enemy respawns.
+  Points red loses are not taken away.
+- The end screen shows "Points won this game: 150" above "Best score: 180". The rest of
+  18.8 stays: only games that reach the end screen count, and the first game ever does
+  not say "New best score!".
+- Save the new best score under a new name in local storage, so a best score saved the
+  old way is ignored.
+- The game state keeps the running total of points red won, in plain TypeScript, apart
+  from the drawing (`AGENTS.md`, section 5).
+
+### 18.12 Clean-up (Dad, phase 15)
+
+- Move these numbers into `src/settings.ts`: how long a paintball can fly (4 seconds),
+  how far outside the field it can go (10 steps), both in `src/combat/paintballs.ts`,
+  and the grenade lob (25 degrees) in `src/combat/grenades.ts`.
+- Remove the sub-machine gun. Nobody has carried it since phase 13 (18.2). Remove it
+  from `src/settings.ts` and `src/characters/guns.ts`. Change the tests that use it to
+  use the machine gun. Fix the comments that still name it, such as the first line of
+  `src/characters/viewmodel.ts`. The sub-machine gun rows in 3.1 and 5.1 and the
+  mockups describe version 1; leave them.
