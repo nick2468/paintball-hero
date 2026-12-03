@@ -3,6 +3,7 @@
 // can check it. Keys are KeyboardEvent.code names, such as "KeyW" or "Space".
 
 import { type Action, defaultKeys } from './settings';
+import { readSaved, type Store, writeSaved } from './storage';
 
 export type KeyTable = Readonly<Record<Action, string>>;
 
@@ -45,21 +46,6 @@ export function resetKeys(): KeyTable {
   return { ...defaultKeys };
 }
 
-/** The part of the browser's local storage that the keys need. Tests use a pretend one. */
-export interface KeyStore {
-  getItem(name: string): string | null;
-  setItem(name: string, value: string): void;
-}
-
-/** The browser's local storage, or null if the browser does not allow it. */
-export function browserKeyStore(): KeyStore | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 /** The name the keys are saved under in local storage. */
 export const storageName = 'paintball-hero-keys';
 
@@ -72,26 +58,16 @@ function isGoodTable(table: unknown): table is KeyTable {
 }
 
 /** The saved keys, or the starting keys if none are saved or the saved ones are broken. */
-export function loadKeys(store: KeyStore | null): KeyTable {
-  try {
-    const saved = store?.getItem(storageName);
-    if (!saved) return resetKeys();
-    const table: unknown = JSON.parse(saved);
-    if (!isGoodTable(table)) return resetKeys();
-    // Keep only the actions, in case the saved table has anything extra.
-    return Object.fromEntries(actions.map((a) => [a, table[a]])) as KeyTable;
-  } catch {
-    return resetKeys(); // Storage can be switched off in the browser.
-  }
+export function loadKeys(store: Store | null): KeyTable {
+  const table = readSaved(store, storageName);
+  if (!isGoodTable(table)) return resetKeys();
+  // Keep only the actions, in case the saved table has anything extra.
+  return Object.fromEntries(actions.map((a) => [a, table[a]])) as KeyTable;
 }
 
 /** Saves the keys. Does nothing if the browser does not allow storage. */
-export function saveKeys(store: KeyStore | null, keys: KeyTable): void {
-  try {
-    store?.setItem(storageName, JSON.stringify(keys));
-  } catch {
-    // Storage can be full or switched off. The keys still work for this game.
-  }
+export function saveKeys(store: Store | null, keys: KeyTable): void {
+  writeSaved(store, storageName, keys);
 }
 
 /** A short name for a key, to show on screen: "KeyW" is "W", "Digit5" is "5". */

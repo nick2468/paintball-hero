@@ -1,6 +1,7 @@
 // The start, pause and end screens (SPEC 10.4 and 10.5). They only show buttons and text.
 // src/main.ts decides what each button does.
 
+import type { BestScore } from '../best-score';
 import type { TeamName } from '../field/layout';
 import { type Score, teamNames, type Winner } from '../points';
 import { byId, onClick, type Overlay, overlay } from './page';
@@ -53,6 +54,8 @@ export interface GameResult {
   readonly winner: Winner;
   readonly score: Score;
   readonly captures: Readonly<Record<TeamName, number>>;
+  /** The best score after this game (SPEC 18.8). */
+  readonly best: BestScore;
 }
 
 export interface EndScreen {
@@ -66,10 +69,12 @@ export function makeEndScreen(on: { again: () => void; quit: () => void }): EndS
   onClick('end-quit', on.quit);
   const screen = overlay('end');
   return {
-    show({ winner, score, captures }) {
+    show({ winner, score, captures, best }) {
       byId('end-result').textContent = resultTitle(winner);
       byId('end-points').textContent = `Points: ${bothTeams(score)}`;
       byId('end-captures').textContent = `Captures: ${bothTeams(captures)}`;
+      byId('end-best').textContent = `Best score: ${best.best}`;
+      byId('end-new-best').hidden = !best.isNew;
       // The victory banner shows only when the red team (the player's team) wins (SPEC 10.5).
       byId('end-banner').hidden = winner !== 'red';
       screen.show();

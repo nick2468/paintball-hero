@@ -90,6 +90,30 @@ test('plays from the start screen to a red win, then plays again', async ({ page
   expect(errors).toEqual([]);
 });
 
+test('the end screen shows the best score, and "New best score!" only when red beats it', async ({
+  page,
+}) => {
+  test.setTimeout(90000); // It plays to the end screen twice, which is slow on a busy computer.
+  const errors = watchErrors(page);
+  const view = await openGame(page);
+  await page.evaluate(() => window.paintballHeroTest?.clearBestScore());
+  // Game 1: red ends on 35 points, the first best score.
+  await freezeBlue(page, 'blue-medic-1');
+  await expect(page.locator('#hud-red')).toHaveText('Red 35');
+  await page.evaluate(() => window.paintballHeroTest?.endIn(1));
+  await expect(view).toHaveAttribute('data-mode', 'ended', { timeout: 15000 });
+  await expect(page.locator('#end-best')).toHaveText('Best score: 35');
+  await expect(page.getByText('New best score!')).toBeVisible();
+  // Game 2: red ends on 25, which does not beat it.
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await expect(view).toHaveAttribute('data-mode', 'playing');
+  await page.evaluate(() => window.paintballHeroTest?.endIn(1));
+  await expect(view).toHaveAttribute('data-mode', 'ended', { timeout: 15000 });
+  await expect(page.locator('#end-best')).toHaveText('Best score: 35');
+  await expect(page.getByText('New best score!')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test('the same points when time runs out is a tie, with no victory banner', async ({ page }) => {
   test.setTimeout(60000); // It plays to the end screen, which is slow on a busy computer.
   const errors = watchErrors(page);

@@ -27,7 +27,7 @@ import {
 } from './game';
 import { carriedFlag } from './flags';
 import { startControls } from './input';
-import { browserKeyStore, hintLines, loadKeys, resetKeys, saveKeys, type KeyTable } from './keys';
+import { hintLines, loadKeys, resetKeys, saveKeys, type KeyTable } from './keys';
 import { secondsLeft, type Winner } from './points';
 import { makeControlsScreen } from './screens/controls';
 import { makeFrozenScreen } from './screens/frozen';
@@ -44,6 +44,8 @@ import { createView } from './view';
 import { wantsTouch } from './touch/choose';
 import { startTouchScreen } from './touch/touch-controls';
 import { keepOfflineCopy } from './offline/register';
+import { browserStore } from './storage';
+import { recordGame } from './best-score';
 
 const container = byId('view');
 const hint = byId('hint');
@@ -51,8 +53,8 @@ const hudElement = byId('hud');
 document.documentElement.style.setProperty('--team-red', teamColours.red);
 
 keepOfflineCopy();
-const keyStore = browserKeyStore();
-let keys: KeyTable = loadKeys(keyStore);
+const store = browserStore();
+let keys: KeyTable = loadKeys(store);
 
 let game: GameState = newGame();
 const found = game.fighters.find((f) => f.info.isPlayer)?.info;
@@ -112,7 +114,7 @@ showHint();
 
 function useKeys(table: KeyTable): void {
   keys = table;
-  saveKeys(keyStore, keys);
+  saveKeys(store, keys);
   controls.setKeys(keys);
   showHint();
 }
@@ -165,7 +167,8 @@ function endGame(winner: Winner): void {
   endedSeconds = 0;
   controls.unlock();
   frozenScreen.hide();
-  endScreen.show({ winner, score: game.score, captures: game.captures });
+  const best = recordGame(store, game.score.red); // Only games that reach this screen count.
+  endScreen.show({ winner, score: game.score, captures: game.captures, best });
   if (winner === you.team) startVictoryMusic();
 }
 
