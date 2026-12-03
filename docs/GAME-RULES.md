@@ -502,6 +502,19 @@ Add anything here that the questions did not ask about.
 > - A best-score record: the game remembers the most points red has had at the end
 >   of a game, and shows it.
 
+**The mortar (James, phase 13: to build in a later phase)**
+
+> - Each team has a paint mortar, a few steps behind its flag pole.
+> - Anyone on the team can use it: the player and the AI players.
+> - To aim, a small map of the field opens, and you pick the spot where the shot
+>   lands. It can reach anywhere on the field, even the enemy's flag.
+> - It fires one shot, then takes 10 seconds to load again.
+> - The shot lands with a big paint splash, twice the size of a grenade's:
+>   - 0 to 6 steps away: you lose 30% health.
+>   - Over 6 to 10 steps away: you lose 15% health.
+>   - More than 10 steps away: it does not hurt you.
+> - AI players fire it at groups of enemies.
+
 **The look**
 
 > The game is 3D and cartoony.

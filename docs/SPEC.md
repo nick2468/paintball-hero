@@ -711,6 +711,15 @@ are in `AGENTS.md`, section 4 ("Technology").
    Node's types would let code that only runs on a computer slip into the game.
 4. Keep the `?touch` switch in the shipped game. It is harmless, and the tests use it.
 
+**For James, about the mortar (a later phase, after 14):** James added a paint mortar
+to `docs/GAME-RULES.md` (section 13) in phase 13. It needs its own phase in the plan.
+These questions are still open:
+16. Does a mortar splash hurt your own team? (A grenade does not.)
+17. Which key or button opens the mortar's map, and how close must you stand?
+18. Can both teams' mortars be used by 2 players at once, or 1 at a time per mortar?
+19. Does a shot fly through the air where everyone can see it, and how long does it
+    take to land?
+
 **For Dad, before phase 14:**
 5. Where is the best score saved? Starting answer: in the browser's local storage, the
    same way as the keys. Each browser keeps its own best score, so the iPad and the Mac
