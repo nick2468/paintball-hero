@@ -42,6 +42,12 @@ You are one of the red soldiers.
   to 3. Soldiers do not give items any more.
 - **Brushes:** ask a medic. Medics also heal you when you are frozen.
 
+### Best score
+
+When a game ends, the end screen shows the best score: the most points red has had at
+the end of a game. When red beats it, it says "New best score!". Each browser keeps its
+own best score, so the iPad and the computer each have one.
+
 The full rules are in [docs/GAME-RULES.md](docs/GAME-RULES.md).
 
 ## Play it online
