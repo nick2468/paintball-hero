@@ -282,13 +282,11 @@ describe('the game and items', () => {
   });
 
   it('a grenade thrown at enemies takes their health when it lands', () => {
-    // Grenades float slowly at James's tiny gravity (about 8 seconds), so wait long enough.
-    const grenadeWaitSeconds = 12;
     // A practice throw east, flat, finds where the grenade lands.
     const practice = play(
       update(newGame(), { ...idle, throwGrenade: true }, frame, noStray).state,
       {},
-      grenadeWaitSeconds,
+      3,
     );
     const landing = practice.events.find((e) => e.kind === 'burst');
     if (landing?.kind !== 'burst') throw new Error('The grenade did not burst');
@@ -299,7 +297,7 @@ describe('the game and items', () => {
     g = place(g, 'blue-supportGunner-1', at.x + 8, at.z);
     const thrown = update(g, { ...idle, throwGrenade: true }, frame, noStray);
     expect(fighter(thrown.state, playerId).load.grenades).toBe(2);
-    const done = play(thrown.state, {}, grenadeWaitSeconds);
+    const done = play(thrown.state, {}, 3);
     expect(done.events.some((e) => e.kind === 'burst')).toBe(true);
     expect(fighter(done.state, 'blue-medic-1').status.health).toBe(health.full - grenade.nearLoss);
     expect(fighter(done.state, 'blue-squadLeader-1').status.health).toBe(

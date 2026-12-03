@@ -98,7 +98,7 @@ function pitchTowards(from: Fighter, target: Fighter): number {
   const eye = eyes(from);
   const along = distance(eye, target.mover.position);
   const flight = along / paintball.speedStepsPerSecond;
-  const drop = 0.5 * gravity.thrownStepsPerSecondSquared * flight * flight;
+  const drop = 0.5 * gravity.paintballsStepsPerSecondSquared * flight * flight;
   const rise = target.mover.feetY + aimHeight + drop - eye.y;
   return Math.atan2(rise, along);
 }

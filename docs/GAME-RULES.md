@@ -498,8 +498,8 @@ Add anything here that the questions did not ask about.
 > - Things fall slower: paintballs drop less, and jumps go higher. Start at half
 >   the gravity, and James tunes it in a play test.
 >   After the play test (3 December 2026): half was too floaty for jumps, so jumps
->   use two thirds of normal gravity. Paintballs and grenades get almost no gravity,
->   and a grenade floats slowly to where it lands.
+>   use two thirds of normal gravity. Paintballs get almost no gravity. Grenades
+>   stay the same as before.
 > - The blue team attacks more. It goes for the red flag more often, so red has to
 >   defend too.
 > - A best-score record: the game remembers the most points red has had at the end

@@ -95,9 +95,9 @@ These were saved from earlier phases.
 - Everyone freezing after 50 hits feels better than before. Keep it.
 - Blue attacking more (defending only when more than 15 points behind) is about right.
 - Half gravity (4.9) was too floaty for jumps. James chose two thirds (6.5) for jumps.
-- James wants paintballs to drop almost not at all: 0.5 for paintballs and grenades.
-  Grenades still land up to 15 steps away, so they now float slowly (about 8 seconds
-  for the longest throw). James chose that slow float.
+- James wants paintballs to drop almost not at all: 0.5 for paintballs.
+- Grenades tried 0.5 too, which made them float slowly (about 8 seconds in the air).
+  James liked them better as they were before phase 14, so grenades use 9.8 again.
 - The first game ever said "New best score!". James does not want that, because there
   was nothing to beat. Now the first game only sets the best score.
-- Not tried yet: the new gravities. Try them in the next play test.
+- James tried the new gravities in one more game.

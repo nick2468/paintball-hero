@@ -920,11 +920,11 @@ steps away. This replaces 35% and 25% in 5.4 and section 14.
   James found jumps too floaty, and wanted paintballs to drop almost not at all. So
   there are now two gravities:
   - Jumps: 6.5 steps per second per second (two thirds of 9.8).
-  - Paintballs and grenades: 0.5 steps per second per second. A paintball shot level
-    from eye height flies about 100 steps before it reaches the ground.
-- A grenade still lands up to 15 steps away. The throw speed is worked out from gravity,
-  so at 0.5 the grenade floats slowly: about 8 seconds in the air for the longest
-  throw. James chose this slow float (3 December 2026).
+  - Paintballs: 0.5 steps per second per second. A paintball shot level from eye
+    height flies about 100 steps before it reaches the ground.
+  - Grenades: 9.8 steps per second per second, the same as before phase 14. James
+    tried a slow float at 0.5 and liked grenades better as they were (3 December 2026).
+- A grenade lands up to 15 steps away. The throw speed is worked out from gravity.
 - The AI aims a little higher for the drop of a paintball, using the paintball gravity.
 - The jump height is its own value (question 8). James: 1.3 steps, the same as now, under
   the height of a bush, so 4.6 and 7.6 stay true: nobody can jump over a bush.
@@ -959,7 +959,8 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
 | Health lost per paintball hit | 2%, for every character | James |
 | AI sight distance | 25 steps | James |
 | Gravity for jumps | 6.5 steps per second per second (two thirds of 9.8) | James (play test) |
-| Gravity for paintballs and grenades | 0.5 steps per second per second | James (play test) |
+| Gravity for paintballs | 0.5 steps per second per second | James (play test) |
+| Gravity for grenades | 9.8 steps per second per second (as before phase 14) | James (play test) |
 | Jump height | 1.3 steps | James (question 8) |
 | Grenade box: distance from the flag pole, and reach | 5 steps to the north, 2 steps | Starting value (question 9) |
 | Soldiers who still attack under Defend | 0 of 5 | James (question 12) |

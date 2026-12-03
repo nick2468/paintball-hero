@@ -74,7 +74,7 @@ describe('paintballs', () => {
     expect(landing?.at.y).toBeCloseTo(0);
     // Falling 1.6 steps takes the square root of (2 x 1.6 / gravity) seconds: about 2.5
     // at James's tiny gravity, so it lands about 100 steps away (SPEC 18.6).
-    const fallSeconds = Math.sqrt((2 * 1.6) / gravity.thrownStepsPerSecondSquared);
+    const fallSeconds = Math.sqrt((2 * 1.6) / gravity.paintballsStepsPerSecondSquared);
     const expected = 5 + paintball.speedStepsPerSecond * fallSeconds;
     expect(landing?.at.x).toBeGreaterThan(expected - 1);
     expect(landing?.at.x).toBeLessThan(expected + 1);

@@ -9,8 +9,7 @@ function flyUntilBurst(g: Grenade) {
   let live = [g];
   let t = 0;
   let landedAt = null as null | number;
-  // Grenades float slowly at James's tiny gravity: a steep throw stays up about 10 seconds.
-  while (t < 20) {
+  while (t < 10) {
     t += 1 / 60;
     const r = moveGrenades(live, 1 / 60);
     // A grenade that bursts as it lands (no fuse) landed at that moment.

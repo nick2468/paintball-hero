@@ -26,8 +26,8 @@ export interface Burst {
   readonly team: TeamName;
 }
 
-/** Grenades fall like paintballs (James, phase 14). */
-const gravity = allGravity.thrownStepsPerSecondSquared;
+/** Grenades fall at normal gravity (James, phase 14). */
+const gravity = allGravity.grenadesStepsPerSecondSquared;
 
 /**
  * The throw speed that sends a grenade the furthest throw distance on flat ground

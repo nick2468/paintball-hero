@@ -123,7 +123,7 @@ export function fly(
   for (const ball of balls) {
     const velocity = {
       ...ball.velocity,
-      y: ball.velocity.y - gravity.thrownStepsPerSecondSquared * seconds,
+      y: ball.velocity.y - gravity.paintballsStepsPerSecondSquared * seconds,
     };
     const from = ball.position;
     const to = {

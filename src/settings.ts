@@ -176,11 +176,12 @@ export const movement = {
 /**
  * How fast things fall, in steps per second per second (SPEC 18.6). The real world's is
  * 9.8. James tried half (4.9) for everything in the phase 14 play test. Jumps were too
- * floaty, and he wanted paintballs to drop almost not at all.
+ * floaty, he wanted paintballs to drop almost not at all, and grenades as before.
  */
 export const gravity = {
   jumpsStepsPerSecondSquared: 6.5, // James: two thirds of 9.8
-  thrownStepsPerSecondSquared: 0.5, // James: paintballs and grenades, almost none
+  paintballsStepsPerSecondSquared: 0.5, // James: almost none
+  grenadesStepsPerSecondSquared: 9.8, // James: the same as before phase 14
 } as const;
 
 /**
