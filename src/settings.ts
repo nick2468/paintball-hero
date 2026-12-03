@@ -264,7 +264,7 @@ export const autoFireDoublePressSeconds = 0.3;
 /** AI players (SPEC 11 and 14). */
 export const ai = {
   orderCheckSeconds: 5,
-  sightDistanceSteps: 15, // James's ruling (phase 9). Was 40.
+  sightDistanceSteps: 25, // James (SPEC 18.5). Was 15 from phase 9, and 40 before that.
   viewDegrees: 120,
   extraSpreadDegrees: 2, // James, play test: was 4, the AI was too easy
   frozenWaitSeconds: 20,
