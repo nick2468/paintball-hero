@@ -1,7 +1,7 @@
 # Paintball Hero
 
 Paintball Hero is a 3D, first-person capture-the-flag game that you play in a web
-browser. You are a soldier on the red team. Your squad of 6 must capture the blue
+browser. You are a soldier on the red team. Your team of 10 must capture the blue
 team's flag 3 times before they capture yours.
 
 Nobody gets hurt. When paint hits you, you lose health. At 0% you freeze, until a medic
@@ -22,7 +22,7 @@ with his dad and with Claude.
 | S | Jump |
 | C | Crouch (tap again to stand up) |
 | Mouse | Aim |
-| F or left mouse button | Shoot (tap, or double-tap and hold for automatic fire) |
+| F or left mouse button | Shoot (your rifle fires one shot for each tap) |
 | G | Throw a grenade |
 | B | Use a brush |
 | Space, twice | Ask a teammate for an item |
@@ -30,6 +30,17 @@ with his dad and with Claude.
 | M | Sound on or off |
 
 You can change the keys on the controls screen.
+
+### Your team
+
+Each team has 10 players: 1 squad leader, 5 soldiers, 2 medics and 2 support gunners.
+You are one of the red soldiers.
+
+- **Paintballs:** walk to the ammo box at your flag, or ask a support gunner (90
+  paintballs, once every 1.5 minutes from each one).
+- **Grenades:** walk to the grenade box, 5 steps north of your flag pole. It fills you up
+  to 3. Soldiers do not give items any more.
+- **Brushes:** ask a medic. Medics also heal you when you are frozen.
 
 The full rules are in [docs/GAME-RULES.md](docs/GAME-RULES.md).
 

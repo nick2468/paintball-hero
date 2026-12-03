@@ -44,7 +44,7 @@ with 5 AI teammates. The blue team is 6 AI players. The first team to capture th
 enemy flag 3 times wins. If no team does this in 1 hour, the team with the most points
 wins.
 
-From phase 13, each team has 16 players instead of 6 (see 18).
+From phase 13, each team has 10 players instead of 6 (see 18).
 
 ## 3. Teams and characters
 
@@ -670,25 +670,31 @@ with a comment that points to this list.
 7. Touch controls: hide the Controls button on a touch screen.
 
 **For James, before phases 13 and 14 (see 18):** each has a starting answer. The
-builder asks James first and writes his answers here.
+builder asks James first and writes his answers here. James answered 9, 10, 12, 13 and
+14 before phase 13 (3 December 2026).
 8. Jumps at half gravity: how high? Today a jump goes 1.3 steps up. The code works out
    the jump speed from the height, so halving gravity alone makes jumps slower and
    floatier, but not higher. Starting answer: 1.9 steps. That clears more, but it stays
    under a bush (2.2 steps), so nobody can jump over a bush.
 9. Where does each grenade box stand? Starting answer: 5 steps from the flag pole, to
    the north, the same distance as the ammo box.
+   **James: yes, 5 steps north of the flag pole.**
 10. Do AI players use the grenade box? Starting answer: yes. An AI player with 0
     grenades goes to it, the same as an AI player low on paintballs goes to the ammo
     box.
+    **James: yes, when they have 0 grenades.**
 11. How does blue attack more? Starting answer: blue's squad leader orders Defend only
     when blue is more than 15 points behind. Red keeps the old rule (Defend when behind
     at all).
 12. Under Defend, how many soldiers still go for the enemy flag? With 3 soldiers it was
     1. Starting answer: 3 of the 9 soldiers.
+    **James: none. Under Defend, all the soldiers defend.**
 13. What do the 2 medics do under Attack? Starting answer: 1 medic follows the
     attackers, as now. The other stays in the flag area to heal defenders.
-14. Each of the 4 support gunners gives 90 paintballs, with the 1.5-minute wait for
+    **James: yes, 1 goes and 1 stays.**
+14. Each support gunner gives 90 paintballs, with the 1.5-minute wait for
     each giver. Is that right? Starting answer: yes.
+    **James: yes.**
 15. Where does the best score show? Starting answer: on the start screen ("Best score:
     40") and on the end screen. The end screen says "New best score!" when red beats
     it.
@@ -704,6 +710,15 @@ are in `AGENTS.md`, section 4 ("Technology").
 3. Do not add `@types/node`. The game and the build scripts share one type setup, and
    Node's types would let code that only runs on a computer slip into the game.
 4. Keep the `?touch` switch in the shipped game. It is harmless, and the tests use it.
+
+**For James, about the mortar (a later phase, after 14):** James added a paint mortar
+to `docs/GAME-RULES.md` (section 13) in phase 13. It needs its own phase in the plan.
+These questions are still open:
+16. Does a mortar splash hurt your own team? (A grenade does not.)
+17. Which key or button opens the mortar's map, and how close must you stand?
+18. Can both teams' mortars be used by 2 players at once, or 1 at a time per mortar?
+19. Does a shot fly through the air where everyone can see it, and how long does it
+    take to land?
 
 **For Dad, before phase 14:**
 5. Where is the best score saved? Starting answer: in the browser's local storage, the
@@ -823,10 +838,10 @@ question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
 
 ### 18.1 Speed comes first
 
-- 32 characters replace 12. Each one is drawn, and each AI player looks for enemies and
+- 20 characters replace 12 (James first chose 32, then 20; see 18.2). Each one is drawn, and each AI player looks for enemies and
   finds paths. The iPad ran at about 35 frames a second with 12. The goal is still at
   least 30 (17.3).
-- Phase 13 starts by putting all 32 characters on the field and measuring with `?fps`,
+- Phase 13 starts by putting all the characters on the field and measuring with `?fps`,
   on the Mac and on the iPad, with the AI playing. Write the numbers in the pull request.
 - If the iPad is below 30, make the game faster without changing how it plays. For
   example: share shapes and colours (geometry and materials) between characters, join
@@ -840,25 +855,32 @@ question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
 | Role | Count on each team | Gives |
 | --- | --- | --- |
 | Squad leader | 1 | Nothing. Gives orders. |
-| Soldier | 9 | Nothing |
+| Soldier | 5 | Nothing |
 | Medic | 2 | Brushes, up to 3. Heals frozen teammates. |
-| Support gunner | 4 | 90 paintballs (question 14) |
+| Support gunner | 2 | 90 paintballs (question 14) |
 
-- Red has the player and 15 AI players. Blue has 16 AI players. The player is one of
-  the 9 red soldiers.
-- The grenade soldier, the ammo soldier and the third soldier go away. All 9 soldiers
+James first chose 16 a side (1, 9, 2, 4). In the phase 13 speed test there was too much
+paint flying, so he chose 10 a side (1, 5, 2, 2) and rifles for the soldiers. He also
+made grenades take less health: 20% from 0 to 3 steps away, and 10% from over 3 to 5
+steps away. This replaces 35% and 25% in 5.4 and section 14.
+
+- Red has the player and 9 AI players. Blue has 10 AI players. The player is one of
+  the 5 red soldiers.
+- The grenade soldier, the ammo soldier and the third soldier go away. All 5 soldiers
   are the same, and none gives items. The givers are the medics and the support
   gunners. The giver rules in 7.2 stay the same: the 1.5-minute wait is for each pair
   of character and giver.
-- Guns, speeds and models stay the same for each role.
+- Soldiers carry the rifle instead of the sub-machine gun, the player too (James, phase
+  13: there was too much paint flying). This replaces the soldier's gun
+  in 3.1, 5.1 and 10. Other guns, speeds and models stay the same for each role.
 - At the start, each team stands in a group around its normal spawn point, about 2
   steps apart. Nobody starts inside a flag circle, an obstacle or another character.
   The player stands on the spawn point itself, as now.
 - Under each order, the jobs in 11.2 stay the same, with these changes for more
-  players: under Defend, 3 of the 9 soldiers still go for the enemy flag (question 12),
+  players: under Defend, all the soldiers defend and none go for the enemy flag (question 12),
   and under Attack, 1 medic follows the attackers and the other stays in the flag area
   (question 13).
-- The victory dance (10.5) fits all 16 red characters around the flag pole without
+- The victory dance (10.5) fits all 10 red characters around the flag pole without
   overlapping. Starting value: a ring 4 steps from the pole.
 - Character names in the code and the test hooks change with the jobs. Update the
   browser tests to find the player by the new name.
@@ -879,7 +901,7 @@ question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
 
 - One paintball hit takes 2% health from every character: the player and every AI
   player on both teams. This replaces 10% for the AI in 3.3 and 5.3.
-- Grenades still take 35% or 25% (5.4).
+- Grenades take 20% or 10% (James, phase 13; see 18.2).
 - AI players now take 5 times as many hits to freeze, so games may freeze fewer
   characters. James watches this in the play test.
 
@@ -922,12 +944,13 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
 
 | Value | Number | Set by |
 | --- | --- | --- |
-| Team size | 16: 1 squad leader, 9 soldiers, 2 medics, 4 support gunners | James |
+| Team size | 10: 1 squad leader, 5 soldiers, 2 medics, 2 support gunners | James |
 | Health lost per paintball hit | 2%, for every character | James |
 | AI sight distance | 25 steps | James |
 | Gravity (jumps, paintballs, grenades) | 4.9 steps per second per second (half of 9.8) | James: start at half, tune in the play test |
 | Jump height | 1.9 steps | Starting value (question 8) |
 | Grenade box: distance from the flag pole, and reach | 5 steps to the north, 2 steps | Starting value (question 9) |
-| Soldiers who still attack under Defend | 3 of 9 | Starting value (question 12) |
+| Soldiers who still attack under Defend | 0 of 5 | James (question 12) |
 | Blue defends only when behind by more than | 15 points | Starting value (question 11) |
 | Victory dance ring | 4 steps from the flag pole | Starting value |
+| Grenade loss, 0 to 3 steps, and over 3 to 5 steps | 20% and 10% | James (phase 13) |

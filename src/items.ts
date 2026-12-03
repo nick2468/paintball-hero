@@ -1,26 +1,25 @@
-// Items and healing (SPEC 6 and 7): asking a giver for items, the ammo box, brushes, and
-// the medic healing frozen teammates. It holds no 3D drawing, so tests can check it.
+// Items and healing (SPEC 6, 7 and 18.3): asking a giver for items, the ammo box and the
+// grenade box, brushes, and the medic healing frozen teammates. It holds no 3D drawing, so tests can check it.
 
-import type { Job, Load } from './characters/roster';
+import type { Load, Role } from './characters/roster';
 import { bases, type TeamName } from './field/layout';
 import type { FlagRunner } from './flags';
 import { distance, type Point } from './geometry';
 import { brush, givers, health, load, medicHeal } from './settings';
 import { reached } from './timing';
 
-/** What each giver gives (SPEC 7.2). The squad leader and the third soldier give nothing. */
-export function giftFrom(job: Job, receiver: Load): Load | null {
-  switch (job) {
-    case 'grenadeSoldier':
-      return { ...receiver, grenades: load.mostGrenades };
-    case 'ammoSoldier':
-      return withPaintballs(receiver, givers.ammoSoldierPaintballs);
+/**
+ * What each role gives (SPEC 7.2 and 18.2). The squad leader and the soldiers give
+ * nothing.
+ */
+export function giftFrom(role: Role, receiver: Load): Load | null {
+  switch (role) {
     case 'supportGunner':
       return withPaintballs(receiver, givers.supportGunnerPaintballs);
     case 'medic':
       return { ...receiver, brushes: load.mostBrushes };
     case 'squadLeader':
-    case 'thirdSoldier':
+    case 'soldier':
       return null;
   }
 }
@@ -33,7 +32,7 @@ function withPaintballs(receiver: Load, more: number): Load {
 /** The giver, as the item rules need it. */
 export interface Giver {
   readonly id: string;
-  readonly job: Job;
+  readonly role: Role;
   readonly frozen: boolean;
 }
 
@@ -61,7 +60,7 @@ export function askGiver(
   lastGiftAt: number | undefined,
   now: number,
 ): AskResult {
-  const gift = giftFrom(giver.job, receiver);
+  const gift = giftFrom(giver.role, receiver);
   if (!gift) return { kind: 'givesNothing' };
   if (giver.frozen) return { kind: 'frozen' };
   if (lastGiftAt !== undefined && now - lastGiftAt < givers.waitSeconds) {
@@ -75,10 +74,18 @@ export function askGiver(
   return { kind: 'given', load: gift };
 }
 
-/** The ammo box fills a character's paintballs, with no wait (SPEC 7.3). */
-export function refillAtAmmoBox(team: TeamName, at: Point, carried: Load): Load {
-  const near = distance(at, bases[team].ammoBox) <= givers.ammoBoxReachSteps;
-  return near ? { ...carried, paintballs: load.mostPaintballs } : carried;
+/**
+ * The team's boxes fill a character up, with no wait: the ammo box fills paintballs
+ * (SPEC 7.3), and the grenade box fills grenades (SPEC 18.3).
+ */
+export function refillAtBoxes(team: TeamName, at: Point, carried: Load): Load {
+  const { ammoBox, grenadeBox } = bases[team];
+  let after = carried;
+  if (distance(at, ammoBox) <= givers.ammoBoxReachSteps)
+    after = { ...after, paintballs: load.mostPaintballs };
+  if (distance(at, grenadeBox) <= givers.grenadeBoxReachSteps)
+    after = { ...after, grenades: load.mostGrenades };
+  return after;
 }
 
 /** A brush being used: how long is left (SPEC 7.1). */

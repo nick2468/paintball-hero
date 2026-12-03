@@ -75,3 +75,16 @@ These were saved from earlier phases.
   online: Safari's saved copy is not shared with the icon. After opening the icon
   online, waiting, and closing it fully, the game plays in Airplane Mode. The README
   steps now say this.
+
+## Phase 13: the speed test, and James's changes
+
+- James played the new teams on the Mac and on his iPad, with the AI playing.
+- With 16 a side there was too much paint flying, and everyone froze too quickly. James
+  chose 10 a side (1 squad leader, 5 soldiers, 2 medics, 2 support gunners), rifles for
+  every soldier, and grenades that take 20% and 10%.
+- Freezing too quickly is mostly the AI's 10% per hit. "Everyone takes 50 hits" is in
+  phase 14. James tried it for a while on the Mac only (not saved), and wants it.
+- iPad with 20 characters: 15 to 25 frames a second at first. After joining the shapes
+  that move together (the field went from 634 shapes to 36), about 30.
+- Mac: the test browser draws about 85 frames a second with no frame limit.
+- James added a paint mortar to his rules, to build in a later phase.

@@ -1,19 +1,18 @@
-// Who is on each team: their role, job, gun, speed, load and where they start (SPEC 3).
+// Who is on each team: their role, gun, speed, load and where they start (SPEC 3 and 18.2).
 // This file holds data only, with no 3D drawing, so tests can check it.
 
 import { type Point } from '../geometry';
 import { bases, type TeamName, teams, towardsNoMansLand } from '../field/layout';
-import { guns, load, speeds } from '../settings';
+import { guns, load, speeds, teamSize, teamStart } from '../settings';
 
 export type Role = 'squadLeader' | 'soldier' | 'medic' | 'supportGunner';
 export type GunName = keyof typeof guns;
 
-/**
- * Each team has 6 jobs (SPEC 3.1). The 3 soldiers have different jobs: one gives
- * grenades, one gives paintballs, and the third gives nothing.
- */
-export type Job =
-  'squadLeader' | 'grenadeSoldier' | 'ammoSoldier' | 'thirdSoldier' | 'medic' | 'supportGunner';
+/** Where a character is in their team: their role, and their number within it (from 1). */
+export interface Place {
+  readonly role: Role;
+  readonly number: number;
+}
 
 export interface Load {
   readonly paintballs: number;
@@ -21,12 +20,10 @@ export interface Load {
   readonly brushes: number;
 }
 
-export interface Character {
-  /** A name that is different for every character, such as "red-medic". */
+export interface Character extends Place {
+  /** A name that is different for every character, such as "red-medic-2". */
   readonly id: string;
   readonly team: TeamName;
-  readonly job: Job;
-  readonly role: Role;
   readonly gun: GunName;
   /** Steps per second (SPEC 3.2). */
   readonly speed: number;
@@ -37,19 +34,10 @@ export interface Character {
   readonly load: Load;
 }
 
-const roleOfJob: Readonly<Record<Job, Role>> = {
-  squadLeader: 'squadLeader',
-  grenadeSoldier: 'soldier',
-  ammoSoldier: 'soldier',
-  thirdSoldier: 'soldier',
-  medic: 'medic',
-  supportGunner: 'supportGunner',
-};
-
 /** Each role's gun (SPEC 3.1). */
 export const gunOfRole: Readonly<Record<Role, GunName>> = {
   squadLeader: 'pistol',
-  soldier: 'subMachineGun',
+  soldier: 'rifle', // James, phase 13: was the sub-machine gun (SPEC 18.2)
   medic: 'rifle',
   supportGunner: 'machineGun',
 };
@@ -62,32 +50,39 @@ const speedOfRole: Readonly<Record<Role, number>> = {
 };
 
 /**
- * Where each job stands at the start, around the team's normal spawn point. The first
- * number is steps towards No Man's Land; the second is steps south. The third soldier
- * stands on the spawn point itself. On the red team, that is the player.
+ * The places in a team, in order. Soldier 1 comes first: they stand on the spawn point,
+ * and on the red team that is the player.
  */
-const startOffsets: Readonly<Record<Job, Point>> = {
-  thirdSoldier: { x: 0, z: 0 },
-  grenadeSoldier: { x: 0, z: -2.5 },
-  ammoSoldier: { x: 0, z: 2.5 },
-  squadLeader: { x: -2, z: -1.5 },
-  medic: { x: -2, z: 1.5 },
-  supportGunner: { x: -3.5, z: 0 },
-};
+export const teamPlaces: readonly Place[] = (
+  ['soldier', 'squadLeader', 'medic', 'supportGunner'] as const
+).flatMap((role) =>
+  Array.from({ length: teamSize[role] }, (_, i): Place => ({ role, number: i + 1 })),
+);
 
-/** Facing east (towards blue) and facing west (towards red). See src/movement.ts. */
-const eastYaw = -Math.PI / 2;
-const westYaw = Math.PI / 2;
+/** The id of a character, such as "red-soldier-1". */
+export function characterId(team: TeamName, place: Place): string {
+  return `${team}-${place.role}-${place.number}`;
+}
 
-/** The order the jobs are listed in. */
-export const jobs: readonly Job[] = [
-  'squadLeader',
-  'grenadeSoldier',
-  'ammoSoldier',
-  'thirdSoldier',
-  'medic',
-  'supportGunner',
-];
+/** The player: red soldier 1 (SPEC 18.2). */
+export const playerId = characterId('red', { role: 'soldier', number: 1 });
+
+/**
+ * The start spots around the spawn point, nearest first, in grid squares: "back" counts
+ * rows away from No Man's Land, and "across" counts north (-) or south (+). The first spot
+ * is the spawn point itself.
+ */
+export function startSpots(count: number): { back: number; across: number }[] {
+  const spots: { back: number; across: number }[] = [];
+  const reach = Math.ceil(count / teamStart.rowsBack);
+  for (let back = 0; back < teamStart.rowsBack; back++) {
+    for (let across = -reach; across <= reach; across++) spots.push({ back, across });
+  }
+  const size = (s: { back: number; across: number }) => Math.hypot(s.back, s.across);
+  // Nearest first. Ties go to the front row, then north before south, so it never changes.
+  spots.sort((a, b) => size(a) - size(b) || a.back - b.back || a.across - b.across);
+  return spots.slice(0, count);
+}
 
 export function fullLoad(): Load {
   return {
@@ -97,26 +92,35 @@ export function fullLoad(): Load {
   };
 }
 
-function makeCharacter(team: TeamName, job: Job): Character {
-  const role = roleOfJob[job];
+/** Facing east (towards blue) and facing west (towards red). See src/movement.ts. */
+const eastYaw = -Math.PI / 2;
+const westYaw = Math.PI / 2;
+
+function makeTeam(team: TeamName): Character[] {
   const spawn = bases[team].normalSpawn;
   const ahead = towardsNoMansLand(team);
-  const offset = startOffsets[job];
-  return {
-    id: `${team}-${job}`,
-    team,
-    job,
-    role,
-    gun: gunOfRole[role],
-    speed: speedOfRole[role],
-    isPlayer: team === 'red' && job === 'thirdSoldier',
-    start: { x: spawn.x + ahead * offset.x, z: spawn.z + offset.z },
-    startYaw: team === 'red' ? eastYaw : westYaw,
-    load: fullLoad(),
-  };
+  const spots = startSpots(teamPlaces.length);
+  return teamPlaces.map((place, i) => {
+    const spot = spots[i] ?? { back: 0, across: 0 };
+    const id = characterId(team, place);
+    return {
+      ...place,
+      id,
+      team,
+      gun: gunOfRole[place.role],
+      speed: speedOfRole[place.role],
+      isPlayer: id === playerId,
+      start: {
+        x: spawn.x - ahead * spot.back * teamStart.spacingSteps,
+        z: spawn.z + spot.across * teamStart.spacingSteps,
+      },
+      startYaw: team === 'red' ? eastYaw : westYaw,
+      load: fullLoad(),
+    };
+  });
 }
 
-/** Both teams: 12 characters. The player is the red third soldier (SPEC 3.1). */
+/** Both teams: 20 characters. The player is red soldier 1 (SPEC 18.2). */
 export function makeTeams(): Character[] {
-  return teams.flatMap((team) => jobs.map((job) => makeCharacter(team, job)));
+  return teams.flatMap(makeTeam);
 }

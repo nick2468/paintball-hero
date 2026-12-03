@@ -1,6 +1,6 @@
 // Things that happen in a game. Sounds, pictures, the HUD and points all react to them.
 
-import type { Job } from './characters/roster';
+import type { Role } from './characters/roster';
 import type { Point3 } from './combat/rays';
 import type { TeamName } from './field/layout';
 import type { FlagEvent } from './flags';
@@ -30,7 +30,7 @@ export type GameEvent =
   | {
       readonly kind: 'asked';
       readonly characterId: string;
-      readonly giverJob: Job;
+      readonly giverRole: Role;
       readonly result: AskResult;
     }
   /** The time ran out with the same points (SPEC 2). A win is the 'won' flag event. */

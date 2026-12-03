@@ -1,7 +1,7 @@
 // Plays sounds and shows pictures and messages for the things that happened in the game
 // (SPEC 10.3 and 13.2). The game rules make the events (src/game.ts); this file reacts.
 
-import type { Job } from './characters/roster';
+import type { Role } from './characters/roster';
 import { burstSize, type Splashes } from './combat/paint-view';
 import type { Point3 } from './combat/rays';
 import type { GameEvent } from './game';
@@ -11,17 +11,15 @@ import type { Hud } from './screens/hud';
 import { loudnessAt, playBurst, playCheer, playClick, playShot, playSplat } from './sound';
 
 /** Each giver's name, for messages. */
-const giverName: Readonly<Record<Job, string>> = {
+const giverName: Readonly<Record<Role, string>> = {
   squadLeader: 'Squad leader',
-  grenadeSoldier: 'Grenade soldier',
-  ammoSoldier: 'Ammo soldier',
-  thirdSoldier: 'Soldier',
+  soldier: 'Soldier',
   medic: 'Medic',
   supportGunner: 'Support gunner',
 };
 
 /** The message for asking a giver (SPEC 10.3). Getting the item needs no message. */
-function askMessage(giver: Job, result: AskResult): string | null {
+function askMessage(giver: Role, result: AskResult): string | null {
   switch (result.kind) {
     case 'frozen':
       return `${giverName[giver]} is frozen`;
@@ -84,7 +82,7 @@ export function showEvents(events: readonly GameEvent[], to: EventShowing): void
         to.splashes.add(e.at, e.team, burstSize);
         break;
       case 'asked': {
-        const text = askMessage(e.giverJob, e.result);
+        const text = askMessage(e.giverRole, e.result);
         if (text) to.hud.message(text);
         break;
       }

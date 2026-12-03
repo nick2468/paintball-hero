@@ -7,7 +7,7 @@ import {
   healedByBrush,
   medicsHeal,
   type Patient,
-  refillAtAmmoBox,
+  refillAtBoxes,
   startBrush,
 } from '../../src/items';
 import { givers, load } from '../../src/settings';
@@ -18,28 +18,22 @@ const full = {
   grenades: load.mostGrenades,
   brushes: load.mostBrushes,
 };
-const giver = (job: Parameters<typeof giftFrom>[0], frozen = false) => ({
-  id: `red-${job}`,
-  job,
+const giver = (role: Parameters<typeof giftFrom>[0], frozen = false) => ({
+  id: `red-${role}-1`,
+  role,
   frozen,
 });
 
-describe('givers (SPEC 7.2)', () => {
-  it('the grenade soldier fills grenades up to 3', () => {
-    expect(giftFrom('grenadeSoldier', { ...empty, grenades: 1 })?.grenades).toBe(3);
-  });
-  it('the ammo soldier gives 45 paintballs', () => {
-    expect(giftFrom('ammoSoldier', { ...empty, paintballs: 10 })?.paintballs).toBe(55);
-  });
-  it('the support gunner gives 90 paintballs', () => {
+describe('givers (SPEC 7.2 and 18.2)', () => {
+  it('a support gunner gives 90 paintballs', () => {
     expect(giftFrom('supportGunner', { ...empty, paintballs: 10 })?.paintballs).toBe(100);
   });
-  it('the medic fills brushes up to 3', () => {
+  it('a medic fills brushes up to 3', () => {
     expect(giftFrom('medic', empty)?.brushes).toBe(3);
   });
-  it('the squad leader and the third soldier give nothing', () => {
+  it('the squad leader and the soldiers give nothing', () => {
     expect(giftFrom('squadLeader', empty)).toBeNull();
-    expect(giftFrom('thirdSoldier', empty)).toBeNull();
+    expect(giftFrom('soldier', empty)).toBeNull();
   });
   it('never goes over the most a character can carry', () => {
     const nearlyFull = load.mostPaintballs - 10;
@@ -49,17 +43,21 @@ describe('givers (SPEC 7.2)', () => {
   });
 
   it('gives at once when asked', () => {
-    const r = askGiver(empty, giver('ammoSoldier'), undefined, 100);
+    const r = askGiver(empty, giver('supportGunner'), undefined, 100);
     expect(r).toEqual({
       kind: 'given',
-      load: { ...empty, paintballs: givers.ammoSoldierPaintballs },
+      load: { ...empty, paintballs: givers.supportGunnerPaintballs },
     });
   });
   it('does not give again before 1.5 minutes, and says how long to wait', () => {
-    expect(askGiver(empty, giver('ammoSoldier'), 100, 130)).toEqual({ kind: 'wait', seconds: 60 });
+    expect(askGiver(empty, giver('supportGunner'), 100, 130)).toEqual({
+      kind: 'wait',
+      seconds: 60,
+    });
   });
   it('gives again after 1.5 minutes', () => {
-    expect(askGiver(empty, giver('ammoSoldier'), 100, 100 + givers.waitSeconds).kind).toBe('given');
+    const again = askGiver(empty, giver('supportGunner'), 100, 100 + givers.waitSeconds);
+    expect(again.kind).toBe('given');
   });
   it('says "full" when the load is already full of that item, and gives nothing', () => {
     expect(askGiver(full, giver('medic'), undefined, 100)).toEqual({ kind: 'full' });
@@ -67,23 +65,50 @@ describe('givers (SPEC 7.2)', () => {
   it('cannot give while frozen', () => {
     expect(askGiver(empty, giver('medic', true), undefined, 100)).toEqual({ kind: 'frozen' });
   });
-  it('reports a character who gives nothing', () => {
-    expect(askGiver(empty, giver('squadLeader'), undefined, 100)).toEqual({ kind: 'givesNothing' });
+  it('reports a soldier, who gives nothing', () => {
+    expect(askGiver(empty, giver('soldier'), undefined, 100)).toEqual({ kind: 'givesNothing' });
   });
 });
 
 describe('the ammo box (SPEC 7.3)', () => {
-  it('fills paintballs within 2 steps of your own ammo box', () => {
+  it('fills paintballs within 2 steps of your own ammo box, and nothing else', () => {
     const box = bases.red.ammoBox;
-    expect(refillAtAmmoBox('red', { x: box.x + 1.5, z: box.z }, empty)).toEqual({
+    expect(refillAtBoxes('red', { x: box.x + 1.5, z: box.z }, empty)).toEqual({
       ...empty,
       paintballs: load.mostPaintballs,
     });
   });
   it('does nothing further away, or at the other team’s box', () => {
     const red = bases.red.ammoBox;
-    expect(refillAtAmmoBox('red', { x: red.x + 3, z: red.z }, empty)).toEqual(empty);
-    expect(refillAtAmmoBox('red', bases.blue.ammoBox, empty)).toEqual(empty);
+    expect(refillAtBoxes('red', { x: red.x + 3, z: red.z }, empty)).toEqual(empty);
+    expect(refillAtBoxes('red', bases.blue.ammoBox, empty)).toEqual(empty);
+  });
+});
+
+describe('the grenade box (SPEC 18.3)', () => {
+  it('stands 5 steps north of each flag pole', () => {
+    expect(bases.red.grenadeBox).toEqual({ x: bases.red.flagPole.x, z: bases.red.flagPole.z - 5 });
+    expect(bases.blue.grenadeBox).toEqual({
+      x: bases.blue.flagPole.x,
+      z: bases.blue.flagPole.z - 5,
+    });
+  });
+  it('fills grenades up to 3 within 2 steps, and gives nothing else', () => {
+    const box = bases.red.grenadeBox;
+    const some = { ...empty, grenades: 1 };
+    expect(refillAtBoxes('red', { x: box.x, z: box.z + 1.5 }, some)).toEqual({
+      ...empty,
+      grenades: load.mostGrenades,
+    });
+  });
+  it('never fills over 3', () => {
+    const box = bases.red.grenadeBox;
+    expect(refillAtBoxes('red', box, full).grenades).toBe(load.mostGrenades);
+  });
+  it('does nothing further away, or at the other team’s box', () => {
+    const red = bases.red.grenadeBox;
+    expect(refillAtBoxes('red', { x: red.x, z: red.z - 3 }, empty)).toEqual(empty);
+    expect(refillAtBoxes('red', bases.blue.grenadeBox, empty)).toEqual(empty);
   });
 });
 
@@ -118,7 +143,7 @@ describe('the medic heals frozen teammates (SPEC 6)', () => {
     isMedic: false,
   };
   const medic: Patient = {
-    id: 'red-medic',
+    id: 'red-medic-1',
     team: 'red',
     position: { x: 11.5, z: 10 },
     frozen: false,
@@ -144,7 +169,7 @@ describe('the medic heals frozen teammates (SPEC 6)', () => {
     expect(run([frozen, { ...medic, position: { x: 13, z: 10 } }], 5)).toEqual([]);
   });
   it('does not heal the other team, and a frozen medic cannot heal', () => {
-    expect(run([frozen, { ...medic, team: 'blue', id: 'blue-medic' }], 5)).toEqual([]);
+    expect(run([frozen, { ...medic, team: 'blue', id: 'blue-medic-1' }], 5)).toEqual([]);
     expect(run([frozen, { ...medic, frozen: true }], 5)).toEqual([]);
   });
 });

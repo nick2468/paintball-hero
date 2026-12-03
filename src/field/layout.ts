@@ -93,6 +93,8 @@ export interface Base {
   readonly team: TeamName;
   readonly flagPole: Point;
   readonly ammoBox: Point;
+  /** North of the flag pole (SPEC 18.3). */
+  readonly grenadeBox: Point;
   readonly normalSpawn: Point;
   readonly farSpawn: Point;
 }
@@ -108,6 +110,7 @@ function makeBase(team: TeamName, flagPole: Point, farSpawnX: number): Base {
     team,
     flagPole,
     ammoBox: { x: flagPole.x + ahead * base.ammoBoxFromPoleSteps, z: flagPole.z },
+    grenadeBox: { x: flagPole.x, z: flagPole.z - base.grenadeBoxNorthOfPoleSteps },
     normalSpawn: { x: flagPole.x - ahead * base.normalSpawnBehindPoleSteps, z: flagPole.z },
     farSpawn: { x: farSpawnX, z: middleZ },
   };

@@ -42,7 +42,7 @@ test('M turns the sound off and on, and the start screen switch follows', async 
 });
 
 test('the controls screen changes a key, swaps, saves it, and resets', async ({ page }) => {
-  test.setTimeout(60000); // It loads the 3D game twice.
+  test.setTimeout(90000); // It loads the 3D game twice, with 20 characters.
   const errors = watchErrors(page);
   await openStart(page);
   await page.getByRole('button', { name: 'Controls' }).click();
@@ -76,7 +76,7 @@ test('plays from the start screen to a red win, then plays again', async ({ page
   const view = await openGame(page);
   // Freeze a blue player, so red has more points: Red 35, Blue 15.
   await page.evaluate(() => {
-    for (let i = 0; i < 10; i++) window.paintballHeroTest?.hit('blue-medic', 'red');
+    for (let i = 0; i < 10; i++) window.paintballHeroTest?.hit('blue-medic-1', 'red');
   });
   await expect(page.locator('#hud-red')).toHaveText('Red 35');
   await page.evaluate(() => window.paintballHeroTest?.endIn(1));

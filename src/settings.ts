@@ -53,20 +53,34 @@ export const brush = {
 export const grenade = {
   fuseSeconds: 0, // James: bursts when it lands (was 3 seconds after, until the play test)
   nearSteps: 3, // James: 0 to 3 steps
-  nearLoss: 35, // James
+  nearLoss: 20, // James: was 35, until phase 13 (SPEC 18.2)
   farSteps: 5, // James: over 3 to 5 steps
-  farLoss: 25, // James
+  farLoss: 10, // James: was 25, until phase 13 (SPEC 18.2)
   throwDistanceSteps: 15,
 } as const;
 
-/** Givers and the ammo box (SPEC 7.2, 7.3 and 14). */
+/** Givers, the ammo box and the grenade box (SPEC 7.2, 7.3, 14 and 18.3). */
 export const givers = {
   waitSeconds: 90, // James: 1.5 minutes
-  ammoSoldierPaintballs: 45, // James: 15, then 3 times more in the play test
   supportGunnerPaintballs: 90, // James: 30, then 3 times more in the play test
   askDistanceSteps: 3,
   askDoublePressSeconds: 0.4,
   ammoBoxReachSteps: 2,
+  grenadeBoxReachSteps: 2, // Starting value (SPEC 15, question 9)
+} as const;
+
+/** How many of each role are on each team (SPEC 18.2). James chose 10, after trying 16. */
+export const teamSize = {
+  squadLeader: 1,
+  soldier: 5,
+  medic: 2,
+  supportGunner: 2,
+} as const;
+
+/** The start: a grid around the spawn point, rows going back from it (SPEC 18.2). */
+export const teamStart = {
+  spacingSteps: 2,
+  rowsBack: 3,
 } as const;
 
 /** The medic healing a frozen teammate (SPEC 6 and 14). */
@@ -116,6 +130,7 @@ export const base = {
   redFlagPole: { x: 24, z: 35 },
   blueFlagPole: { x: 96, z: 35 },
   ammoBoxFromPoleSteps: 5,
+  grenadeBoxNorthOfPoleSteps: 5, // James (SPEC 15, question 9)
   normalSpawnBehindPoleSteps: 6,
   spawnMarkRadiusSteps: 2,
 } as const;
@@ -263,6 +278,12 @@ export const ai = {
   brushBelowHealth: 50,
   medicWithinSteps: 30,
   ammoBelowPaintballs: 10,
+  /** Under Defend, this many soldiers still go for the enemy flag (James, SPEC 18.2). */
+  soldiersAttackingOnDefend: 0,
+  /** Under Attack, this many medics follow the attackers. The rest stay home (James). */
+  medicsFollowingAttackers: 1,
+  /** Teammates spread out this far apart across their guard spots, in steps. */
+  spreadSteps: 0.5,
   /** Path finding: the size of each square of the map grid, in steps. A starting value. */
   pathGridSteps: 0.5,
   /** How often an AI player works out its path again, in seconds. A starting value. */
@@ -287,7 +308,7 @@ export const ai = {
 
 /** The victory dance (SPEC 10.5). James chose the dance; these sizes are starting values. */
 export const victory = {
-  danceCircleSteps: 2.5, // The red team stands in a ring this far from the flag pole.
+  danceCircleSteps: 4, // The red team stands in a ring this far from the flag pole (18.2).
   cameraBackSteps: 9, // The camera looks at the ring from this far away,
   cameraUpSteps: 3.5, // and this high up.
   cameraFlySeconds: 2, // The camera takes this long to fly out of the player's head.

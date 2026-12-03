@@ -90,10 +90,11 @@ const aimHeight = 1.2;
 function member(f: Fighter, world: World): Member {
   return {
     ...runnerOf(f),
-    job: f.info.job,
+    place: { role: f.info.role, number: f.info.number },
     takingFlag: (world.pickUpSeconds[f.info.id] ?? 0) > 0,
     upTower: upTower(f),
     paintballs: f.load.paintballs,
+    grenades: f.load.grenades,
     brushes: f.load.brushes,
   };
 }
@@ -159,7 +160,7 @@ function whileFrozen(me: Fighter, mind: Mind, world: World, seconds: number): De
   const medicComing = everyone.some(
     (m) =>
       m.team === me.info.team &&
-      m.job === 'medic' &&
+      m.place.role === 'medic' &&
       !m.frozen &&
       patientOf(m, everyone)?.id === me.info.id,
   );

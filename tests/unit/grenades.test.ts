@@ -38,13 +38,13 @@ describe('grenades (SPEC 5.4)', () => {
     }
   });
 
-  it('takes 35% from 0 to 3 steps away', () => {
-    expect(burstDamage(burst, 'blue', { x: 50, z: 30 })).toBe(35);
-    expect(burstDamage(burst, 'blue', { x: 53, z: 30 })).toBe(35);
+  it('takes 20% from 0 to 3 steps away (James, phase 13)', () => {
+    expect(burstDamage(burst, 'blue', { x: 50, z: 30 })).toBe(20);
+    expect(burstDamage(burst, 'blue', { x: 53, z: 30 })).toBe(20);
   });
-  it('takes 25% from over 3 to 5 steps away', () => {
-    expect(burstDamage(burst, 'blue', { x: 53.5, z: 30 })).toBe(25);
-    expect(burstDamage(burst, 'blue', { x: 50, z: 35 })).toBe(25);
+  it('takes 10% from over 3 to 5 steps away (James, phase 13)', () => {
+    expect(burstDamage(burst, 'blue', { x: 53.5, z: 30 })).toBe(10);
+    expect(burstDamage(burst, 'blue', { x: 50, z: 35 })).toBe(10);
   });
   it('does not hurt anyone more than 5 steps away', () => {
     expect(burstDamage(burst, 'blue', { x: 55.5, z: 30 })).toBe(0);
