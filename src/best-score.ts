@@ -8,7 +8,7 @@ import { readSaved, type Store, writeSaved } from './storage';
 /** The name the best score is saved under in local storage. */
 export const bestScoreName = 'paintball-hero-best-score';
 
-/** The best score after a game, and whether this game set it. */
+/** The best score after a game, and whether this game beat the one before. */
 export interface BestScore {
   readonly best: number;
   readonly isNew: boolean;
@@ -22,13 +22,14 @@ export function loadBest(store: Store | null): number | null {
 
 /**
  * A game reached the end screen with red on these points: compare them with the best
- * score, and save them if they beat it. The first game ever sets the first best score.
+ * score, and save them if they beat it. The first game ever sets the first best score,
+ * but it is not called new, because there was nothing to beat (James, phase 14).
  */
 export function recordGame(store: Store | null, redPoints: number): BestScore {
   const before = loadBest(store);
-  const isNew = before === null || redPoints > before;
-  if (isNew) writeSaved(store, bestScoreName, redPoints);
-  return { best: isNew ? redPoints : before, isNew };
+  if (before !== null && redPoints <= before) return { best: before, isNew: false };
+  writeSaved(store, bestScoreName, redPoints);
+  return { best: redPoints, isNew: before !== null };
 }
 
 /** Forgets the best score. The browser tests use it, so each test starts the same. */

@@ -174,10 +174,14 @@ export const movement = {
 } as const;
 
 /**
- * How fast things fall, in steps per second per second. Paintballs, grenades and jumps
- * use it. James: half of the real world's 9.8, to tune in the play test (SPEC 18.6).
+ * How fast things fall, in steps per second per second (SPEC 18.6). The real world's is
+ * 9.8. James tried half (4.9) for everything in the phase 14 play test. Jumps were too
+ * floaty, and he wanted paintballs to drop almost not at all.
  */
-export const gravityStepsPerSecondSquared = 4.9;
+export const gravity = {
+  jumpsStepsPerSecondSquared: 6.5, // James: two thirds of 9.8
+  thrownStepsPerSecondSquared: 0.5, // James: paintballs and grenades, almost none
+} as const;
 
 /**
  * The body of every character, for collisions and the first-person camera.
@@ -237,7 +241,6 @@ export const mouse = {
 /** Paintballs in flight (SPEC 5.3 and 14). */
 export const paintball = {
   speedStepsPerSecond: 40,
-  gravityStepsPerSecondSquared,
 } as const;
 
 /** One gun (SPEC 5.1). */

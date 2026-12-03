@@ -7,7 +7,7 @@ import { supportHeight } from '../collision';
 import type { TeamName } from '../field/layout';
 import { distance, radians } from '../geometry';
 import { runOut } from '../timing';
-import { grenade, gravityStepsPerSecondSquared as gravity } from '../settings';
+import { grenade, gravity as allGravity } from '../settings';
 import { aimDirection, stopperBoxes } from './paintballs';
 import { type Point3, segmentHitsBox } from './rays';
 
@@ -25,6 +25,9 @@ export interface Burst {
   readonly at: Point3;
   readonly team: TeamName;
 }
+
+/** Grenades fall like paintballs (James, phase 14). */
+const gravity = allGravity.thrownStepsPerSecondSquared;
 
 /**
  * The throw speed that sends a grenade the furthest throw distance on flat ground

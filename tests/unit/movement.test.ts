@@ -2,15 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canStand, inRiver, supportHeight } from '../../src/collision';
 import { bridge, ladderFoot, obstacles, riverCentreX, towers } from '../../src/field/layout';
 import { facing, type MoveInput, type MoverState, startState, step } from '../../src/movement';
-import {
-  body,
-  gravityStepsPerSecondSquared,
-  movement,
-  obstacleSizes,
-  river,
-  speeds,
-  tower,
-} from '../../src/settings';
+import { body, gravity, movement, obstacleSizes, river, speeds, tower } from '../../src/settings';
 
 const east = -Math.PI / 2;
 const west = Math.PI / 2;
@@ -115,8 +107,8 @@ describe('jumping', () => {
     expect(s.feetY).toBe(0);
   });
 
-  it('floats: at half gravity a jump stays in the air about 1.5 seconds (SPEC 18.6)', () => {
-    expect(gravityStepsPerSecondSquared).toBe(9.8 / 2);
+  it('floats a little: at two thirds gravity a jump stays up about 1.3 seconds (SPEC 18.6)', () => {
+    expect(gravity.jumpsStepsPerSecondSquared).toBe(6.5);
     let s = startState({ x: 20, z: 30 });
     let airSeconds = 0;
     for (let t = 0; t < 2; t += frame) {
@@ -124,9 +116,10 @@ describe('jumping', () => {
       if (s.feetY > 0) airSeconds += frame;
     }
     // Up and down again: 2 x the square root of (2 x height / gravity).
-    const expected = 2 * Math.sqrt((2 * movement.jumpHeightSteps) / gravityStepsPerSecondSquared);
+    const expected =
+      2 * Math.sqrt((2 * movement.jumpHeightSteps) / gravity.jumpsStepsPerSecondSquared);
     expect(airSeconds).toBeCloseTo(expected, 1);
-    expect(airSeconds).toBeGreaterThan(1.4);
+    expect(airSeconds).toBeGreaterThan(1.2);
   });
 
   it('can jump over a crate', () => {

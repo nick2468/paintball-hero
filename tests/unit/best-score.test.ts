@@ -6,9 +6,9 @@ describe('the best score (SPEC 18.8)', () => {
   it('has no best score before any game ends', () => {
     expect(loadBest(store())).toBeNull();
   });
-  it('makes the first game the first best score, and saves it', () => {
+  it('makes the first game the first best score, and saves it, but does not call it new', () => {
     const s = store();
-    expect(recordGame(s, 40)).toEqual({ best: 40, isNew: true });
+    expect(recordGame(s, 40)).toEqual({ best: 40, isNew: false });
     expect(loadBest(s)).toBe(40);
   });
   it('saves a new best score when red beats it', () => {
@@ -36,6 +36,6 @@ describe('the best score (SPEC 18.8)', () => {
   });
   it('keeps working when the browser refuses storage', () => {
     expect(loadBest(refusingStore)).toBeNull();
-    expect(recordGame(refusingStore, 40)).toEqual({ best: 40, isNew: true });
+    expect(recordGame(refusingStore, 40)).toEqual({ best: 40, isNew: false });
   });
 });
