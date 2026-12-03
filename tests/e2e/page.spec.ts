@@ -66,13 +66,13 @@ test('the player starts at the red normal spawn point and walks forward with W',
   expect(errors).toEqual([]);
 });
 
-test('32 characters are on the field: 31 models, and the player as an arm and gun', async ({
+test('20 characters are on the field: 19 models, and the player as an arm and gun', async ({
   page,
 }) => {
   const errors = watchErrors(page);
   const view = await openGame(page);
-  await expect(view).toHaveAttribute('data-characters', '32');
-  await expect(view).toHaveAttribute('data-character-models', '31');
+  await expect(view).toHaveAttribute('data-characters', '20');
+  await expect(view).toHaveAttribute('data-character-models', '19');
   expect(errors).toEqual([]);
 });
 

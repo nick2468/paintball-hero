@@ -256,28 +256,28 @@ check on the real iPad, because no test browser is an old iPad.
 
 ## Phase 13 - Bigger teams and the grenade box
 
-Goal: 16 players on each side, and the grenade box, with the game still fast enough on
+Goal: 10 players on each side (James first chose 16), and the grenade box, with the game still fast enough on
 the iPad (SPEC 18.1 to 18.3). Before you start, ask James questions 9, 10, 12, 13 and
 14 in SPEC section 15, and write his answers in the spec.
 
-- [ ] Speed test first (18.1): put 16 characters on each team, with the AI playing.
+- [ ] Speed test first (18.1): put the new teams on the field, with the AI playing.
       Measure with `?fps` on the Mac and on the iPad over the home Wi-Fi. Write the
       numbers in the pull request.
 - [ ] If the iPad is below 30 frames a second, make it faster without changing how the
       game plays (18.1). If it is still below 30, stop and ask Dad.
-- [ ] The new teams: 1 squad leader, 9 soldiers, 2 medics, 4 support gunners. Soldiers
+- [ ] The new teams: 1 squad leader, 5 soldiers, 2 medics, 2 support gunners. Soldiers
       give nothing. Start positions around the spawn point (18.2).
 - [ ] AI jobs for more players: soldiers who attack under Defend, and the 2 medics
       (18.2).
 - [ ] The grenade box: the model, filling up to 3 grenades, and AI players using it
       (18.3).
-- [ ] The victory dance fits 16 red characters (18.2).
+- [ ] The victory dance fits 10 red characters (18.2).
 - [ ] Update `README.md`: the team size, and where grenades come from.
 
-Test: unit tests for the team counts (1, 9, 2, 4 on each team), no soldier giving items,
+Test: unit tests for the team counts (1, 5, 2, 2 on each team), no soldier giving items,
 the grenade box (fills up to 3, only within reach, never over 3) and the Defend jobs. A
-browser test checks that 32 characters draw. The 60-second AI browser test passes with
-32 characters. All earlier tests still pass.
+browser test checks that 20 characters draw. The 60-second AI browser test passes with
+20 characters. All earlier tests still pass.
 
 - [ ] All checks pass.
 - [ ] Reuse and duplication review done.

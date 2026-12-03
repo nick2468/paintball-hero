@@ -47,11 +47,11 @@ function shootOnce(state: GameState) {
 }
 
 describe('the game', () => {
-  it('starts with 32 healthy characters with full loads, and no paintballs', () => {
+  it('starts with 20 healthy characters with full loads, and no paintballs', () => {
     const g = newGame();
     expect(g.score).toEqual({ red: 25, blue: 25 });
     expect(g.captures).toEqual({ red: 0, blue: 0 });
-    expect(g.fighters).toHaveLength(32);
+    expect(g.fighters).toHaveLength(20);
     expect(g.fighters.every((f) => f.status.health === health.full && !f.status.frozen)).toBe(true);
     expect(g.paintballs).toHaveLength(0);
   });

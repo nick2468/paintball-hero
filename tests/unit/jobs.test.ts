@@ -27,18 +27,18 @@ const team: Member[] = teamPlaces.map((p) => member(p.role, p.number));
 const soldiers = teamPlaces.filter((p) => p.role === 'soldier');
 
 describe('AI jobs (SPEC 11.2 and 18.2)', () => {
-  it('sends all 9 soldiers for the enemy flag on Attack', () => {
-    expect(soldiers).toHaveLength(9);
+  it('sends all 5 soldiers for the enemy flag on Attack', () => {
+    expect(soldiers).toHaveLength(5);
     expect(soldiers.every((p) => attacks(p, 'attack'))).toBe(true);
   });
-  it('keeps all 9 soldiers defending on Defend (James)', () => {
+  it('keeps all 5 soldiers defending on Defend (James)', () => {
     expect(soldiers.filter((p) => attacks(p, 'defend'))).toHaveLength(0);
     const g = goalFor(member('soldier', 5), 'defend', flagsAtHome, team);
     expect(g.reason).toBe('guardArea');
   });
-  it('sends all 4 support gunners on Attack, and none on Defend', () => {
+  it('sends both support gunners on Attack, and none on Defend', () => {
     const gunners = teamPlaces.filter((p) => p.role === 'supportGunner');
-    expect(gunners).toHaveLength(4);
+    expect(gunners).toHaveLength(2);
     expect(gunners.every((p) => attacks(p, 'attack'))).toBe(true);
     expect(gunners.some((p) => attacks(p, 'defend'))).toBe(false);
   });

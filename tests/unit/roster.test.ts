@@ -8,21 +8,21 @@ import { body, load, speeds } from '../../src/settings';
 const everyone = makeTeams();
 
 describe('teams', () => {
-  it('has 32 characters with different ids', () => {
-    expect(everyone).toHaveLength(32);
-    expect(new Set(everyone.map((c) => c.id)).size).toBe(32);
+  it('has 20 characters with different ids', () => {
+    expect(everyone).toHaveLength(20);
+    expect(new Set(everyone.map((c) => c.id)).size).toBe(20);
   });
 
   it.each(['red', 'blue'] as const)(
-    'gives the %s team 1 squad leader, 9 soldiers, 2 medics and 4 support gunners',
+    'gives the %s team 1 squad leader, 5 soldiers, 2 medics and 2 support gunners',
     (team) => {
       const roles = everyone.filter((c) => c.team === team).map((c) => c.role);
       const count = (role: string) => roles.filter((r) => r === role).length;
-      expect(roles).toHaveLength(16);
+      expect(roles).toHaveLength(10);
       expect(count('squadLeader')).toBe(1);
-      expect(count('soldier')).toBe(9);
+      expect(count('soldier')).toBe(5);
       expect(count('medic')).toBe(2);
-      expect(count('supportGunner')).toBe(4);
+      expect(count('supportGunner')).toBe(2);
     },
   );
 
@@ -47,9 +47,7 @@ describe('teams', () => {
     expect(leader?.speed).toBe(speeds.squadLeader);
     expect(gunner?.gun).toBe('machineGun');
     expect(gunner?.speed).toBe(speeds.supportGunner);
-    expect(
-      everyone.filter((c) => c.role === 'soldier').every((c) => c.gun === 'subMachineGun'),
-    ).toBe(true);
+    expect(everyone.filter((c) => c.role === 'soldier').every((c) => c.gun === 'rifle')).toBe(true);
     expect(everyone.find((c) => c.role === 'medic')?.gun).toBe('rifle');
   });
 

@@ -44,7 +44,7 @@ with 5 AI teammates. The blue team is 6 AI players. The first team to capture th
 enemy flag 3 times wins. If no team does this in 1 hour, the team with the most points
 wins.
 
-From phase 13, each team has 16 players instead of 6 (see 18).
+From phase 13, each team has 10 players instead of 6 (see 18).
 
 ## 3. Teams and characters
 
@@ -688,11 +688,11 @@ builder asks James first and writes his answers here. James answered 9, 10, 12, 
     at all).
 12. Under Defend, how many soldiers still go for the enemy flag? With 3 soldiers it was
     1. Starting answer: 3 of the 9 soldiers.
-    **James: none. Under Defend, all 9 soldiers defend.**
+    **James: none. Under Defend, all the soldiers defend.**
 13. What do the 2 medics do under Attack? Starting answer: 1 medic follows the
     attackers, as now. The other stays in the flag area to heal defenders.
     **James: yes, 1 goes and 1 stays.**
-14. Each of the 4 support gunners gives 90 paintballs, with the 1.5-minute wait for
+14. Each support gunner gives 90 paintballs, with the 1.5-minute wait for
     each giver. Is that right? Starting answer: yes.
     **James: yes.**
 15. Where does the best score show? Starting answer: on the start screen ("Best score:
@@ -829,10 +829,10 @@ question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
 
 ### 18.1 Speed comes first
 
-- 32 characters replace 12. Each one is drawn, and each AI player looks for enemies and
+- 20 characters replace 12 (James first chose 32, then 20; see 18.2). Each one is drawn, and each AI player looks for enemies and
   finds paths. The iPad ran at about 35 frames a second with 12. The goal is still at
   least 30 (17.3).
-- Phase 13 starts by putting all 32 characters on the field and measuring with `?fps`,
+- Phase 13 starts by putting all the characters on the field and measuring with `?fps`,
   on the Mac and on the iPad, with the AI playing. Write the numbers in the pull request.
 - If the iPad is below 30, make the game faster without changing how it plays. For
   example: share shapes and colours (geometry and materials) between characters, join
@@ -846,25 +846,30 @@ question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
 | Role | Count on each team | Gives |
 | --- | --- | --- |
 | Squad leader | 1 | Nothing. Gives orders. |
-| Soldier | 9 | Nothing |
+| Soldier | 5 | Nothing |
 | Medic | 2 | Brushes, up to 3. Heals frozen teammates. |
-| Support gunner | 4 | 90 paintballs (question 14) |
+| Support gunner | 2 | 90 paintballs (question 14) |
 
-- Red has the player and 15 AI players. Blue has 16 AI players. The player is one of
-  the 9 red soldiers.
-- The grenade soldier, the ammo soldier and the third soldier go away. All 9 soldiers
+James first chose 16 a side (1, 9, 2, 4). In the phase 13 speed test there was too much
+paint flying, so he chose 10 a side (1, 5, 2, 2) and rifles for the soldiers.
+
+- Red has the player and 9 AI players. Blue has 10 AI players. The player is one of
+  the 5 red soldiers.
+- The grenade soldier, the ammo soldier and the third soldier go away. All 5 soldiers
   are the same, and none gives items. The givers are the medics and the support
   gunners. The giver rules in 7.2 stay the same: the 1.5-minute wait is for each pair
   of character and giver.
-- Guns, speeds and models stay the same for each role.
+- Soldiers carry the rifle instead of the sub-machine gun, the player too (James, phase
+  13: there was too much paint flying). This replaces the soldier's gun
+  in 3.1, 5.1 and 10. Other guns, speeds and models stay the same for each role.
 - At the start, each team stands in a group around its normal spawn point, about 2
   steps apart. Nobody starts inside a flag circle, an obstacle or another character.
   The player stands on the spawn point itself, as now.
 - Under each order, the jobs in 11.2 stay the same, with these changes for more
-  players: under Defend, all 9 soldiers defend and none go for the enemy flag (question 12),
+  players: under Defend, all the soldiers defend and none go for the enemy flag (question 12),
   and under Attack, 1 medic follows the attackers and the other stays in the flag area
   (question 13).
-- The victory dance (10.5) fits all 16 red characters around the flag pole without
+- The victory dance (10.5) fits all 10 red characters around the flag pole without
   overlapping. Starting value: a ring 4 steps from the pole.
 - Character names in the code and the test hooks change with the jobs. Update the
   browser tests to find the player by the new name.
@@ -928,7 +933,7 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
 
 | Value | Number | Set by |
 | --- | --- | --- |
-| Team size | 16: 1 squad leader, 9 soldiers, 2 medics, 4 support gunners | James |
+| Team size | 10: 1 squad leader, 5 soldiers, 2 medics, 2 support gunners | James |
 | Health lost per paintball hit | 2%, for every character | James |
 | AI sight distance | 25 steps | James |
 | Gravity (jumps, paintballs, grenades) | 4.9 steps per second per second (half of 9.8) | James: start at half, tune in the play test |

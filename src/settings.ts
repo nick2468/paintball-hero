@@ -69,12 +69,12 @@ export const givers = {
   grenadeBoxReachSteps: 2, // Starting value (SPEC 15, question 9)
 } as const;
 
-/** How many of each role are on each team (SPEC 18.2, James after version 1). */
+/** How many of each role are on each team (SPEC 18.2). James chose 10, after trying 16. */
 export const teamSize = {
   squadLeader: 1,
-  soldier: 9,
+  soldier: 5,
   medic: 2,
-  supportGunner: 4,
+  supportGunner: 2,
 } as const;
 
 /** The start: a grid around the spawn point, rows going back from it (SPEC 18.2). */

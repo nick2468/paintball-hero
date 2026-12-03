@@ -136,6 +136,10 @@ Tip: ask Claude to help you write your answers down, but the ideas must be yours
     >
     > Each team has: 1 squad leader, 9 soldiers, 2 medics and 4 support gunners. You
     > are one of the 9 soldiers.
+    >
+    > Change in phase 13 (3 December 2026): 16 was too many. Each team has 10 players:
+    > 1 squad leader, 5 soldiers, 2 medics and 2 support gunners. Red has 1 real player
+    > and 9 AI players. Blue has 10 AI players. You are one of the 5 soldiers.
 
 16. Some teams can be your **allies** (they help you), **independent** (they play for
     themselves) or **against you**. How does each kind of team act?
@@ -163,7 +167,7 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
     > There are 3 soldiers, and you are one of them. One of the other soldiers can
     > give you grenades, and the other one can give you ammo.
     >
-    > Change after version 1: there are 9 soldiers. Soldiers do not give items any
+    > Change after version 1: there are 5 soldiers (see question 15). Soldiers do not give items any
     > more. You get grenades from the grenade box at your flag, and ammo from a
     > support gunner or the ammo box.
 
@@ -199,6 +203,10 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
     > - Soldier: sub-machine gun
     > - Medic: rifle
     > - Support gunner: machine gun
+    >
+    > Change in phase 13 (3 December 2026): soldiers carry a rifle instead of a
+    > sub-machine gun, me too. With 16 players on each team, there was too much paint
+    > flying.
 
 25. A gun can fire one shot at a time, or keep firing while you hold the button. Can
     every gun do both?
@@ -233,7 +241,7 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
     > right up. You can carry up to 50 paintballs. Or you can go to the
     > soldier who gives ammo, if he is available.
     >
-    > Change after version 1: soldiers do not give ammo any more. The 4 support
+    > Change after version 1: soldiers do not give ammo any more. The 2 support
     > gunners give ammo, and the ammo box at your base still fills you up.
     >
     > If a character who gives items is frozen, you cannot get items from them while
@@ -475,11 +483,13 @@ Add anything here that the questions did not ask about.
 
 **Changes after version 1 (2 December 2026)**
 
-> - Bigger teams: 16 players on each side (see question 15).
+> - Bigger teams: 10 players on each side (see question 15). It was 16 at first, but
+>   that was too many.
 > - Soldiers do not give items. Grenades come from a grenade box at each flag (see
 >   question 26). Ammo comes from the support gunners and the ammo box (see
 >   question 27).
 > - Everyone, the player and all AI players, freezes after 50 hits (see question 4).
+> - Soldiers carry a rifle instead of a sub-machine gun, me too (see question 24).
 > - The AI players can see 25 steps away (it was 15).
 > - Things fall slower: paintballs drop less, and jumps go higher. Start at half
 >   the gravity, and James tunes it in a play test.

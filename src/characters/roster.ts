@@ -37,7 +37,7 @@ export interface Character extends Place {
 /** Each role's gun (SPEC 3.1). */
 export const gunOfRole: Readonly<Record<Role, GunName>> = {
   squadLeader: 'pistol',
-  soldier: 'subMachineGun',
+  soldier: 'rifle', // James, phase 13: was the sub-machine gun (SPEC 18.2)
   medic: 'rifle',
   supportGunner: 'machineGun',
 };
@@ -120,7 +120,7 @@ function makeTeam(team: TeamName): Character[] {
   });
 }
 
-/** Both teams: 32 characters. The player is red soldier 1 (SPEC 18.2). */
+/** Both teams: 20 characters. The player is red soldier 1 (SPEC 18.2). */
 export function makeTeams(): Character[] {
   return teams.flatMap(makeTeam);
 }
