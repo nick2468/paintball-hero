@@ -30,11 +30,17 @@ describe('grenades (SPEC 5.4)', () => {
   });
 
   it('lands no more than about 15 steps away, even aimed up', () => {
+    // Thrown from 1.6 steps up at the best angle (45 degrees), a throw that would go 15
+    // steps on flat ground goes a little further: 15/2 x (1 + root(1 + 4 x 1.6 / 15)).
+    // This does not depend on gravity, because the throw speed comes from gravity.
+    const d = grenade.throwDistanceSteps;
+    const furthest = (d / 2) * (1 + Math.sqrt(1 + (4 * 1.6) / d));
     for (const pitch of [0, 0.3, 0.6, 1.2]) {
       const r = flyUntilBurst(throwGrenade('red', 'me', { x: 20, y: 1.6, z: 20 }, east, pitch));
       const away = (r?.burst.at.x ?? 0) - 20;
       expect(away).toBeGreaterThan(3);
-      expect(away).toBeLessThanOrEqual(grenade.throwDistanceSteps + 1.5);
+      // A little room for the game counting time in 1/60 second steps.
+      expect(away).toBeLessThanOrEqual(furthest + 0.2);
     }
   });
 

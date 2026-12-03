@@ -173,8 +173,11 @@ export const movement = {
   crouchSpeedFactor: 0.5, // James: half speed while crouching
 } as const;
 
-/** How fast things fall, in steps per second per second. Paintballs and jumps use it. */
-export const gravityStepsPerSecondSquared = 9.8;
+/**
+ * How fast things fall, in steps per second per second. Paintballs, grenades and jumps
+ * use it. James: half of the real world's 9.8, to tune in the play test (SPEC 18.6).
+ */
+export const gravityStepsPerSecondSquared = 4.9;
 
 /**
  * The body of every character, for collisions and the first-person camera.
