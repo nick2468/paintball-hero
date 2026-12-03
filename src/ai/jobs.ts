@@ -1,16 +1,18 @@
 // Where each AI player wants to be (SPEC 11.2 and 11.5). The job decides the spot; the
 // path finding gets them there. It holds no 3D drawing, so tests can check it.
 //
-// | Role           | Attack                        | Defend                                  |
-// | Squad leader   | Go for the enemy flag         | Guard own flag circle                   |
-// | Soldiers (AI)  | Go for the enemy flag         | 1 goes for the enemy flag, others guard |
-// | Medic          | Follow the attackers          | Stay in own flag area                   |
-// | Support gunner | Go for the enemy flag         | Guard own flag area                     |
+// | Role            | Attack                              | Defend                  |
+// | Squad leader    | Go for the enemy flag               | Guard own flag circle   |
+// | Soldiers (AI)   | Go for the enemy flag               | Guard own flag area     |
+// | Medics          | 1 follows the attackers, 1 stays    | Stay in own flag area   |
+// | Support gunners | Go for the enemy flag               | Guard own flag area     |
+// (SPEC 11.2, with James's changes for 16 players in 18.2.)
 //
 // Before the job come: carrying a flag home, healing (medics), a dropped flag close by,
-// and looking after themselves (brushes from the medic, paintballs from the ammo box).
+// and looking after themselves (brushes from a medic, paintballs from the ammo box,
+// grenades from the grenade box).
 
-import type { Job } from '../characters/roster';
+import { type Place, teamPlaces } from '../characters/roster';
 import { bases, flagCircleRadius, type TeamName, teams, towardsNoMansLand } from '../field/layout';
 import { carriedFlag, type Flags } from '../flags';
 import { distance, type Point } from '../geometry';
@@ -23,12 +25,13 @@ import { meetingSpot } from './waves';
 export interface Member {
   readonly id: string;
   readonly team: TeamName;
-  readonly job: Job;
+  readonly place: Place;
   readonly position: Point;
   readonly frozen: boolean;
   /** Climbing a tower ladder, or up on a tower platform. */
   readonly upTower: boolean;
   readonly paintballs: number;
+  readonly grenades: number;
   readonly brushes: number;
   /** True while standing in the enemy flag circle, counting up to take the flag. */
   readonly takingFlag: boolean;
@@ -41,6 +44,7 @@ export type Reason =
   | 'droppedFlag'
   | 'getBrushes'
   | 'getPaintballs'
+  | 'getGrenades'
   | 'attack'
   | 'gather'
   | 'escort'
@@ -55,32 +59,40 @@ export interface Goal {
   readonly askId?: string;
 }
 
-/** Spreads teammates out, so they do not all stand on one spot. Each job has its own place. */
-const spread: Readonly<Record<Job, number>> = {
-  squadLeader: 0,
-  grenadeSoldier: -2,
-  ammoSoldier: 2,
-  thirdSoldier: 0,
-  medic: -3,
-  supportGunner: 3,
-};
-
-/** True if this job goes for the enemy flag under the order (SPEC 11.2). */
-export function attacks(job: Job, order: Order): boolean {
-  if (job === 'grenadeSoldier') return true; // The one soldier who attacks even on Defend.
-  // James's ruling: the squad leader and the support gunner join the attack on Attack.
-  const onAttack: readonly Job[] = ['squadLeader', 'ammoSoldier', 'thirdSoldier', 'supportGunner'];
-  return order === 'attack' && onAttack.includes(job);
+/**
+ * Spreads teammates out, so they do not all stand on one spot: each place in the team
+ * gets its own distance north (-) or south (+), in steps.
+ */
+function spread(place: Place): number {
+  const i = teamPlaces.findIndex((p) => p.role === place.role && p.number === place.number);
+  return (i - (teamPlaces.length - 1) / 2) * ai.spreadSteps;
 }
 
-function guardCircleSpot(team: TeamName, job: Job): Point {
-  const pole = bases[team].flagPole;
-  return { x: pole.x + towardsNoMansLand(team) * (flagCircleRadius - 1), z: pole.z + spread[job] };
+/** True if this character goes for the enemy flag under the order (SPEC 11.2 and 18.2). */
+export function attacks(place: Place, order: Order): boolean {
+  switch (place.role) {
+    case 'soldier':
+      return order === 'attack' || place.number <= ai.soldiersAttackingOnDefend;
+    case 'squadLeader':
+    case 'supportGunner':
+      // James's ruling: the squad leader and the support gunners join the attack on Attack.
+      return order === 'attack';
+    case 'medic':
+      return false; // Medics follow the attackers instead (see goalFor).
+  }
 }
 
-function guardAreaSpot(team: TeamName, job: Job): Point {
+function guardCircleSpot(team: TeamName, place: Place): Point {
   const pole = bases[team].flagPole;
-  return { x: pole.x + towardsNoMansLand(team) * 7, z: pole.z + spread[job] * 3 };
+  return {
+    x: pole.x + towardsNoMansLand(team) * (flagCircleRadius - 1),
+    z: pole.z + spread(place),
+  };
+}
+
+function guardAreaSpot(team: TeamName, place: Place): Point {
+  const pole = bases[team].flagPole;
+  return { x: pole.x + towardsNoMansLand(team) * 7, z: pole.z + spread(place) * 3 };
 }
 
 /**
@@ -102,10 +114,10 @@ function attackGoal(
   }
   if (gathering) {
     const spot = meetingSpot(me.team);
-    return { to: { x: spot.x, z: spot.z + spread[me.job] / 2 }, reason: 'gather' };
+    return { to: { x: spot.x, z: spot.z + spread(me.place) / 2 }, reason: 'gather' };
   }
   const pole = bases[enemy].flagPole;
-  return { to: { x: pole.x, z: pole.z + spread[me.job] / 2 }, reason: 'attack' };
+  return { to: { x: pole.x, z: pole.z + spread(me.place) / 2 }, reason: 'attack' };
 }
 
 /** The nearest teammate for whom this is true, within a distance, or null. */
@@ -142,7 +154,7 @@ export function goalFor(
     return { to: bases[me.team].flagPole, reason: 'carryFlagHome' };
 
   // Medics heal frozen teammates, however far away (SPEC 6 and 11.2).
-  if (me.job === 'medic') {
+  if (me.place.role === 'medic') {
     const patient = patientOf(me, everyone);
     if (patient) return { to: patient.position, reason: 'heal' };
   }
@@ -159,42 +171,44 @@ export function goalFor(
   }
 
   // Looking after themselves (SPEC 11.5).
-  if (me.brushes === 0 && me.job !== 'medic') {
+  if (me.brushes === 0 && me.place.role !== 'medic') {
     const medic = nearestTeammate(
       me,
       everyone,
       ai.medicWithinSteps,
-      (m) => m.job === 'medic' && !m.frozen,
+      (m) => m.place.role === 'medic' && !m.frozen,
     );
     if (medic) return { to: medic.position, reason: 'getBrushes', askId: medic.id };
   }
   if (me.paintballs < ai.ammoBelowPaintballs)
     return { to: bases[me.team].ammoBox, reason: 'getPaintballs' };
+  if (me.grenades === 0) return { to: bases[me.team].grenadeBox, reason: 'getGrenades' };
 
   // The job (SPEC 11.2).
-  if (attacks(me.job, order)) return attackGoal(me, flags, everyone, gathering);
-  switch (me.job) {
+  if (attacks(me.place, order)) return attackGoal(me, flags, everyone, gathering);
+  const guardArea: Goal = { to: guardAreaSpot(me.team, me.place), reason: 'guardArea' };
+  switch (me.place.role) {
     case 'squadLeader':
-      return { to: guardCircleSpot(me.team, me.job), reason: 'guardCircle' };
+      return { to: guardCircleSpot(me.team, me.place), reason: 'guardCircle' };
     case 'medic': {
-      if (order === 'defend') return { to: guardAreaSpot(me.team, me.job), reason: 'guardArea' };
+      // Under Attack, the first medics follow the attackers; the rest stay home (James).
+      const follows = order === 'attack' && me.place.number <= ai.medicsFollowingAttackers;
+      if (!follows) return guardArea;
       // Follow a few steps behind the nearest attacker on the ground. The medic does not
       // climb towers, so it skips anyone up a tower (James's ruling).
       const attacker = nearestTeammate(
         me,
         everyone,
         Infinity,
-        (m) => !m.frozen && !m.upTower && attacks(m.job, order),
+        (m) => !m.frozen && !m.upTower && attacks(m.place, order),
       );
       const behind = {
         x: (attacker?.position.x ?? 0) - towardsNoMansLand(me.team) * 3,
         z: attacker?.position.z ?? 0,
       };
-      return attacker
-        ? { to: behind, reason: 'followAttackers' }
-        : { to: guardAreaSpot(me.team, me.job), reason: 'guardArea' };
+      return attacker ? { to: behind, reason: 'followAttackers' } : guardArea;
     }
     default:
-      return { to: guardAreaSpot(me.team, me.job), reason: 'guardArea' };
+      return guardArea;
   }
 }

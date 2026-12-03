@@ -15,7 +15,7 @@ import { type Burst, burstDamage, type Grenade, throwGrenade } from './combat/gr
 import { aimDirection, launch, type Paintball, type Target } from './combat/paintballs';
 import { type Point3, segmentHitsCylinder } from './combat/rays';
 import { afterFiring, type GaveAwayIn } from './hiding';
-import { type Brushing, canStartBrush, healedByBrush, refillAtAmmoBox, startBrush } from './items';
+import { type Brushing, canStartBrush, healedByBrush, refillAtBoxes, startBrush } from './items';
 import { pullTrigger, restingTrigger, type TriggerState } from './combat/trigger';
 import type { GameEvent } from './events';
 import type { FlagRunner } from './flags';
@@ -235,10 +235,10 @@ export function act(
   return f;
 }
 
-/** Every character refills their paintballs at their own ammo box (SPEC 7.3). */
-export function atAmmoBox(f: Fighter): Fighter {
+/** Every character fills up at their own ammo box and grenade box (SPEC 7.3 and 18.3). */
+export function atBoxes(f: Fighter): Fighter {
   if (f.status.frozen) return f;
-  const load = refillAtAmmoBox(f.info.team, f.mover.position, f.load);
+  const load = refillAtBoxes(f.info.team, f.mover.position, f.load);
   return load === f.load ? f : { ...f, load };
 }
 

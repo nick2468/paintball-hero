@@ -76,7 +76,7 @@ test('plays from the start screen to a red win, then plays again', async ({ page
   const view = await openGame(page);
   // Freeze a blue player, so red has more points: Red 35, Blue 15.
   await page.evaluate(() => {
-    for (let i = 0; i < 10; i++) window.paintballHeroTest?.hit('blue-medic', 'red');
+    for (let i = 0; i < 10; i++) window.paintballHeroTest?.hit('blue-medic-1', 'red');
   });
   await expect(page.locator('#hud-red')).toHaveText('Red 35');
   await page.evaluate(() => window.paintballHeroTest?.endIn(1));

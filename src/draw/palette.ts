@@ -36,6 +36,7 @@ export const palette = {
   flagPole: '#c9c9c4',
   ammoBox: '#4a6b3a',
   ammoBoxLid: '#5e8a4a',
+  grenadeMark: '#2b2b2b', // The grenade picture on the grenade box (SPEC 18.3).
   fence: '#8a6a44',
   red: teamColours.red,
   blue: teamColours.blue,

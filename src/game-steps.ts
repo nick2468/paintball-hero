@@ -43,9 +43,9 @@ export function asks(
   const giver = fighters.find((f) => f.info.id === giverId);
   if (!me || !giver || me.status.frozen) return gifts;
   const key = giftKey(me.info.id, giver.info.id);
-  const asked = { id: giver.info.id, job: giver.info.job, frozen: giver.status.frozen };
+  const asked = { id: giver.info.id, role: giver.info.role, frozen: giver.status.frozen };
   const result = askGiver(me.load, asked, giftTimes[key], time);
-  events.push({ kind: 'asked', characterId: me.info.id, giverJob: giver.info.job, result });
+  events.push({ kind: 'asked', characterId: me.info.id, giverRole: giver.info.role, result });
   if (result.kind !== 'given') return { fighters, giftTimes };
   return {
     fighters: fighters.map((f) => (f === me ? { ...f, load: result.load } : f)),

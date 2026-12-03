@@ -52,12 +52,12 @@ describe('characters bump into each other (James, play test)', () => {
   it('stops the player walking through a teammate in the game', () => {
     const idle: PlayerInput = { ...standStill, yaw: -Math.PI / 2, pitch: 0 }; // East.
     let g = newGame();
-    const me = fighter(g, 'red-thirdSoldier').mover.position;
+    const me = fighter(g, 'red-soldier-1').mover.position;
     // A frozen teammate stands 2 steps east of the player.
     g = {
       ...g,
       fighters: g.fighters.map((f) =>
-        f.info.id === 'red-medic'
+        f.info.id === 'red-medic-1'
           ? {
               ...f,
               mover: { ...f.mover, position: { x: me.x + 2, z: me.z } },
@@ -69,8 +69,8 @@ describe('characters bump into each other (James, play test)', () => {
     for (let i = 0; i < 60; i++) {
       g = update(g, { ...idle, forward: true }, 1 / 30, Math.random, { aiPlayers: false }).state;
     }
-    const player = fighter(g, 'red-thirdSoldier').mover.position;
-    const medic = fighter(g, 'red-medic').mover.position;
+    const player = fighter(g, 'red-soldier-1').mover.position;
+    const medic = fighter(g, 'red-medic-1').mover.position;
     expect(distance(player, medic)).toBeGreaterThanOrEqual(gap - 0.01);
     expect(medic).toEqual({ x: me.x + 2, z: me.z });
   });

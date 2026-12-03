@@ -1,4 +1,5 @@
-// Flag poles, flags, flag circles, ammo boxes and spawn point marks (SPEC 4.3 and 4.4).
+// Flag poles, flags, flag circles, ammo boxes, grenade boxes and spawn point marks
+// (SPEC 4.3, 4.4 and 18.3).
 
 import * as THREE from 'three';
 import type { Point } from '../geometry';
@@ -10,8 +11,9 @@ import { palette } from '../draw/palette';
 const poleRadius = 0.08;
 const circleLineWidth = 0.25;
 const circleFillOpacity = 0.2;
-const ammoBoxSize = { x: 1, y: 0.6, z: 0.7 };
+const boxSize = { x: 1, y: 0.6, z: 0.7 };
 const lidHeight = 0.12;
+const grenadeMarkRadius = 0.16;
 const spawnLineWidth = 0.2;
 
 /** The flag pole. The flag itself moves, so src/field/flag-view.ts draws it. */
@@ -39,11 +41,22 @@ function buildFlagCircle(parent: THREE.Object3D, centre: Point, colour: string):
   groundMark(parent, ring, colour, centre.x, centre.z, markHeight.circle);
 }
 
-function buildAmmoBox(parent: THREE.Object3D, at: Point): void {
-  const box = new THREE.BoxGeometry(ammoBoxSize.x, ammoBoxSize.y, ammoBoxSize.z);
-  solid(parent, box, palette.ammoBox, [at.x, ammoBoxSize.y / 2, at.z]);
-  const lid = new THREE.BoxGeometry(ammoBoxSize.x + 0.05, lidHeight, ammoBoxSize.z + 0.05);
-  solid(parent, lid, palette.ammoBoxLid, [at.x, ammoBoxSize.y + lidHeight / 2, at.z]);
+/** A box with a lid: the ammo box and the grenade box share this shape. */
+function buildBox(parent: THREE.Object3D, at: Point, colour: string, lidColour: string): void {
+  const box = new THREE.BoxGeometry(boxSize.x, boxSize.y, boxSize.z);
+  solid(parent, box, colour, [at.x, boxSize.y / 2, at.z]);
+  const lid = new THREE.BoxGeometry(boxSize.x + 0.05, lidHeight, boxSize.z + 0.05);
+  solid(parent, lid, lidColour, [at.x, boxSize.y + lidHeight / 2, at.z]);
+}
+
+/** The grenade box: a crate in the team colour, with a grenade picture on the lid. */
+function buildGrenadeBox(parent: THREE.Object3D, at: Point, colour: string): void {
+  buildBox(parent, at, colour, colour);
+  const top = boxSize.y + lidHeight;
+  const ball = new THREE.SphereGeometry(grenadeMarkRadius, 12, 8);
+  solid(parent, ball, palette.grenadeMark, [at.x, top + grenadeMarkRadius * 0.5, at.z]);
+  const pin = new THREE.CylinderGeometry(0.05, 0.05, 0.1, 8);
+  solid(parent, pin, palette.grenadeMark, [at.x, top + grenadeMarkRadius * 1.6, at.z]);
 }
 
 /** A white circle with a cross, painted on the grass (SPEC 4.4). */
@@ -65,7 +78,8 @@ export function buildBases(): THREE.Group {
     const colour = palette[b.team];
     buildFlagCircle(group, b.flagPole, colour);
     buildFlagPole(group, b);
-    buildAmmoBox(group, b.ammoBox);
+    buildBox(group, b.ammoBox, palette.ammoBox, palette.ammoBoxLid);
+    buildGrenadeBox(group, b.grenadeBox, colour);
     buildSpawnMark(group, b.farSpawn);
   }
   return group;

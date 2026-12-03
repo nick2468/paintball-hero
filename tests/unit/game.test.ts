@@ -24,7 +24,7 @@ function update(state: GameState, input: PlayerInput, seconds: number, random = 
   return realUpdate(state, input, seconds, random, { aiPlayers: false });
 }
 const frame = 1 / 60;
-const playerId = 'red-thirdSoldier';
+const playerId = 'red-soldier-1';
 
 /** Puts a character somewhere, standing on the ground. */
 function place(state: GameState, id: string, x: number, z: number): GameState {
@@ -47,49 +47,47 @@ function shootOnce(state: GameState) {
 }
 
 describe('the game', () => {
-  it('starts with 12 healthy characters with full loads, and no paintballs', () => {
+  it('starts with 32 healthy characters with full loads, and no paintballs', () => {
     const g = newGame();
     expect(g.score).toEqual({ red: 25, blue: 25 });
     expect(g.captures).toEqual({ red: 0, blue: 0 });
-    expect(g.fighters).toHaveLength(12);
+    expect(g.fighters).toHaveLength(32);
     expect(g.fighters.every((f) => f.status.health === health.full && !f.status.frozen)).toBe(true);
     expect(g.paintballs).toHaveLength(0);
   });
 
   it('uses 1 paintball for each shot, and the paintball hits an enemy in front', () => {
-    const g = place(newGame(), 'blue-thirdSoldier', 31, 35);
+    const g = place(newGame(), 'blue-soldier-1', 31, 35);
     const { state, events } = shootOnce(g);
     expect(fighter(state, playerId).load.paintballs).toBe(load.mostPaintballs - 1);
     expect(events.filter((e) => e.kind === 'shot')).toHaveLength(1);
-    expect(events.some((e) => e.kind === 'splat' && e.characterId === 'blue-thirdSoldier')).toBe(
-      true,
-    );
-    const enemy = fighter(state, 'blue-thirdSoldier');
+    expect(events.some((e) => e.kind === 'splat' && e.characterId === 'blue-soldier-1')).toBe(true);
+    const enemy = fighter(state, 'blue-soldier-1');
     expect(enemy.status.health).toBe(health.full - health.lostPerPaintballHit);
     expect(enemy.status.paint).toHaveLength(1);
     expect(enemy.status.paint[0]?.team).toBe('red');
   });
 
   it('takes no health from a teammate, but reports friendly paint', () => {
-    const g = place(newGame(), 'red-medic', 26, 35);
+    const g = place(newGame(), 'red-medic-1', 26, 35);
     const { state, events } = shootOnce(g);
-    expect(fighter(state, 'red-medic').status.health).toBe(health.full);
+    expect(fighter(state, 'red-medic-1').status.health).toBe(health.full);
     expect(events.some((e) => e.kind === 'friendlyPaint' && e.shooterTeam === 'red')).toBe(true);
     // Friendly paint moves 5 points away from the shooter's team.
     expect(state.score).toEqual({ red: 20, blue: 30 });
   });
 
   it('freezes an enemy after 10 hits, and reports who froze them', () => {
-    let g = place(newGame(), 'blue-thirdSoldier', 31, 35);
+    let g = place(newGame(), 'blue-soldier-1', 31, 35);
     const events = [];
     for (let i = 0; i < 10; i++) {
       const r = shootOnce(g);
       g = r.state;
       events.push(...r.events);
     }
-    expect(fighter(g, 'blue-thirdSoldier').status.frozen).toBe(true);
+    expect(fighter(g, 'blue-soldier-1').status.frozen).toBe(true);
     expect(events.filter((e) => e.kind === 'froze')).toEqual([
-      { kind: 'froze', characterId: 'blue-thirdSoldier', team: 'blue', byTeam: 'red' },
+      { kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' },
     ]);
     // Freezing an enemy moves 10 points to the red team.
     expect(g.score).toEqual({ red: 35, blue: 15 });
@@ -168,7 +166,7 @@ describe('the game and the flags', () => {
   });
 
   it('respawns at the far spawn point while an enemy is in the red flag area', () => {
-    const g = place(newGame(), 'blue-medic', 30, 20);
+    const g = place(newGame(), 'blue-medic-1', 30, 20);
     expect(fighter(respawn(g, playerId).state, playerId).mover.position).toEqual(
       bases.red.farSpawn,
     );
@@ -236,11 +234,11 @@ function withPlayer(state: GameState, change: (f: Fighter) => Fighter): GameStat
 }
 
 describe('the game and items', () => {
-  it('gives paintballs when the player asks the ammo soldier they aim at', () => {
-    let g = place(newGame(), 'red-ammoSoldier', 20, 35);
+  it('gives paintballs when the player asks the support gunner they aim at', () => {
+    let g = place(newGame(), 'red-supportGunner-1', 20, 35);
     g = withPlayer(g, (f) => ({ ...f, load: { ...f.load, paintballs: 10 } }));
     const r = update(g, { ...idle, ask: true }, frame, noStray);
-    expect(fighter(r.state, playerId).load.paintballs).toBe(10 + givers.ammoSoldierPaintballs);
+    expect(fighter(r.state, playerId).load.paintballs).toBe(10 + givers.supportGunnerPaintballs);
     const again = update(r.state, { ...idle, ask: true }, frame, noStray);
     expect(again.events).toContainEqual(
       expect.objectContaining({ kind: 'asked', result: expect.objectContaining({ kind: 'wait' }) }),
@@ -292,22 +290,22 @@ describe('the game and items', () => {
     if (landing?.kind !== 'burst') throw new Error('The grenade did not burst');
     const at = landing.at;
     // Stand 3 blue players there, near and far, and throw again.
-    let g = place(newGame(), 'blue-medic', at.x + 1, at.z);
-    g = place(g, 'blue-squadLeader', at.x + 4, at.z);
-    g = place(g, 'blue-supportGunner', at.x + 8, at.z);
+    let g = place(newGame(), 'blue-medic-1', at.x + 1, at.z);
+    g = place(g, 'blue-squadLeader-1', at.x + 4, at.z);
+    g = place(g, 'blue-supportGunner-1', at.x + 8, at.z);
     const thrown = update(g, { ...idle, throwGrenade: true }, frame, noStray);
     expect(fighter(thrown.state, playerId).load.grenades).toBe(2);
     const done = play(thrown.state, {}, 3);
     expect(done.events.some((e) => e.kind === 'burst')).toBe(true);
-    expect(fighter(done.state, 'blue-medic').status.health).toBe(65);
-    expect(fighter(done.state, 'blue-squadLeader').status.health).toBe(75);
-    expect(fighter(done.state, 'blue-supportGunner').status.health).toBe(100);
+    expect(fighter(done.state, 'blue-medic-1').status.health).toBe(65);
+    expect(fighter(done.state, 'blue-squadLeader-1').status.health).toBe(75);
+    expect(fighter(done.state, 'blue-supportGunner-1').status.health).toBe(100);
   });
 
   it('a medic heals a frozen teammate within 2 steps after 3 seconds', () => {
     let g = newGame();
     for (let i = 0; i < hitsToFreeze(true); i++) g = paintHit(g, playerId, 'blue').state;
-    g = place(g, 'red-medic', bases.red.normalSpawn.x + 1.5, bases.red.normalSpawn.z);
+    g = place(g, 'red-medic-1', bases.red.normalSpawn.x + 1.5, bases.red.normalSpawn.z);
     const r = play(g, {}, 3.1);
     const me = fighter(r.state, playerId);
     expect(me.status).toEqual({ health: 100, frozen: false, paint: [] });

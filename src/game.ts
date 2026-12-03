@@ -9,7 +9,7 @@ import type { GameEvent } from './events';
 import {
   aimedTeammate,
   applyHit,
-  atAmmoBox,
+  atBoxes,
   type Fighter,
   newFighter,
   act,
@@ -114,7 +114,7 @@ export function update(
     };
     return act(f, own, rules, time, seconds, random, events, thrown);
   });
-  fighters = bumped(fighters).map(atAmmoBox);
+  fighters = bumped(fighters).map(atBoxes);
   let gifts: Gifts = { fighters, giftTimes: state.giftTimes };
   const player = fighters.find((f) => f.info.isPlayer);
   if (input.ask && player) {

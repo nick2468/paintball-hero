@@ -15,7 +15,7 @@ import {
 import { body, movement, pose } from '../../src/settings';
 
 const frame = 1 / 30;
-const playerId = 'red-thirdSoldier';
+const playerId = 'red-soldier-1';
 const east = -Math.PI / 2;
 const idle: PlayerInput = { ...standStill, yaw: east, pitch: 0 };
 const noStray = () => 0;
@@ -65,15 +65,15 @@ describe('AI players take cover', () => {
     g = {
       ...g,
       fighters: g.fighters.map((f) =>
-        f.info.id === 'blue-thirdSoldier'
+        f.info.id === 'blue-soldier-1'
           ? { ...f, mover: { ...f.mover, position: { x: box.maxX + 0.5, z: crate.centre.z } } }
           : f,
       ),
     };
     g = update(g, idle, frame, noStray).state; // The AI player notes its health.
-    g = paintHit(g, 'blue-thirdSoldier', 'red').state;
+    g = paintHit(g, 'blue-soldier-1', 'red').state;
     for (let i = 0; i < 3; i++) g = update(g, idle, frame, noStray).state;
-    expect(fighter(g, 'blue-thirdSoldier').crouching).toBe(true);
+    expect(fighter(g, 'blue-soldier-1').crouching).toBe(true);
   });
 });
 

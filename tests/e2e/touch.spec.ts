@@ -25,9 +25,7 @@ async function finger(
 }
 
 const player = (page: Page) =>
-  page.evaluate(() =>
-    window.paintballHeroTest?.characters().find((c) => c.id === 'red-thirdSoldier'),
-  );
+  page.evaluate(() => window.paintballHeroTest?.characters().find((c) => c.id === 'red-soldier-1'));
 
 test('a touch screen says "Tap Play to start" and has no Controls button', async ({ page }) => {
   await openStart(page);

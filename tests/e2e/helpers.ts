@@ -35,6 +35,6 @@ export async function openGame(page: Page, aiPlayers = false, address = '/') {
 /** Hits the player with blue paintballs, all in one go. */
 export async function hitPlayer(page: Page, hits: number) {
   await page.evaluate((n) => {
-    for (let i = 0; i < n; i++) window.paintballHeroTest?.hit('red-thirdSoldier', 'blue');
+    for (let i = 0; i < n; i++) window.paintballHeroTest?.hit('red-soldier-1', 'blue');
   }, hits);
 }

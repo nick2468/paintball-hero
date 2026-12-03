@@ -58,9 +58,9 @@ function place(state: GameState, id: string, x: number, z: number, yaw?: number)
 
 describe('AI players in the game (SPEC 11)', () => {
   it('a blue player who sees the player shoots at them', () => {
-    const g = place(newGame(), 'blue-thirdSoldier', 30, 35, west);
+    const g = place(newGame(), 'blue-soldier-1', 30, 35, west);
     const r = play(g, 3);
-    expect(r.events.some((e) => e.kind === 'shot' && e.characterId === 'blue-thirdSoldier')).toBe(
+    expect(r.events.some((e) => e.kind === 'shot' && e.characterId === 'blue-soldier-1')).toBe(
       true,
     );
   });
@@ -72,26 +72,25 @@ describe('AI players in the game (SPEC 11)', () => {
   });
 
   it('attacking blue soldiers walk west, towards the red flag, and stay out of the river', () => {
-    const start = fighter(newGame(), 'blue-ammoSoldier').mover.position;
+    const start = fighter(newGame(), 'blue-soldier-2').mover.position;
     let g = newGame();
     let wet = false;
     for (let i = 0; i < 10; i++) {
       g = play(g, 1).state;
-      wet ||= inRiver(fighter(g, 'blue-ammoSoldier').mover.position);
+      wet ||= inRiver(fighter(g, 'blue-soldier-2').mover.position);
     }
-    expect(fighter(g, 'blue-ammoSoldier').mover.position.x).toBeLessThan(start.x - 20);
+    expect(fighter(g, 'blue-soldier-2').mover.position.x).toBeLessThan(start.x - 20);
     expect(wet).toBe(false);
   });
 
   it('a frozen AI player with no medic on the way respawns after 20 seconds', () => {
     let g = newGame();
-    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-squadLeader', 'red').state;
-    // The medic is frozen too, so it is not on the way.
-    g = change(g, 'blue-medic', (f) => ({
-      ...f,
-      status: { ...f.status, frozen: true, health: 0 },
-    }));
-    const leader = fighter(g, 'blue-squadLeader');
+    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-squadLeader-1', 'red').state;
+    // Both medics are frozen too, so neither is on the way.
+    for (const medic of ['blue-medic-1', 'blue-medic-2']) {
+      g = change(g, medic, (f) => ({ ...f, status: { ...f.status, frozen: true, health: 0 } }));
+    }
+    const leader = fighter(g, 'blue-squadLeader-1');
     const world = {
       fighters: g.fighters,
       flags: g.flags,
@@ -108,32 +107,36 @@ describe('AI players in the game (SPEC 11)', () => {
 
   it('a frozen AI medic respawns at once (James, play test)', () => {
     let g = newGame();
-    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-medic', 'red').state;
-    expect(fighter(g, 'blue-medic').status.frozen).toBe(true);
+    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-medic-1', 'red').state;
+    expect(fighter(g, 'blue-medic-1').status.frozen).toBe(true);
     const r = play(g, frame);
-    expect(r.events).toContainEqual({ kind: 'respawned', characterId: 'blue-medic', team: 'blue' });
-    expect(fighter(r.state, 'blue-medic').status.frozen).toBe(false);
+    expect(r.events).toContainEqual({
+      kind: 'respawned',
+      characterId: 'blue-medic-1',
+      team: 'blue',
+    });
+    expect(fighter(r.state, 'blue-medic-1').status.frozen).toBe(false);
   });
 
   it('a medic walks to a frozen teammate and heals them', () => {
     let g = newGame();
-    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-ammoSoldier', 'red').state;
+    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-soldier-2', 'red').state;
     const r = play(g, 12);
-    expect(r.events).toContainEqual({ kind: 'healed', characterId: 'blue-ammoSoldier' });
+    expect(r.events).toContainEqual({ kind: 'healed', characterId: 'blue-soldier-2' });
   });
 
   it('the medic walks a long way to heal a frozen teammate, who waits for it', () => {
-    let g = place(newGame(), 'blue-supportGunner', 68, 38); // At the bridge.
-    g = place(g, 'blue-medic', 110, 60); // About 47 steps away.
-    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-supportGunner', 'red').state;
+    let g = place(newGame(), 'blue-supportGunner-1', 68, 38); // At the bridge.
+    g = place(g, 'blue-medic-1', 110, 60); // About 47 steps away.
+    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-supportGunner-1', 'red').state;
     g = {
       ...g,
       ai: { ...g.ai, orders: { ...g.ai.orders, order: { red: 'defend', blue: 'defend' } } },
     };
     const r = play(g, 25);
-    expect(r.events).toContainEqual({ kind: 'healed', characterId: 'blue-supportGunner' });
+    expect(r.events).toContainEqual({ kind: 'healed', characterId: 'blue-supportGunner-1' });
     const gunnerRespawned = r.events.some(
-      (e) => e.kind === 'respawned' && e.characterId === 'blue-supportGunner',
+      (e) => e.kind === 'respawned' && e.characterId === 'blue-supportGunner-1',
     );
     expect(gunnerRespawned).toBe(false);
   });
@@ -141,22 +144,22 @@ describe('AI players in the game (SPEC 11)', () => {
   it('an AI player who ends up on a tower platform climbs back down', () => {
     const t = towers.find((x) => x.name === 'Blue bridge tower');
     if (!t) throw new Error('No blue bridge tower');
-    let g = change(newGame(), 'blue-supportGunner', (f) => ({
+    let g = change(newGame(), 'blue-supportGunner-1', (f) => ({
       ...f,
       mover: { ...f.mover, position: { ...t.centre }, feetY: tower.platformHeightSteps },
     }));
     g = play(g, 8).state;
-    const gunner = fighter(g, 'blue-supportGunner');
+    const gunner = fighter(g, 'blue-supportGunner-1');
     expect(gunner.mover.feetY).toBeLessThan(0.5);
   });
 
   it('an AI player carrying the red flag takes it home and captures it', () => {
-    let g = place(newGame(), 'blue-ammoSoldier', 80, 35);
+    let g = place(newGame(), 'blue-soldier-2', 80, 35);
     g = {
       ...g,
       flags: {
         ...g.flags,
-        red: { where: 'carried', carrierId: 'blue-ammoSoldier', pointsMoved: 15 },
+        red: { where: 'carried', carrierId: 'blue-soldier-2', pointsMoved: 15 },
       },
     };
     const r = play(g, 15);
