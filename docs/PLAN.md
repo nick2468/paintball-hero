@@ -305,6 +305,6 @@ the jump height at the new gravity (and no jump over a bush), blue's order rule,
 saving and loading the best score. A browser test plays to the end screen and checks the
 best score. All earlier tests still pass.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
