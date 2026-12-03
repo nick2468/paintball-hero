@@ -851,7 +851,9 @@ question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
 | Support gunner | 2 | 90 paintballs (question 14) |
 
 James first chose 16 a side (1, 9, 2, 4). In the phase 13 speed test there was too much
-paint flying, so he chose 10 a side (1, 5, 2, 2) and rifles for the soldiers.
+paint flying, so he chose 10 a side (1, 5, 2, 2) and rifles for the soldiers. He also
+made grenades take less health: 20% from 0 to 3 steps away, and 10% from over 3 to 5
+steps away. This replaces 35% and 25% in 5.4 and section 14.
 
 - Red has the player and 9 AI players. Blue has 10 AI players. The player is one of
   the 5 red soldiers.
@@ -890,7 +892,7 @@ paint flying, so he chose 10 a side (1, 5, 2, 2) and rifles for the soldiers.
 
 - One paintball hit takes 2% health from every character: the player and every AI
   player on both teams. This replaces 10% for the AI in 3.3 and 5.3.
-- Grenades still take 35% or 25% (5.4).
+- Grenades take 20% or 10% (James, phase 13; see 18.2).
 - AI players now take 5 times as many hits to freeze, so games may freeze fewer
   characters. James watches this in the play test.
 
@@ -942,3 +944,4 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
 | Soldiers who still attack under Defend | 0 of 9 | James (question 12) |
 | Blue defends only when behind by more than | 15 points | Starting value (question 11) |
 | Victory dance ring | 4 steps from the flag pole | Starting value |
+| Grenade loss, 0 to 3 steps, and over 3 to 5 steps | 20% and 10% | James (phase 13) |

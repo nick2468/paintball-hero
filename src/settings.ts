@@ -53,9 +53,9 @@ export const brush = {
 export const grenade = {
   fuseSeconds: 0, // James: bursts when it lands (was 3 seconds after, until the play test)
   nearSteps: 3, // James: 0 to 3 steps
-  nearLoss: 35, // James
+  nearLoss: 20, // James: was 35, until phase 13 (SPEC 18.2)
   farSteps: 5, // James: over 3 to 5 steps
-  farLoss: 25, // James
+  farLoss: 10, // James: was 25, until phase 13 (SPEC 18.2)
   throwDistanceSteps: 15,
 } as const;
 

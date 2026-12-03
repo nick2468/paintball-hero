@@ -234,6 +234,9 @@ Your drawing shows a **squad leader**, a **soldier** and a **medic**.
     >
     > If your grenade hits your own team, it does no damage and your team does not
     > lose any points.
+    >
+    > Change in phase 13 (3 December 2026): grenades take less health. 0 to 3 steps
+    > away: 20%. 4 to 5 steps away: 10%.
 
 27. How do you get more paint? (Your drawing shows an ammo box at the base.)
 
@@ -490,6 +493,7 @@ Add anything here that the questions did not ask about.
 >   question 27).
 > - Everyone, the player and all AI players, freezes after 50 hits (see question 4).
 > - Soldiers carry a rifle instead of a sub-machine gun, me too (see question 24).
+> - Grenades take less health: 20% close up, 10% a bit further (see question 26).
 > - The AI players can see 25 steps away (it was 15).
 > - Things fall slower: paintballs drop less, and jumps go higher. Start at half
 >   the gravity, and James tunes it in a play test.
