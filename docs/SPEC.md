@@ -950,7 +950,7 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
 | Gravity (jumps, paintballs, grenades) | 4.9 steps per second per second (half of 9.8) | James: start at half, tune in the play test |
 | Jump height | 1.9 steps | Starting value (question 8) |
 | Grenade box: distance from the flag pole, and reach | 5 steps to the north, 2 steps | Starting value (question 9) |
-| Soldiers who still attack under Defend | 0 of 9 | James (question 12) |
+| Soldiers who still attack under Defend | 0 of 5 | James (question 12) |
 | Blue defends only when behind by more than | 15 points | Starting value (question 11) |
 | Victory dance ring | 4 steps from the flag pole | Starting value |
 | Grenade loss, 0 to 3 steps, and over 3 to 5 steps | 20% and 10% | James (phase 13) |
