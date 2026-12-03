@@ -671,11 +671,12 @@ with a comment that points to this list.
 
 **For James, before phases 13 and 14 (see 18):** each has a starting answer. The
 builder asks James first and writes his answers here. James answered 9, 10, 12, 13 and
-14 before phase 13 (3 December 2026).
+14 before phase 13, and 8, 11 and 15 before phase 14 (3 December 2026).
 8. Jumps at half gravity: how high? Today a jump goes 1.3 steps up. The code works out
    the jump speed from the height, so halving gravity alone makes jumps slower and
    floatier, but not higher. Starting answer: 1.9 steps. That clears more, but it stays
    under a bush (2.2 steps), so nobody can jump over a bush.
+   **James: keep it at 1.3 steps. Jumps go as high as now, and float more slowly.**
 9. Where does each grenade box stand? Starting answer: 5 steps from the flag pole, to
    the north, the same distance as the ammo box.
    **James: yes, 5 steps north of the flag pole.**
@@ -686,6 +687,7 @@ builder asks James first and writes his answers here. James answered 9, 10, 12, 
 11. How does blue attack more? Starting answer: blue's squad leader orders Defend only
     when blue is more than 15 points behind. Red keeps the old rule (Defend when behind
     at all).
+    **James: yes.**
 12. Under Defend, how many soldiers still go for the enemy flag? With 3 soldiers it was
     1. Starting answer: 3 of the 9 soldiers.
     **James: none. Under Defend, all the soldiers defend.**
@@ -698,6 +700,7 @@ builder asks James first and writes his answers here. James answered 9, 10, 12, 
 15. Where does the best score show? Starting answer: on the start screen ("Best score:
     40") and on the end screen. The end screen says "New best score!" when red beats
     it.
+    **James: only on the end screen, with "New best score!" when red beats it.**
 
 **For Dad (technical):** none. Dad answered them on 30 November 2026. The answers
 are in `AGENTS.md`, section 4 ("Technology").
@@ -724,6 +727,7 @@ These questions are still open:
 5. Where is the best score saved? Starting answer: in the browser's local storage, the
    same way as the keys. Each browser keeps its own best score, so the iPad and the Mac
    have different ones.
+   **Dad: yes, the starting answer is fine (3 December 2026).**
 
 ## 16. Ideas for later versions
 
@@ -917,8 +921,8 @@ steps away. This replaces 35% and 25% in 5.4 and section 14.
 - Paintballs drop half as much over the same distance.
 - A grenade still lands up to 15 steps away. The throw speed is worked out from gravity,
   so the arc is slower but the distance stays the same.
-- The jump height is its own value (question 8). Starting value: 1.9 steps, under the
-  height of a bush, so 4.6 and 7.6 stay true: nobody can jump over a bush.
+- The jump height is its own value (question 8). James: 1.3 steps, the same as now, under
+  the height of a bush, so 4.6 and 7.6 stay true: nobody can jump over a bush.
 - James tunes gravity and the jump height in the play test. Both are in
   `src/settings.ts`.
 
@@ -933,8 +937,8 @@ steps away. This replaces 35% and 25% in 5.4 and section 14.
 - The game remembers the most points red has had at the end of a game. Only a game that
   reaches the end screen counts. Quitting from the pause screen does not.
 - Save it in the browser's local storage, like the keys (Dad's question 5).
-- Show it on the start screen and the end screen (question 15). When red beats it, the
-  end screen says "New best score!".
+- Show it only on the end screen (James, question 15). When red beats it, the end screen
+  says "New best score!".
 - The test hooks get a way to clear the best score, so browser tests start the same
   each time.
 
@@ -948,9 +952,9 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
 | Health lost per paintball hit | 2%, for every character | James |
 | AI sight distance | 25 steps | James |
 | Gravity (jumps, paintballs, grenades) | 4.9 steps per second per second (half of 9.8) | James: start at half, tune in the play test |
-| Jump height | 1.9 steps | Starting value (question 8) |
+| Jump height | 1.3 steps | James (question 8) |
 | Grenade box: distance from the flag pole, and reach | 5 steps to the north, 2 steps | Starting value (question 9) |
 | Soldiers who still attack under Defend | 0 of 5 | James (question 12) |
-| Blue defends only when behind by more than | 15 points | Starting value (question 11) |
+| Blue defends only when behind by more than | 15 points | James (question 11) |
 | Victory dance ring | 4 steps from the flag pole | Starting value |
 | Grenade loss, 0 to 3 steps, and over 3 to 5 steps | 20% and 10% | James (phase 13) |

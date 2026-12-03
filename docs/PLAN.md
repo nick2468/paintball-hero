@@ -293,7 +293,7 @@ answers in the spec. Check that Dad has answered his question 5.
 - [ ] AI sight of 25 steps (18.5).
 - [ ] Half gravity, and the jump height as its own value (18.6).
 - [ ] Blue attacks more (18.7).
-- [ ] The best score: saved, shown on the start and end screens, and "New best score!"
+- [ ] The best score: saved, shown on the end screen, and "New best score!"
       (18.8).
 - [ ] James plays at least 2 full games on the Mac and 1 on the iPad. He tunes the
       gravity and the jump height in `src/settings.ts`. Write down what he finds in
