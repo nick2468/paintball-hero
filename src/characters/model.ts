@@ -11,6 +11,7 @@
 
 import * as THREE from 'three';
 import { body } from '../settings';
+import { joinPartsOf } from '../draw/merge';
 import { limb, shade, solid } from '../draw/meshes';
 import { palette } from '../draw/palette';
 import { buildGun, type GunModel } from './guns';
@@ -245,5 +246,7 @@ export function buildCharacter(c: Character): CharacterModel {
   gun.object.position.set(handsAt[0], handsAt[1] - shoulderY, handsAt[2]);
   gun.setPaintballs(c.load.paintballs);
   arms.add(gun.object);
+  // Each part that moves on its own becomes a few big shapes, which draw faster (18.1).
+  for (const part of [...legs, upper, arms, gun.object]) joinPartsOf(part);
   return { object: group, gun, arms, upper, legs };
 }

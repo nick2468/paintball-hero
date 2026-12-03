@@ -1,4 +1,5 @@
-// Builds the whole field from its parts (SPEC 4).
+// Builds the whole field from its parts (SPEC 4). Nothing on the field moves, so its
+// shapes are joined into a few big ones that draw faster (SPEC 18.1).
 
 import * as THREE from 'three';
 import { buildBases } from './bases';
@@ -7,6 +8,7 @@ import { buildObstacles } from './obstacles';
 import { buildRiver } from './river';
 import { buildScenery } from './scenery';
 import { buildTowers } from './towers';
+import { joinStillShapes } from '../draw/merge';
 
 export function buildField(): THREE.Group {
   const group = new THREE.Group();
@@ -19,5 +21,5 @@ export function buildField(): THREE.Group {
     buildTowers(),
     buildObstacles(),
   );
-  return group;
+  return joinStillShapes(group);
 }
