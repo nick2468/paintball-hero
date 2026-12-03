@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { playerId } from '../../src/characters/roster';
 import { load } from '../../src/settings';
 import { openGame, openStart, watchErrors } from './helpers';
 
@@ -25,7 +26,7 @@ async function finger(
 }
 
 const player = (page: Page) =>
-  page.evaluate(() => window.paintballHeroTest?.characters().find((c) => c.id === 'red-soldier-1'));
+  page.evaluate((id) => window.paintballHeroTest?.characters().find((c) => c.id === id), playerId);
 
 test('a touch screen says "Tap Play to start" and has no Controls button', async ({ page }) => {
   await openStart(page);

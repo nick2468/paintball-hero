@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { standStill } from '../../src/ai/steering';
+import { playerId } from '../../src/characters/roster';
 import { canStand, pushApart } from '../../src/collision';
 import { obstacles } from '../../src/field/layout';
 import { fighter, newGame, type PlayerInput, update } from '../../src/game';
@@ -52,7 +53,7 @@ describe('characters bump into each other (James, play test)', () => {
   it('stops the player walking through a teammate in the game', () => {
     const idle: PlayerInput = { ...standStill, yaw: -Math.PI / 2, pitch: 0 }; // East.
     let g = newGame();
-    const me = fighter(g, 'red-soldier-1').mover.position;
+    const me = fighter(g, playerId).mover.position;
     // A frozen teammate stands 2 steps east of the player.
     g = {
       ...g,
@@ -69,7 +70,7 @@ describe('characters bump into each other (James, play test)', () => {
     for (let i = 0; i < 60; i++) {
       g = update(g, { ...idle, forward: true }, 1 / 30, Math.random, { aiPlayers: false }).state;
     }
-    const player = fighter(g, 'red-soldier-1').mover.position;
+    const player = fighter(g, playerId).mover.position;
     const medic = fighter(g, 'red-medic-1').mover.position;
     expect(distance(player, medic)).toBeGreaterThanOrEqual(gap - 0.01);
     expect(medic).toEqual({ x: me.x + 2, z: me.z });

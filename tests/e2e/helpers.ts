@@ -1,6 +1,7 @@
 // Helpers shared by the browser tests.
 
 import { expect, type Page } from '@playwright/test';
+import { playerId } from '../../src/characters/roster';
 
 /** Collects page errors, so each test can check there were none. */
 export function watchErrors(page: Page): string[] {
@@ -34,7 +35,10 @@ export async function openGame(page: Page, aiPlayers = false, address = '/') {
 
 /** Hits the player with blue paintballs, all in one go. */
 export async function hitPlayer(page: Page, hits: number) {
-  await page.evaluate((n) => {
-    for (let i = 0; i < n; i++) window.paintballHeroTest?.hit('red-soldier-1', 'blue');
-  }, hits);
+  await page.evaluate(
+    ({ n, id }) => {
+      for (let i = 0; i < n; i++) window.paintballHeroTest?.hit(id, 'blue');
+    },
+    { n: hits, id: playerId },
+  );
 }

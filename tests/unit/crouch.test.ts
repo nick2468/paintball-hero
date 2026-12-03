@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { standStill } from '../../src/ai/steering';
 import { legSwing, strideAfter } from '../../src/characters/pose';
+import { playerId } from '../../src/characters/roster';
 import { eyes, targetOf } from '../../src/fighters';
 import { obstacleFootprint, obstacles } from '../../src/field/layout';
 import {
@@ -15,7 +16,6 @@ import {
 import { body, movement, pose } from '../../src/settings';
 
 const frame = 1 / 30;
-const playerId = 'red-soldier-1';
 const east = -Math.PI / 2;
 const idle: PlayerInput = { ...standStill, yaw: east, pitch: 0 };
 const noStray = () => 0;

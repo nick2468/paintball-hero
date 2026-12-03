@@ -42,7 +42,7 @@ test('M turns the sound off and on, and the start screen switch follows', async 
 });
 
 test('the controls screen changes a key, swaps, saves it, and resets', async ({ page }) => {
-  test.setTimeout(60000); // It loads the 3D game twice.
+  test.setTimeout(90000); // It loads the 3D game twice, with 20 characters.
   const errors = watchErrors(page);
   await openStart(page);
   await page.getByRole('button', { name: 'Controls' }).click();

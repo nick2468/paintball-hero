@@ -11,6 +11,7 @@ import {
   respawn,
   update as realUpdate,
 } from '../../src/game';
+import { playerId } from '../../src/characters/roster';
 import { bases } from '../../src/field/layout';
 import { brush, game, givers, grenade, health, load } from '../../src/settings';
 import { hitsToFreeze, lostPerHit } from '../../src/combat/health';
@@ -24,7 +25,6 @@ function update(state: GameState, input: PlayerInput, seconds: number, random = 
   return realUpdate(state, input, seconds, random, { aiPlayers: false });
 }
 const frame = 1 / 60;
-const playerId = 'red-soldier-1';
 
 /** Puts a character somewhere, standing on the ground. */
 function place(state: GameState, id: string, x: number, z: number): GameState {
