@@ -61,12 +61,17 @@ describe('points', () => {
 });
 
 describe('the squad leader order', () => {
-  it('says defend when the team has fewer points', () => {
-    expect(orderFor('red', { red: 20, blue: 30 })).toBe('defend');
+  it('has red defend when behind at all', () => {
+    expect(orderFor('red', { red: 24, blue: 25 })).toBe('defend');
   });
   it('says attack when the team has the same points or more', () => {
     expect(orderFor('red', { red: 25, blue: 25 })).toBe('attack');
     expect(orderFor('blue', { red: 20, blue: 30 })).toBe('attack');
+  });
+  it('has blue keep attacking until it is more than 15 points behind (James, SPEC 18.7)', () => {
+    expect(orderFor('blue', { red: 35, blue: 25 })).toBe('attack');
+    expect(orderFor('blue', { red: 40, blue: 25 })).toBe('attack');
+    expect(orderFor('blue', { red: 41, blue: 25 })).toBe('defend');
   });
 });
 

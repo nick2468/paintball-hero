@@ -4,7 +4,7 @@
 // It holds no 3D drawing, so tests can check it.
 
 import type { TeamName } from './field/layout';
-import { game, points } from './settings';
+import { ai, game, points } from './settings';
 
 export type Score = Readonly<Record<TeamName, number>>;
 
@@ -56,11 +56,15 @@ export function flagPointsBack(score: Score, flagTeam: TeamName, movedWhenTaken:
   return losePoints(score, otherTeam(flagTeam), movedWhenTaken).score;
 }
 
-/** The squad leader's order (SPEC 11.1): defend if the team has fewer points, else attack. */
+/**
+ * The squad leader's order (SPEC 11.1 and 18.7): defend if the team is too far behind,
+ * else attack. Red defends when behind at all; blue only when more than 15 points behind.
+ */
 export type Order = 'attack' | 'defend';
 
 export function orderFor(team: TeamName, score: Score): Order {
-  return score[team] < score[otherTeam(team)] ? 'defend' : 'attack';
+  const behind = score[otherTeam(team)] - score[team];
+  return behind > ai.defendWhenBehindBy[team] ? 'defend' : 'attack';
 }
 
 /** Time left in the game, in whole seconds, never below 0. Part seconds count up. */

@@ -267,6 +267,11 @@ export const autoFireDoublePressSeconds = 0.3;
 /** AI players (SPEC 11 and 14). */
 export const ai = {
   orderCheckSeconds: 5,
+  /**
+   * A squad leader says Defend when their team is behind by more than this many points
+   * (SPEC 11.1 and 18.7). Red: behind at all. Blue attacks more: James, phase 14.
+   */
+  defendWhenBehindBy: { red: 0, blue: 15 },
   sightDistanceSteps: 25, // James (SPEC 18.5). Was 15 from phase 9, and 40 before that.
   viewDegrees: 120,
   extraSpreadDegrees: 2, // James, play test: was 4, the AI was too easy
