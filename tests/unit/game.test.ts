@@ -12,7 +12,7 @@ import {
   update as realUpdate,
 } from '../../src/game';
 import { bases } from '../../src/field/layout';
-import { brush, game, givers, health, load } from '../../src/settings';
+import { brush, game, givers, grenade, health, load } from '../../src/settings';
 import { hitsToFreeze, lostPerHit } from '../../src/combat/health';
 
 const east = -Math.PI / 2;
@@ -297,8 +297,10 @@ describe('the game and items', () => {
     expect(fighter(thrown.state, playerId).load.grenades).toBe(2);
     const done = play(thrown.state, {}, 3);
     expect(done.events.some((e) => e.kind === 'burst')).toBe(true);
-    expect(fighter(done.state, 'blue-medic-1').status.health).toBe(65);
-    expect(fighter(done.state, 'blue-squadLeader-1').status.health).toBe(75);
+    expect(fighter(done.state, 'blue-medic-1').status.health).toBe(health.full - grenade.nearLoss);
+    expect(fighter(done.state, 'blue-squadLeader-1').status.health).toBe(
+      health.full - grenade.farLoss,
+    );
     expect(fighter(done.state, 'blue-supportGunner-1').status.health).toBe(100);
   });
 
