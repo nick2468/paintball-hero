@@ -14,7 +14,7 @@ import {
 import { playerId } from '../../src/characters/roster';
 import { bases } from '../../src/field/layout';
 import { brush, game, givers, grenade, health, load } from '../../src/settings';
-import { hitsToFreeze, lostPerHit } from '../../src/combat/health';
+import { hitsToFreeze } from '../../src/combat/health';
 
 const east = -Math.PI / 2;
 const idle: PlayerInput = { ...standStill, yaw: east, pitch: 0 };
@@ -77,10 +77,10 @@ describe('the game', () => {
     expect(state.score).toEqual({ red: 20, blue: 30 });
   });
 
-  it('freezes an enemy after 10 hits, and reports who froze them', () => {
+  it('freezes an enemy after 50 hits, and reports who froze them', () => {
     let g = place(newGame(), 'blue-soldier-1', 31, 35);
     const events = [];
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < hitsToFreeze(); i++) {
       const r = shootOnce(g);
       g = r.state;
       events.push(...r.events);
@@ -267,7 +267,9 @@ describe('the game and items', () => {
     expect(fighter(started, playerId).brushing).not.toBeNull();
     const done = play(started, {}, 5);
     const me = fighter(done.state, playerId);
-    expect(me.status.health).toBe(health.full - hits * lostPerHit(true) + brush.healPercent);
+    expect(me.status.health).toBe(
+      health.full - hits * health.lostPerPaintballHit + brush.healPercent,
+    );
     expect(me.status.paint).toHaveLength(0);
     expect(done.events).toContainEqual({ kind: 'brushed', characterId: playerId });
   });
@@ -306,7 +308,7 @@ describe('the game and items', () => {
 
   it('a medic heals a frozen teammate within 2 steps after 3 seconds', () => {
     let g = newGame();
-    for (let i = 0; i < hitsToFreeze(true); i++) g = paintHit(g, playerId, 'blue').state;
+    for (let i = 0; i < hitsToFreeze(); i++) g = paintHit(g, playerId, 'blue').state;
     g = place(g, 'red-medic-1', bases.red.normalSpawn.x + 1.5, bases.red.normalSpawn.z);
     const r = play(g, {}, 3.1);
     const me = fighter(r.state, playerId);

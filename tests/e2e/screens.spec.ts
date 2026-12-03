@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openGame, openStart, watchErrors } from './helpers';
+import { freezeBlue, openGame, openStart, watchErrors } from './helpers';
 
 test('the start screen shows first, and the game waits for Play', async ({ page }) => {
   const errors = watchErrors(page);
@@ -75,9 +75,7 @@ test('plays from the start screen to a red win, then plays again', async ({ page
   const errors = watchErrors(page);
   const view = await openGame(page);
   // Freeze a blue player, so red has more points: Red 35, Blue 15.
-  await page.evaluate(() => {
-    for (let i = 0; i < 10; i++) window.paintballHeroTest?.hit('blue-medic-1', 'red');
-  });
+  await freezeBlue(page, 'blue-medic-1');
   await expect(page.locator('#hud-red')).toHaveText('Red 35');
   await page.evaluate(() => window.paintballHeroTest?.endIn(1));
   await expect(page.getByRole('heading', { name: 'Red wins!' })).toBeVisible({ timeout: 15000 });

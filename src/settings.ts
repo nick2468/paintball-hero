@@ -31,9 +31,11 @@ export const points = {
 /** Health (SPEC 3.3 and 14). */
 export const health = {
   full: 100,
-  lostPerPaintballHit: 10, // James
-  /** The player loses less, so they are harder to freeze. James, play-testing phase 9. */
-  playerLostPerPaintballHit: 2,
+  /**
+   * Every character, the player and the AI players (James, SPEC 18.4): 50 hits freeze
+   * them. It was 10 for the AI players and 2 for the player, until phase 14.
+   */
+  lostPerPaintballHit: 2,
 } as const;
 
 /** The most a character can carry (SPEC 3.4 and 14). All set by James. */
