@@ -497,10 +497,14 @@ Add anything here that the questions did not ask about.
 > - The AI players can see 25 steps away (it was 15).
 > - Things fall slower: paintballs drop less, and jumps go higher. Start at half
 >   the gravity, and James tunes it in a play test.
+>   After the play test (3 December 2026): half was too floaty for jumps, so jumps
+>   use two thirds of normal gravity. Paintballs and grenades get almost no gravity,
+>   and a grenade floats slowly to where it lands.
 > - The blue team attacks more. It goes for the red flag more often, so red has to
 >   defend too.
 > - A best-score record: the game remembers the most points red has had at the end
->   of a game, and shows it.
+>   of a game, and shows it. The very first game does not say "New best score!",
+>   because there is nothing to beat yet.
 
 **The mortar (James, phase 13: to build in a later phase)**
 

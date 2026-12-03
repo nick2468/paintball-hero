@@ -289,16 +289,16 @@ Goal: the rest of James's changes after version 1 (SPEC 18.4 to 18.8), then a pl
 Before you start, ask James questions 8, 11 and 15 in SPEC section 15, and write his
 answers in the spec. Check that Dad has answered his question 5.
 
-- [ ] Every character loses 2% per paintball hit (18.4).
-- [ ] AI sight of 25 steps (18.5).
-- [ ] Half gravity, and the jump height as its own value (18.6).
-- [ ] Blue attacks more (18.7).
-- [ ] The best score: saved, shown on the end screen, and "New best score!"
+- [x] Every character loses 2% per paintball hit (18.4).
+- [x] AI sight of 25 steps (18.5).
+- [x] Half gravity, and the jump height as its own value (18.6).
+- [x] Blue attacks more (18.7).
+- [x] The best score: saved, shown on the end screen, and "New best score!"
       (18.8).
-- [ ] James plays at least 2 full games on the Mac and 1 on the iPad. He tunes the
+- [x] James plays at least 2 full games on the Mac and 1 on the iPad. He tunes the
       gravity and the jump height in `src/settings.ts`. Write down what he finds in
       `docs/PLAYTEST.md`.
-- [ ] Update `README.md`: the best score.
+- [x] Update `README.md`: the best score.
 
 Test: unit tests for the hit loss (50 hits freeze any character), AI sight at 25 steps,
 the jump height at the new gravity (and no jump over a bush), blue's order rule, and

@@ -88,3 +88,16 @@ These were saved from earlier phases.
   that move together (the field went from 634 shapes to 36), about 30.
 - Mac: the test browser draws about 85 frames a second with no frame limit.
 - James added a paint mortar to his rules, to build in a later phase.
+
+## Phase 14: James's tuning and the best score
+
+- James played 2 full games on the Mac and 1 on the iPad, and red won all 3.
+- Everyone freezing after 50 hits feels better than before. Keep it.
+- Blue attacking more (defending only when more than 15 points behind) is about right.
+- Half gravity (4.9) was too floaty for jumps. James chose two thirds (6.5) for jumps.
+- James wants paintballs to drop almost not at all: 0.5 for paintballs and grenades.
+  Grenades still land up to 15 steps away, so they now float slowly (about 8 seconds
+  for the longest throw). James chose that slow float.
+- The first game ever said "New best score!". James does not want that, because there
+  was nothing to beat. Now the first game only sets the best score.
+- Not tried yet: the new gravities. Try them in the next play test.

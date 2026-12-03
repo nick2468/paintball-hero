@@ -45,7 +45,8 @@ You are one of the red soldiers.
 ### Best score
 
 When a game ends, the end screen shows the best score: the most points red has had at
-the end of a game. When red beats it, it says "New best score!". Each browser keeps its
+the end of a game. When red beats it, it says "New best score!" (not on the very first
+game, because there is nothing to beat yet). Each browser keeps its
 own best score, so the iPad and the computer each have one.
 
 The full rules are in [docs/GAME-RULES.md](docs/GAME-RULES.md).

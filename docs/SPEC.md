@@ -914,13 +914,18 @@ steps away. This replaces 35% and 25% in 5.4 and section 14.
 - An AI player can see 25 steps (it was 15). The 120-degree view, bushes and obstacles
   work as before (11.3).
 
-### 18.6 Half gravity (phase 14)
+### 18.6 Less gravity (phase 14)
 
-- Gravity is half: 4.9 steps per second per second (it was 9.8). Paintballs and
-  grenades use it, and so do jumps.
-- Paintballs drop half as much over the same distance.
+- The phase 14 play test started at half gravity (4.9, it was 9.8) for everything.
+  James found jumps too floaty, and wanted paintballs to drop almost not at all. So
+  there are now two gravities:
+  - Jumps: 6.5 steps per second per second (two thirds of 9.8).
+  - Paintballs and grenades: 0.5 steps per second per second. A paintball shot level
+    from eye height flies about 100 steps before it reaches the ground.
 - A grenade still lands up to 15 steps away. The throw speed is worked out from gravity,
-  so the arc is slower but the distance stays the same.
+  so at 0.5 the grenade floats slowly: about 8 seconds in the air for the longest
+  throw. James chose this slow float (3 December 2026).
+- The AI aims a little higher for the drop of a paintball, using the paintball gravity.
 - The jump height is its own value (question 8). James: 1.3 steps, the same as now, under
   the height of a bush, so 4.6 and 7.6 stay true: nobody can jump over a bush.
 - James tunes gravity and the jump height in the play test. Both are in
@@ -939,6 +944,8 @@ steps away. This replaces 35% and 25% in 5.4 and section 14.
 - Save it in the browser's local storage, like the keys (Dad's question 5).
 - Show it only on the end screen (James, question 15). When red beats it, the end screen
   says "New best score!".
+- The first game ever sets the first best score, but does not say "New best score!",
+  because there was nothing to beat (James, play test, 3 December 2026).
 - The test hooks get a way to clear the best score, so browser tests start the same
   each time.
 
@@ -951,7 +958,8 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
 | Team size | 10: 1 squad leader, 5 soldiers, 2 medics, 2 support gunners | James |
 | Health lost per paintball hit | 2%, for every character | James |
 | AI sight distance | 25 steps | James |
-| Gravity (jumps, paintballs, grenades) | 4.9 steps per second per second (half of 9.8) | James: start at half, tune in the play test |
+| Gravity for jumps | 6.5 steps per second per second (two thirds of 9.8) | James (play test) |
+| Gravity for paintballs and grenades | 0.5 steps per second per second | James (play test) |
 | Jump height | 1.3 steps | James (question 8) |
 | Grenade box: distance from the flag pole, and reach | 5 steps to the north, 2 steps | Starting value (question 9) |
 | Soldiers who still attack under Defend | 0 of 5 | James (question 12) |
