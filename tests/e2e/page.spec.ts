@@ -1,8 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
-import { hitsToFreeze, lostPerHit } from '../../src/combat/health';
+import { hitsToFreeze } from '../../src/combat/health';
 import { playerId } from '../../src/characters/roster';
-import { givers, load } from '../../src/settings';
-import { hitPlayer, openGame, watchErrors } from './helpers';
+import { givers, health, load } from '../../src/settings';
+import { freezeBlue, hitPlayer, openGame, watchErrors } from './helpers';
 
 test('the page has the game name as its title', async ({ page }) => {
   await page.goto('/');
@@ -34,9 +34,7 @@ test('the HUD shows the score, the timer, the order and the load', async ({ page
 
 test('freezing an enemy moves 10 points to the red team', async ({ page }) => {
   await openGame(page);
-  for (let i = 0; i < 10; i++) {
-    await page.evaluate(() => window.paintballHeroTest?.hit('blue-medic-1', 'red'));
-  }
+  await freezeBlue(page, 'blue-medic-1');
   await expect(page.locator('#hud-red')).toHaveText('Red 35');
   await expect(page.locator('#hud-blue')).toHaveText('Blue 15');
 });
@@ -115,7 +113,7 @@ test('the player freezes at 0% health and can respawn', async ({ page }) => {
   const frozen = page.locator('#frozen');
   await expect(frozen).toBeHidden();
 
-  await hitPlayer(page, hitsToFreeze(true));
+  await hitPlayer(page, hitsToFreeze());
   await expect(view).toHaveAttribute('data-player-health', '0');
   await expect(frozen).toBeVisible();
   await expect(page.getByRole('heading', { name: 'You are frozen!' })).toBeVisible();
@@ -206,7 +204,7 @@ test('B uses a brush: the ring fills, then health goes up by 10%', async ({ page
   const errors = watchErrors(page);
   await openGame(page);
   // Enough hits to take the player down to 70%.
-  await hitPlayer(page, 30 / lostPerHit(true));
+  await hitPlayer(page, 30 / health.lostPerPaintballHit);
   await expect(page.locator('#hud-health')).toHaveText('70%');
   await page.keyboard.press('KeyB');
   await expect(page.locator('#hud-brushes')).toHaveText('2');

@@ -5,7 +5,7 @@
 import { paintStoppers } from '../collision';
 import type { TeamName } from '../field/layout';
 import { radians } from '../geometry';
-import { field, gravityStepsPerSecondSquared as gravity, paintball } from '../settings';
+import { field, gravity, paintball } from '../settings';
 import {
   type Box3,
   type Cylinder,
@@ -121,7 +121,10 @@ export function fly(
   const flying: Paintball[] = [];
   const landed: Landing[] = [];
   for (const ball of balls) {
-    const velocity = { ...ball.velocity, y: ball.velocity.y - gravity * seconds };
+    const velocity = {
+      ...ball.velocity,
+      y: ball.velocity.y - gravity.paintballsStepsPerSecondSquared * seconds,
+    };
     const from = ball.position;
     const to = {
       x: from.x + velocity.x * seconds,

@@ -10,13 +10,7 @@ import { distance, type Point, radians } from '../geometry';
 import { isHidden } from '../hiding';
 import type { Order } from '../points';
 import { keysFor, yawTowards } from '../movement';
-import {
-  ai,
-  givers,
-  grenade,
-  gravityStepsPerSecondSquared as gravity,
-  paintball,
-} from '../settings';
+import { ai, givers, grenade, gravity, paintball } from '../settings';
 import { goalFor, type Member, patientOf, type Reason } from './jobs';
 import { findPath } from './paths';
 import { canSee } from './sight';
@@ -104,7 +98,7 @@ function pitchTowards(from: Fighter, target: Fighter): number {
   const eye = eyes(from);
   const along = distance(eye, target.mover.position);
   const flight = along / paintball.speedStepsPerSecond;
-  const drop = 0.5 * gravity * flight * flight;
+  const drop = 0.5 * gravity.paintballsStepsPerSecondSquared * flight * flight;
   const rise = target.mover.feetY + aimHeight + drop - eye.y;
   return Math.atan2(rise, along);
 }

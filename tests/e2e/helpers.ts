@@ -2,6 +2,7 @@
 
 import { expect, type Page } from '@playwright/test';
 import { playerId } from '../../src/characters/roster';
+import { hitsToFreeze } from '../../src/combat/health';
 
 /** Collects page errors, so each test can check there were none. */
 export function watchErrors(page: Page): string[] {
@@ -40,5 +41,15 @@ export async function hitPlayer(page: Page, hits: number) {
       for (let i = 0; i < n; i++) window.paintballHeroTest?.hit(id, 'blue');
     },
     { n: hits, id: playerId },
+  );
+}
+
+/** Freezes a blue player with red paintballs, all in one go. */
+export async function freezeBlue(page: Page, id: string) {
+  await page.evaluate(
+    ({ n, id }) => {
+      for (let i = 0; i < n; i++) window.paintballHeroTest?.hit(id, 'red');
+    },
+    { n: hitsToFreeze(), id },
   );
 }

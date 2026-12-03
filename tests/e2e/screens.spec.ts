@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openGame, openStart, watchErrors } from './helpers';
+import { freezeBlue, openGame, openStart, watchErrors } from './helpers';
 
 test('the start screen shows first, and the game waits for Play', async ({ page }) => {
   const errors = watchErrors(page);
@@ -75,9 +75,7 @@ test('plays from the start screen to a red win, then plays again', async ({ page
   const errors = watchErrors(page);
   const view = await openGame(page);
   // Freeze a blue player, so red has more points: Red 35, Blue 15.
-  await page.evaluate(() => {
-    for (let i = 0; i < 10; i++) window.paintballHeroTest?.hit('blue-medic-1', 'red');
-  });
+  await freezeBlue(page, 'blue-medic-1');
   await expect(page.locator('#hud-red')).toHaveText('Red 35');
   await page.evaluate(() => window.paintballHeroTest?.endIn(1));
   await expect(page.getByRole('heading', { name: 'Red wins!' })).toBeVisible({ timeout: 15000 });
@@ -89,6 +87,31 @@ test('plays from the start screen to a red win, then plays again', async ({ page
   await page.getByRole('button', { name: 'Play again' }).click();
   await expect(view).toHaveAttribute('data-mode', 'playing');
   await expect(page.locator('#hud-red')).toHaveText('Red 25');
+  expect(errors).toEqual([]);
+});
+
+test('the end screen shows the best score, and "New best score!" only when red beats an old one', async ({
+  page,
+}) => {
+  test.setTimeout(90000); // It plays to the end screen twice, which is slow on a busy computer.
+  const errors = watchErrors(page);
+  const view = await openGame(page);
+  await page.evaluate(() => window.paintballHeroTest?.clearBestScore());
+  // Game 1: red ends on 25 points, the first best score. There was nothing to beat, so
+  // it is not called new (James, phase 14).
+  await page.evaluate(() => window.paintballHeroTest?.endIn(1));
+  await expect(view).toHaveAttribute('data-mode', 'ended', { timeout: 15000 });
+  await expect(page.locator('#end-best')).toHaveText('Best score: 25');
+  await expect(page.getByText('New best score!')).toBeHidden();
+  // Game 2: red ends on 35, which beats it.
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await expect(view).toHaveAttribute('data-mode', 'playing');
+  await freezeBlue(page, 'blue-medic-1');
+  await expect(page.locator('#hud-red')).toHaveText('Red 35');
+  await page.evaluate(() => window.paintballHeroTest?.endIn(1));
+  await expect(view).toHaveAttribute('data-mode', 'ended', { timeout: 15000 });
+  await expect(page.locator('#end-best')).toHaveText('Best score: 35');
+  await expect(page.getByText('New best score!')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

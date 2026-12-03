@@ -50,6 +50,17 @@
   background: transparent;
 }
 
+/* "New best score!" on the end screen (SPEC 18.8). */
+.new-best {
+  color: var(--team-red);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.new-best[hidden] {
+  display: none;
+}
+
 /* James's victory banner: big, red, across the top (SPEC 10.5). */
 .victory-banner {
   position: fixed;

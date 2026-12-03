@@ -13,6 +13,7 @@ import {
   update,
 } from '../../src/game';
 import { inRiver } from '../../src/collision';
+import { hitsToFreeze } from '../../src/combat/health';
 
 const frame = 1 / 30;
 const west = Math.PI / 2;
@@ -85,7 +86,7 @@ describe('AI players in the game (SPEC 11)', () => {
 
   it('a frozen AI player with no medic on the way respawns after 20 seconds', () => {
     let g = newGame();
-    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-squadLeader-1', 'red').state;
+    for (let i = 0; i < hitsToFreeze(); i++) g = paintHit(g, 'blue-squadLeader-1', 'red').state;
     // Both medics are frozen too, so neither is on the way.
     for (const medic of ['blue-medic-1', 'blue-medic-2']) {
       g = change(g, medic, (f) => ({ ...f, status: { ...f.status, frozen: true, health: 0 } }));
@@ -107,7 +108,7 @@ describe('AI players in the game (SPEC 11)', () => {
 
   it('a frozen AI medic respawns at once (James, play test)', () => {
     let g = newGame();
-    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-medic-1', 'red').state;
+    for (let i = 0; i < hitsToFreeze(); i++) g = paintHit(g, 'blue-medic-1', 'red').state;
     expect(fighter(g, 'blue-medic-1').status.frozen).toBe(true);
     const r = play(g, frame);
     expect(r.events).toContainEqual({
@@ -120,7 +121,7 @@ describe('AI players in the game (SPEC 11)', () => {
 
   it('a medic walks to a frozen teammate and heals them', () => {
     let g = newGame();
-    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-soldier-2', 'red').state;
+    for (let i = 0; i < hitsToFreeze(); i++) g = paintHit(g, 'blue-soldier-2', 'red').state;
     const r = play(g, 12);
     expect(r.events).toContainEqual({ kind: 'healed', characterId: 'blue-soldier-2' });
   });
@@ -128,7 +129,7 @@ describe('AI players in the game (SPEC 11)', () => {
   it('the medic walks a long way to heal a frozen teammate, who waits for it', () => {
     let g = place(newGame(), 'blue-supportGunner-1', 68, 38); // At the bridge.
     g = place(g, 'blue-medic-1', 110, 60); // About 47 steps away.
-    for (let i = 0; i < 10; i++) g = paintHit(g, 'blue-supportGunner-1', 'red').state;
+    for (let i = 0; i < hitsToFreeze(); i++) g = paintHit(g, 'blue-supportGunner-1', 'red').state;
     g = {
       ...g,
       ai: { ...g.ai, orders: { ...g.ai.orders, order: { red: 'defend', blue: 'defend' } } },

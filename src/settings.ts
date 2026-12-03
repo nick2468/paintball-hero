@@ -31,9 +31,11 @@ export const points = {
 /** Health (SPEC 3.3 and 14). */
 export const health = {
   full: 100,
-  lostPerPaintballHit: 10, // James
-  /** The player loses less, so they are harder to freeze. James, play-testing phase 9. */
-  playerLostPerPaintballHit: 2,
+  /**
+   * Every character, the player and the AI players (James, SPEC 18.4): 50 hits freeze
+   * them. It was 10 for the AI players and 2 for the player, until phase 14.
+   */
+  lostPerPaintballHit: 2,
 } as const;
 
 /** The most a character can carry (SPEC 3.4 and 14). All set by James. */
@@ -171,8 +173,16 @@ export const movement = {
   crouchSpeedFactor: 0.5, // James: half speed while crouching
 } as const;
 
-/** How fast things fall, in steps per second per second. Paintballs and jumps use it. */
-export const gravityStepsPerSecondSquared = 9.8;
+/**
+ * How fast things fall, in steps per second per second (SPEC 18.6). The real world's is
+ * 9.8. James tried half (4.9) for everything in the phase 14 play test. Jumps were too
+ * floaty, he wanted paintballs to drop almost not at all, and grenades as before.
+ */
+export const gravity = {
+  jumpsStepsPerSecondSquared: 6.5, // James: two thirds of 9.8
+  paintballsStepsPerSecondSquared: 0.5, // James: almost none
+  grenadesStepsPerSecondSquared: 9.8, // James: the same as before phase 14
+} as const;
 
 /**
  * The body of every character, for collisions and the first-person camera.
@@ -232,7 +242,6 @@ export const mouse = {
 /** Paintballs in flight (SPEC 5.3 and 14). */
 export const paintball = {
   speedStepsPerSecond: 40,
-  gravityStepsPerSecondSquared,
 } as const;
 
 /** One gun (SPEC 5.1). */
@@ -262,7 +271,12 @@ export const autoFireDoublePressSeconds = 0.3;
 /** AI players (SPEC 11 and 14). */
 export const ai = {
   orderCheckSeconds: 5,
-  sightDistanceSteps: 15, // James's ruling (phase 9). Was 40.
+  /**
+   * A squad leader says Defend when their team is behind by more than this many points
+   * (SPEC 11.1 and 18.7). Red: behind at all. Blue attacks more: James, phase 14.
+   */
+  defendWhenBehindBy: { red: 0, blue: 15 },
+  sightDistanceSteps: 25, // James (SPEC 18.5). Was 15 from phase 9, and 40 before that.
   viewDegrees: 120,
   extraSpreadDegrees: 2, // James, play test: was 4, the AI was too easy
   frozenWaitSeconds: 20,

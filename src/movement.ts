@@ -7,7 +7,7 @@
 import { canStand, supportHeight } from './collision';
 import { distance, type Point } from './geometry';
 import { ladderFoot, ladderTop, sideDirections, towers } from './field/layout';
-import { gravityStepsPerSecondSquared as gravity, movement, tower } from './settings';
+import { gravity, movement, tower } from './settings';
 
 /** A climb up or down a ladder, in progress. */
 export interface Climb {
@@ -79,7 +79,9 @@ export function yawTowards(from: Point, to: Point): number {
 }
 
 /** The speed to leave the ground at, so that a jump reaches the jump height. */
-export const jumpSpeed = Math.sqrt(2 * gravity * movement.jumpHeightSteps);
+export const jumpSpeed = Math.sqrt(
+  2 * gravity.jumpsStepsPerSecondSquared * movement.jumpHeightSteps,
+);
 
 function onGround(state: MoverState): boolean {
   return (
@@ -186,7 +188,7 @@ export function step(
   const position = walk(state, input, speed, seconds);
   let feetY = Math.max(state.feetY, supportHeight(position, state.feetY));
 
-  verticalSpeed -= gravity * seconds;
+  verticalSpeed -= gravity.jumpsStepsPerSecondSquared * seconds;
   feetY += verticalSpeed * seconds;
   const ground = supportHeight(position, Math.max(feetY, state.feetY));
   if (feetY <= ground) {

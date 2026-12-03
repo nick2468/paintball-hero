@@ -15,9 +15,9 @@ describe('AI sight (SPEC 11.3)', () => {
   it('sees an enemy in front, in range', () => {
     expect(canSee(looker, at(30, 30))).toBe(true);
   });
-  it('does not see further than 15 steps', () => {
-    expect(canSee(looker, at(34, 30))).toBe(true);
-    expect(canSee(looker, at(36, 30))).toBe(false);
+  it('sees 25 steps, and no further (James, SPEC 18.5)', () => {
+    expect(canSee(looker, at(44, 30))).toBe(true);
+    expect(canSee(looker, at(46, 30))).toBe(false);
   });
   it('sees inside a 120 degree view, and not behind', () => {
     // 50 degrees to the side is inside; 70 degrees is outside.

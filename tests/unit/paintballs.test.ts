@@ -8,7 +8,7 @@ import {
 } from '../../src/combat/paintballs';
 import { segmentHitsBox, segmentHitsCylinder } from '../../src/combat/rays';
 import { obstacles } from '../../src/field/layout';
-import { paintball } from '../../src/settings';
+import { gravity, paintball } from '../../src/settings';
 
 const east = -Math.PI / 2;
 const noStray = () => 0;
@@ -67,14 +67,17 @@ describe('paintballs', () => {
     expect((angle * 180) / Math.PI).toBeLessThanOrEqual(3.0001);
   });
 
-  it('drops with gravity and lands on the ground', () => {
-    const ball = launch('red', 'me', { x: 20, y: 1.6, z: 30 }, east, 0, 0, noStray);
+  it('drops a tiny bit with gravity and lands on the ground', () => {
+    const ball = launch('red', 'me', { x: 5, y: 1.6, z: 30 }, east, 0, 0, noStray);
     const landing = flyUntilLanded(ball);
     expect(landing?.characterId).toBeNull();
     expect(landing?.at.y).toBeCloseTo(0);
-    // About 0.57 seconds to fall 1.6 steps, so about 23 steps away.
-    expect(landing?.at.x).toBeGreaterThan(40);
-    expect(landing?.at.x).toBeLessThan(46);
+    // Falling 1.6 steps takes the square root of (2 x 1.6 / gravity) seconds: about 2.5
+    // at James's tiny gravity, so it lands about 100 steps away (SPEC 18.6).
+    const fallSeconds = Math.sqrt((2 * 1.6) / gravity.paintballsStepsPerSecondSquared);
+    const expected = 5 + paintball.speedStepsPerSecond * fallSeconds;
+    expect(landing?.at.x).toBeGreaterThan(expected - 1);
+    expect(landing?.at.x).toBeLessThan(expected + 1);
   });
 
   it('hits an enemy in front, and not the shooter', () => {
