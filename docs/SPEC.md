@@ -743,14 +743,33 @@ builder asks James first and writes his answers here.
     always adds 10 to red's points won, a capture 15, and enemy teammate paint and
     enemy respawns 5 each. The points on the scoreboard still move as before (8).
 
-**For James, about the mortar (phase 16):** James added a paint mortar
-to `docs/GAME-RULES.md` (section 13) in phase 13. It needs its own phase in the plan.
-These questions are still open:
-16. Does a mortar splash hurt your own team? (A grenade does not.)
-17. Which key or button opens the mortar's map, and how close must you stand?
+**For James, about the mortar (phase 16, see 18.13):** James added a paint mortar to
+`docs/GAME-RULES.md` (section 13) in phase 13. Each question has a starting answer. The
+builder asks James first and writes his answers here.
+16. Does a mortar splash hurt your own team? (A grenade does not.) Starting answer: no,
+    the same as a grenade. It never hurts teammates and never costs points.
+17. Which key or button opens the mortar's map, and how close must you stand? Starting
+    answer: stand within 2 steps of your team's mortar and press E. On a touch screen, a
+    Mortar button shows while you stand there. Press E again, or Close, to shut the map
+    without firing.
 18. Can both teams' mortars be used by 2 players at once, or 1 at a time per mortar?
+    Starting answer: each team has its own mortar, so both can fire at the same time.
+    One character uses a mortar at a time. The 10-second load belongs to the mortar, so
+    after anyone fires it, the whole team waits.
 19. Does a shot fly through the air where everyone can see it, and how long does it
-    take to land?
+    take to land? Starting answer: yes. A big paint ball flies up in a high arc that
+    everyone can see, and lands 3 seconds after it is fired. While it flies, a ring in
+    the team colour, 6 steps across from the middle (the 30% splash), shows on the grass
+    where it will land, so players can run.
+24. Which AI player fires the mortar? Starting answer: the fifth soldier on each team
+    is the mortar soldier. It stays at its mortar under both orders. When the mortar is
+    loaded, it fires at the biggest group of enemies that its team can see: 3 or more
+    enemies within 6 steps of one another. When there is no group, it guards its flag
+    area from beside the mortar.
+25. What does the mortar's map show? Starting answer: the field from above (the river,
+    the bridge, the towers, the obstacles and both flag circles), your own team as dots,
+    and only the enemies that you or a teammate can see now. The AI mortar soldier
+    knows the same enemies, so both sides play fair.
 
 **For Dad, before phase 14:**
 5. Where is the best score saved? Starting answer: in the browser's local storage, the
@@ -857,12 +876,12 @@ is still the web game, in Safari. It is not the app version in section 16.
 - The home screen app and offline play need the real web address (`https`), so test
   them on GitHub Pages after the merge.
 
-## 18. Changes after version 1 (phases 13 to 15)
+## 18. Changes after version 1 (phases 13 to 16)
 
 James changed his rules after he played version 1. The changes are in
 `docs/GAME-RULES.md`: each old answer has a "Change after version 1" note under it, and
 section 13 there lists them all. This section turns them into exact numbers. The
-questions are in section 15 (questions 8 to 15 and 20 to 23 for James, 5 for Dad).
+questions are in section 15 (questions 8 to 25 for James, 5 for Dad).
 
 Four older lines in `docs/GAME-RULES.md` still describe version 1 and have no note:
 question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
@@ -1042,3 +1061,91 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
   it for the box. **Dad: keep it for the weapons box (5 December 2026).**
 - **Dad (5 December 2026):** `aimHeight` (1.2 steps, where an AI player aims on a
   target's body) in `src/ai/brain.ts` moves into `src/settings.ts` in phase 16.
+
+### 18.13 The paint mortar (phase 16)
+
+James's rules are in `docs/GAME-RULES.md`, section 13 ("The mortar"). The starting
+answers to questions 16 to 19, 24 and 25 are below. If James answers differently, the
+builder changes this section to match.
+
+**Where it stands and how it looks**
+
+- Each team has 1 mortar, 4 steps behind its flag pole (away from No Man's Land) and 6
+  steps to the south: red at (20, 41), blue at (100, 41). That is outside the flag
+  circle, and clear of the spawn point, the start group (18.2), the ammo box and the
+  grenade box.
+- It is built from simple shapes: a short, wide tube in the team colour, tilted up, on a
+  dark base plate. It is solid, like an obstacle (4.6). Keep other obstacles out of its
+  reach.
+
+**Firing it**
+
+- A character within 2 steps of their own team's mortar can use it (question 17). The
+  player presses E (a new key in 12.1, and it can be changed in 12.2). On a touch
+  screen, a Mortar button shows while the player is in reach.
+- The map opens over the 3D view (question 25). The player clicks or taps a spot on the
+  field, and the mortar fires at it. E again, or the Close button, shuts the map
+  without firing.
+- While the map is open, the game keeps running, and the player stands still. The mouse
+  is free to click the map. When the map shuts, the player clicks the view to lock the
+  mouse again, as after pausing (12.1).
+- The mortar reaches anywhere on the field.
+- After it fires, it takes 10 seconds to load again. Only one character uses a mortar at
+  a time (question 18).
+- Nobody can use the mortar while frozen, carrying a flag or using a brush, the same as
+  grenades (5.4).
+
+**The shot**
+
+- The shot flies in a high arc that everyone can see, and lands 3 seconds after it is
+  fired, exactly on the spot that was picked (question 19).
+- While it flies, a ring in the team colour shows on the grass where it will land, 6
+  steps from the middle.
+- It lands with a splash of paint twice the size of a grenade's. Enemies 0 to 6 steps
+  away lose 30% health. Enemies over 6 and up to 10 steps away lose 15%. Enemies more
+  than 10 steps away are not hurt.
+- It never hurts teammates and never costs points (question 16). Freezes from it move
+  points as usual (8).
+- Use the grenade's burst code for the splash, with the mortar's ring sizes and health
+  losses. Do not write a second copy (`AGENTS.md`, section 5).
+
+**The map**
+
+- The map shows the field from above, drawn from the same layout the 3D field uses
+  (`src/field/layout.ts`), so the two always match: the area borders, the river, the
+  bridge, the towers, the obstacles and both flag circles.
+- It shows your own team as dots in the team colour, with the player's dot larger.
+- It shows only the enemies that you or a teammate can see now (11.3). The AI mortar
+  soldier knows the same enemies.
+- It shows whether the mortar is loaded, or how many seconds are left.
+- Draw it with plain HTML and a 2D canvas or SVG, not with Three.js.
+
+**AI players (question 24)**
+
+- The fifth soldier on each team is the mortar soldier. It stays at its mortar under
+  both orders. This replaces its job in 11.2 and 18.2.
+- When the mortar is loaded, the mortar soldier fires at the middle of the biggest
+  group its team can see: 3 or more enemies within 6 steps of one another. Use the same
+  group search as the grenade (11.3).
+- When there is no group, it guards its flag area from beside the mortar, and shoots
+  enemies it sees.
+- If the mortar soldier is frozen, nobody else fires the mortar until it comes back.
+
+**Sound and messages**
+
+- A deep thump when the mortar fires. The landing uses the grenade burst sound,
+  louder.
+- New messages (10.3): "Mortar loading [seconds]s" when the player presses E before it
+  has loaded, and "Red mortar!" or "Blue mortar!" when an enemy mortar fires.
+
+**New tuning values**
+
+| Value | Number | Set by |
+| --- | --- | --- |
+| Mortar: from the flag pole | 4 steps back, 6 steps to the south | Starting value |
+| Mortar: reach to use it | 2 steps | Starting value (question 17) |
+| Mortar: load time | 10 seconds | James |
+| Mortar: flight time | 3 seconds | Starting value (question 19) |
+| Mortar: health loss, 0 to 6 steps, and over 6 to 10 steps | 30% and 15% | James |
+| Mortar: AI group | 3 enemies within 6 steps of one another | Starting value (question 24) |
+| Mortar key | E | Starting value (question 17) |
