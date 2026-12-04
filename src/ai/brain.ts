@@ -85,9 +85,6 @@ export interface Decision {
   readonly askId: string | null;
 }
 
-/** Where the AI aims: the chest. */
-const aimHeight = 1.2;
-
 function member(f: Fighter, world: World): Member {
   return {
     ...runnerOf(f),
@@ -106,7 +103,7 @@ function aimPoint(from: Fighter, target: Fighter): Point3 {
   const flight = along / paintball.speedStepsPerSecond;
   const drop = 0.5 * gravity.paintballsStepsPerSecondSquared * flight * flight;
   const p = target.mover.position;
-  return { x: p.x, y: target.mover.feetY + aimHeight + drop, z: p.z };
+  return { x: p.x, y: target.mover.feetY + ai.aimHeightSteps + drop, z: p.z };
 }
 
 /** The pitch to hit a target. */

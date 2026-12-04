@@ -285,6 +285,8 @@ export const ai = {
   sightDistanceSteps: 25, // James (SPEC 18.5). Was 15 from phase 9, and 40 before that.
   viewDegrees: 120,
   extraSpreadDegrees: 2, // James, play test: was 4, the AI was too easy
+  /** Where the AI aims: the chest, this high above the target's feet (Dad, 18.12). */
+  aimHeightSteps: 1.2,
   /**
    * An AI player does not shoot while a teammate is this close to the line of the shot,
    * plus the gun's spread (James, SPEC 18.10). A starting value.

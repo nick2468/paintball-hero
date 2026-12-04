@@ -182,6 +182,15 @@ describe('dropped flags (SPEC 9.4)', () => {
     expect(back.score).toEqual({ red: 30, blue: 6 });
   });
 
+  it('counts a capture as 15 points won, even when the zero limit cut what moved', () => {
+    // Blue had only 6 points, so only 6 moved. Points won count in full (James, question 23).
+    const poor: FlagRound = { ...startRound, score: { red: 30, blue: 6 } };
+    const taken = run(poor, [runner('r', 'red', bluePole)], 10).round;
+    const home = run(taken, [runner('r', 'red', redPole)], frame).round;
+    expect(home.score).toEqual({ red: 36, blue: 0 });
+    expect(home.won).toEqual({ red: 15, blue: 0 });
+  });
+
   it('is not picked up by a frozen character', () => {
     const r = run(dropped.round, [runner('r', 'red', dropAt, true)], 1);
     expect(r.round.flags.blue.where).toBe('ground');

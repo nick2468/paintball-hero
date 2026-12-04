@@ -1,5 +1,6 @@
-// Paint grenades (SPEC 5.4). A grenade flies in an arc where the thrower aims, lands, and
-// 3 seconds later bursts in a splash of paint. Enemies close by lose health. A grenade
+// Paint grenades (SPEC 5.4). A grenade flies in an arc where the thrower aims, and bursts
+// in a splash of paint as it lands (James, play test). Enemies within 3 steps lose 20%
+// health, and enemies over 3 and up to 5 steps lose 10% (James, phase 13). A grenade
 // never hurts teammates and never costs points. It holds no 3D drawing, so tests can
 // check it.
 

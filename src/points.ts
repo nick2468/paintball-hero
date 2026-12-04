@@ -30,8 +30,9 @@ export function losePoints(
 
 /**
  * The points each team has won in this game (SPEC 18.11): from freezes, captures, enemy
- * paint on their own teammates and enemy respawns. Points a team loses are not taken
- * away, so this only goes up. The best score uses red's.
+ * paint on their own teammates and enemy respawns, each in full (James, question 23).
+ * Points a team loses are not taken away, so this only goes up. The best score uses
+ * red's.
  */
 export const noPointsWon: Score = { red: 0, blue: 0 };
 

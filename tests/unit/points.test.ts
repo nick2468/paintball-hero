@@ -123,11 +123,12 @@ describe('the points won in a game (SPEC 18.11)', () => {
     expect(t.won.red).toBe(points.freeze);
     expect(t.won.blue).toBe(2 * points.freeze);
   });
-  it('counts only the points that really moved, when the zero limit cut them', () => {
+  it('counts the full points, even when the zero limit cut what moved (James, question 23)', () => {
     const t = scored({ score: { red: 20, blue: 3 }, won: noPointsWon }, [
       { kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' },
     ]);
-    expect(t.won.red).toBe(3);
+    expect(t.score).toEqual({ red: 23, blue: 0 });
+    expect(t.won.red).toBe(points.freeze);
   });
   it('can go past 50, so the best score can always be beaten', () => {
     let t = start;

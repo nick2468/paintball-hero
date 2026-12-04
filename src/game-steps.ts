@@ -9,7 +9,14 @@ import { applyBurst, type Fighter, healedByMedic, runnerOf } from './fighters';
 import type { FlagRunner } from './flags';
 import type { TeamName } from './field/layout';
 import { askGiver, giftKey, medicsHeal } from './items';
-import { addWon, losePointsFor, otherTeam, type PointsReason, type Score } from './points';
+import {
+  addWon,
+  losePointsFor,
+  otherTeam,
+  pointsFor,
+  type PointsReason,
+  type Score,
+} from './points';
 
 /** The points of a game: each team's points now, and the points each team has won. */
 export interface Tally {
@@ -26,7 +33,8 @@ export function scored(tally: Tally, events: readonly GameEvent[]): Tally {
   const lose = (loser: TeamName, reason: PointsReason) => {
     const r = losePointsFor(score, loser, reason);
     score = r.score;
-    won = addWon(won, otherTeam(loser), r.moved);
+    // Points won count in full, even when the zero limit cut what moved (James, 18.11).
+    won = addWon(won, otherTeam(loser), pointsFor[reason]);
   };
   for (const e of events) {
     if (e.kind === 'froze') lose(e.team, 'freeze');
