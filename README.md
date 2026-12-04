@@ -44,10 +44,13 @@ You are one of the red soldiers.
 
 ### Best score
 
-When a game ends, the end screen shows the best score: the most points red has had at
-the end of a game. When red beats it, it says "New best score!" (not on the very first
-game, because there is nothing to beat yet). Each browser keeps its
-own best score, so the iPad and the computer each have one.
+When a game ends, the end screen shows the points red won in that game, and the best
+score: the most points red has won in one game. Red wins points by freezing enemies,
+capturing the flag, and when enemies paint their own teammates or respawn. Points red
+loses are not taken away, so the best score can always be beaten. When red beats it,
+the end screen says "New best score!" (not on the very first game, because there is
+nothing to beat yet). Each browser keeps its own best score, so the iPad and the
+computer each have one.
 
 The full rules are in [docs/GAME-RULES.md](docs/GAME-RULES.md).
 
