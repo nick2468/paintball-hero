@@ -1134,8 +1134,9 @@ builder changes this section to match.
   player presses E (a new key in 12.1, and it can be changed in 12.2). On a touch
   screen, a Mortar button shows while the player is in reach.
 - The map opens over the 3D view (question 25). The player clicks or taps a spot on the
-  field, and the mortar fires at it. E again, or the Close button, shuts the map
-  without firing.
+  field, and the mortar fires at it. The map stays open after firing, and counts down
+  the load, so the player can fire again when it has loaded (James, play test, 5
+  December 2026). E again, or the Close button, shuts the map.
 - While the map is open, the game keeps running, and the player stands still. The mouse
   is free to click the map. When the map shuts, the player clicks the view to lock the
   mouse again, as after pausing (12.1).

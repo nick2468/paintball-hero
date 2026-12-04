@@ -60,8 +60,9 @@ test('a click on the mortar map fires a shot that lands there 3 seconds later', 
     box.x + (target.x / 120) * box.width,
     box.y + (target.z / 70) * box.height,
   );
-  // The map shuts as it fires.
-  await expect(canvas).toBeHidden();
+  // The map stays open, and counts down the load (James, play test).
+  await expect(page.locator('#mortar-load')).toHaveText(/^Loading: \d+s$/);
+  await expect(canvas).toBeVisible();
   // The shot lands on the blue player, who loses 30%, 3 game seconds after it was fired.
   await expect
     .poll(() => healthOf(page, 'blue-soldier-1'), { timeout: 60000 })

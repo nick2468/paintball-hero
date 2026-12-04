@@ -1,6 +1,7 @@
 // The mortar's map (SPEC 18.13). The player stands at their team's mortar and presses E
 // (or the Mortar button on a touch screen). The map opens over the 3D view, and a click or
-// tap on the field fires the mortar there. E again, or Close, shuts it without firing.
+// tap on the field fires the mortar there. The map stays open, counting down the load, so
+// the player can fire again (James, play test). E again, or Close, shuts it.
 // While it is open, the game goes on and the player stands still.
 
 import { seenByTeam } from '../ai/team-sight';
@@ -84,10 +85,10 @@ export function makeMortarMap(on: {
           enemies: seenByTeam(team, game.fighters).map((f) => f.mover.position),
         });
       }
+      // It fires, and the map stays open, counting down the load (James, play test).
       const spot = picked;
       picked = null;
-      if (spot) screen.hide(); // It fires, and the map shuts.
-      return { mapOpen: !spot, spot };
+      return { mapOpen: true, spot };
     },
     close: () => screen.hide(),
     isOpen: () => screen.shown(),

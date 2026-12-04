@@ -56,9 +56,10 @@ spot, and the mortar fires there:
   it flies, a ring on the grass shows where it will land, so players can run.
 - Enemies up to 6 steps away lose 30% health, and enemies up to 10 steps away lose 15%.
   It never hurts your own team.
-- Then the mortar takes 10 seconds to load again. Your whole team waits.
+- Then the mortar takes 10 seconds to load again. Your whole team waits. The map stays
+  open and counts down, so you can fire again when it has loaded.
 
-Press E again, or Close, to shut the map without firing. You cannot use the mortar while
+Press E again, or Close, to shut the map. You cannot use the mortar while
 you are frozen, carrying a flag or using a brush. Blue's mortar soldier fires at groups
 of 3 or more red players, so watch for the blue ring!
 
