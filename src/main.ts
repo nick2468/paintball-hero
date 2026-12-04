@@ -167,8 +167,8 @@ function endGame(winner: Winner): void {
   endedSeconds = 0;
   controls.unlock();
   frozenScreen.hide();
-  const best = recordGame(store, game.score.red); // Only games that reach this screen count.
-  endScreen.show({ winner, score: game.score, captures: game.captures, best });
+  const best = recordGame(store, game.won.red); // Only games that reach this screen count.
+  endScreen.show({ winner, score: game.score, captures: game.captures, won: game.won.red, best });
   if (winner === you.team) startVictoryMusic();
 }
 

@@ -31,7 +31,14 @@ import { carriedFlag, type Flags, flagsAtHome, spawnPointFor, updateFlags } from
 import { updateOrders } from './ai/orders';
 import { aiTurn, type AiState, firstAi } from './ai/team-play';
 import { facing } from './movement';
-import { type Score, secondsLeft, startingScore, timeUpWinner, type Winner } from './points';
+import {
+  noPointsWon,
+  type Score,
+  secondsLeft,
+  startingScore,
+  timeUpWinner,
+  type Winner,
+} from './points';
 import { ai, body } from './settings';
 
 export type { GameEvent } from './events';
@@ -43,6 +50,8 @@ export interface GameState {
   readonly fighters: readonly Fighter[];
   readonly paintballs: readonly Paintball[];
   readonly score: Score;
+  /** The points each team has won in this game, never taken away (SPEC 18.11). */
+  readonly won: Score;
   readonly captures: Readonly<Record<TeamName, number>>;
   readonly flags: Flags;
   /** Seconds each character has stood in the enemy flag circle, in a row (SPEC 9.1). */
@@ -67,6 +76,7 @@ export function newGame(): GameState {
     fighters: makeTeams().map(newFighter),
     paintballs: [],
     score: startingScore,
+    won: noPointsWon,
     captures: { red: 0, blue: 0 },
     flags: flagsAtHome,
     pickUpSeconds: {},
@@ -146,7 +156,7 @@ export function update(
   const healing = medicsAtWork(state.medicHealSeconds, burst.fighters, seconds, events);
   fighters = healing.fighters;
 
-  const before = { ...state, score: scored(state.score, events) };
+  const before = { ...state, ...scored(state, events) };
   const flagged = updateFlags(before, runners(fighters), seconds);
   events.push(...flagged.events);
   const won = flagged.events.find((e) => e.kind === 'won');
@@ -190,7 +200,7 @@ export function respawn(
   const at = spawnPointFor(team, runners(state.fighters));
   const fighters = state.fighters.map((f) => (f.info.id === characterId ? respawned(f, at) : f));
   const events: GameEvent[] = [{ kind: 'respawned', characterId, team }];
-  return { state: { ...state, fighters, score: scored(state.score, events) }, events };
+  return { state: { ...state, fighters, ...scored(state, events) }, events };
 }
 
 /**
@@ -222,7 +232,7 @@ export function paintHit(
     events.push({ kind: 'splat', at, team, characterId });
     return applyHit(f, ball, at, events);
   });
-  return { state: { ...state, fighters, score: scored(state.score, events) }, events };
+  return { state: { ...state, fighters, ...scored(state, events) }, events };
 }
 
 /** Finds a character by id. */

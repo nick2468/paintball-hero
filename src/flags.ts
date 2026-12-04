@@ -3,7 +3,7 @@
 
 import { areaBorders, bases, flagCircleRadius, type TeamName, teams } from './field/layout';
 import { distance, type Point } from './geometry';
-import { flagPointsBack, losePointsFor, otherTeam, type Score } from './points';
+import { addWon, flagPointsBack, losePointsFor, otherTeam, type Score } from './points';
 import { flag, game } from './settings';
 import { reached } from './timing';
 
@@ -44,6 +44,8 @@ export interface FlagRound {
   /** Seconds each character has stood in the enemy flag circle, in a row (SPEC 9.1). */
   readonly pickUpSeconds: Readonly<Record<string, number>>;
   readonly score: Score;
+  /** The points each team has won in this game (SPEC 18.11). */
+  readonly won: Score;
   readonly captures: Readonly<Record<TeamName, number>>;
 }
 
@@ -85,6 +87,7 @@ export function updateFlags(
   const events: FlagEvent[] = [];
   const flags: Record<TeamName, FlagState> = { ...round.flags };
   let score = round.score;
+  let won = round.won;
   const captures = { ...round.captures };
   const byId = new Map(runners.map((r) => [r.id, r]));
   const carrying = (id: string) => carriedFlag(flags, id) !== null;
@@ -154,8 +157,10 @@ export function updateFlags(
       // Your own flag, carried home: it goes back on its pole, and the points go back.
       sendHome(team, f.pointsMoved);
     } else {
-      // The enemy flag: a capture. The points stay with the capturing team.
+      // The enemy flag: a capture. The points stay with the capturing team, and count as
+      // points it won (SPEC 18.11).
       flags[team] = { where: 'pole' };
+      won = addWon(won, carrier.team, f.pointsMoved);
       captures[carrier.team] += 1;
       events.push({ kind: 'capture', team: carrier.team });
       if (captures[carrier.team] >= game.capturesToWin) {
@@ -164,5 +169,5 @@ export function updateFlags(
     }
   }
 
-  return { round: { flags, pickUpSeconds, score, captures }, events };
+  return { round: { flags, pickUpSeconds, score, won, captures }, events };
 }

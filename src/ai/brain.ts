@@ -3,14 +3,21 @@
 // of input the player gives with the keys, so the AI plays by the same rules.
 // It holds no 3D drawing, so tests can check it.
 
-import { lobDegrees } from '../combat/grenades';
-import { eyes, type Fighter, heightOf, type PlayerInput, runnerOf } from '../fighters';
+import type { Point3 } from '../combat/rays';
+import {
+  eyes,
+  type Fighter,
+  firstTeammateAlong,
+  heightOf,
+  type PlayerInput,
+  runnerOf,
+} from '../fighters';
 import { carriedFlag, type Flags } from '../flags';
 import { distance, type Point, radians } from '../geometry';
 import { isHidden } from '../hiding';
 import type { Order } from '../points';
 import { keysFor, yawTowards } from '../movement';
-import { ai, givers, grenade, gravity, paintball } from '../settings';
+import { ai, givers, grenade, gravity, guns, paintball } from '../settings';
 import { goalFor, type Member, patientOf, type Reason } from './jobs';
 import { findPath } from './paths';
 import { canSee } from './sight';
@@ -93,14 +100,34 @@ function member(f: Fighter, world: World): Member {
   };
 }
 
-/** The pitch to hit a target, aiming a little higher for the drop of a paintball. */
-function pitchTowards(from: Fighter, target: Fighter): number {
-  const eye = eyes(from);
-  const along = distance(eye, target.mover.position);
+/** The spot to aim at: the target's chest, a little higher for the drop of a paintball. */
+function aimPoint(from: Fighter, target: Fighter): Point3 {
+  const along = distance(eyes(from), target.mover.position);
   const flight = along / paintball.speedStepsPerSecond;
   const drop = 0.5 * gravity.paintballsStepsPerSecondSquared * flight * flight;
-  const rise = target.mover.feetY + aimHeight + drop - eye.y;
-  return Math.atan2(rise, along);
+  const p = target.mover.position;
+  return { x: p.x, y: target.mover.feetY + aimHeight + drop, z: p.z };
+}
+
+/** The pitch to hit a target. */
+function pitchTowards(from: Fighter, target: Fighter): number {
+  const eye = eyes(from);
+  const aim = aimPoint(from, target);
+  return Math.atan2(aim.y - eye.y, distance(eye, aim));
+}
+
+/**
+ * True if a teammate stands in the way of a shot at the target, so the AI player waits
+ * until the way is clear (James, SPEC 18.10).
+ */
+export function teammateInTheWay(
+  me: Fighter,
+  target: Fighter,
+  everyone: readonly Fighter[],
+): boolean {
+  const spread = radians(guns[me.info.gun].spreadDegrees + ai.extraSpreadDegrees);
+  const gap = { steps: ai.teammateGapSteps, perStep: Math.tan(spread) };
+  return firstTeammateAlong(me, eyes(me), aimPoint(me, target), everyone, gap) !== null;
 }
 
 /** The enemies this AI player can see now (SPEC 11.3). */
@@ -141,7 +168,7 @@ export function grenadeTarget(me: Fighter, enemies: readonly Fighter[]): Point |
 /** The pitch that lobs a grenade a distance on flat ground (see src/combat/grenades.ts). */
 function grenadePitch(away: number): number {
   const fraction = Math.min(1, away / grenade.throwDistanceSteps);
-  return Math.asin(fraction) / 2 - radians(lobDegrees);
+  return Math.asin(fraction) / 2 - radians(grenade.lobDegrees);
 }
 
 /**
@@ -235,7 +262,8 @@ export function think(me: Fighter, mind: Mind, world: World, seconds: number): D
     pitch = grenadePitch(distance(at, groupAt));
   }
 
-  const triggerDown = nearest !== null && !throwNow && !mind.triggerDown;
+  const clear = nearest !== null && !teammateInTheWay(me, nearest, world.fighters);
+  const triggerDown = clear && !throwNow && !mind.triggerDown;
   const hurt = me.status.health < ai.brushBelowHealth && me.load.brushes > 0;
   const giver = goal.askId ? world.fighters.find((f) => f.info.id === goal.askId) : undefined;
   const nearGiver =

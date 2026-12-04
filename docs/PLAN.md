@@ -315,16 +315,17 @@ Goal: points that come from good play, not from AI players painting their own te
 a best score that can always be beaten (SPEC 18.10 to 18.12). Before you start, ask James
 questions 20, 21 and 22 in SPEC section 15, and write his answers in the spec.
 
-- [ ] Count the teammate hits in 2 minutes of seeded AI play, before any change (18.10).
-- [ ] AI players do not shoot while a teammate is in the way (18.10). Count again.
-- [ ] The best score counts the points red won during the game, with the end screen
+- [x] Count the teammate hits in 2 minutes of seeded AI play, before any change (18.10).
+- [x] AI players do not shoot while a teammate is in the way (18.10). Count again.
+- [x] The best score counts the points red won during the game, with the end screen
       line "Points won this game" (18.11).
-- [ ] Move the paintball flight limits and the grenade lob into `src/settings.ts`
+- [x] Move the paintball flight limits and the grenade lob into `src/settings.ts`
       (18.12).
 - [ ] Remove the sub-machine gun (18.12).
-- [ ] James plays 1 full game on the Mac. Do the points feel fair now? Write down what
+      Not done: Dad kept it for James's weapons box (SPEC 18.12, 5 December 2026).
+- [x] James plays 1 full game on the Mac. Do the points feel fair now? Write down what
       he finds in `docs/PLAYTEST.md`.
-- [ ] Update `README.md`: the best score.
+- [x] Update `README.md`: the best score.
 
 Test: a unit test puts a teammate between an AI player and an enemy, and checks that it
 does not shoot, then moves the teammate and checks that it shoots. A unit test checks
@@ -333,12 +334,18 @@ fewer than 50 teammate hits in 2 minutes of seeded AI play. Unit tests for the p
 not taken away) and the best score saved under its new name. The browser test for the
 end screen checks "Points won this game". All earlier tests still pass.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
 
 ## Phase 16 - The paint mortar
 
 Not written yet. The orchestrator writes this phase after phase 15 merges, from James's
 mortar rules (`docs/GAME-RULES.md`, section 13) and his answers to questions 16 to 19 in
 SPEC section 15. Do not start it until its tasks are here.
+
+## Phase 17 - The weapons box
+
+Not written yet. The orchestrator writes this phase after phase 16 merges, from James's
+weapons box rules (`docs/GAME-RULES.md`, section 13). Do not start it until its tasks
+are here.

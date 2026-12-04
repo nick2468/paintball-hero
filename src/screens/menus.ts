@@ -54,7 +54,9 @@ export interface GameResult {
   readonly winner: Winner;
   readonly score: Score;
   readonly captures: Readonly<Record<TeamName, number>>;
-  /** The best score after this game (SPEC 18.8). */
+  /** The points red won in this game (SPEC 18.11). */
+  readonly won: number;
+  /** The best score after this game (SPEC 18.8 and 18.11). */
   readonly best: BestScore;
 }
 
@@ -69,10 +71,11 @@ export function makeEndScreen(on: { again: () => void; quit: () => void }): EndS
   onClick('end-quit', on.quit);
   const screen = overlay('end');
   return {
-    show({ winner, score, captures, best }) {
+    show({ winner, score, captures, won, best }) {
       byId('end-result').textContent = resultTitle(winner);
       byId('end-points').textContent = `Points: ${bothTeams(score)}`;
       byId('end-captures').textContent = `Captures: ${bothTeams(captures)}`;
+      byId('end-won').textContent = `Points won this game: ${won}`;
       byId('end-best').textContent = `Best score: ${best.best}`;
       byId('end-new-best').hidden = !best.isNew;
       // The victory banner shows only when the red team (the player's team) wins (SPEC 10.5).

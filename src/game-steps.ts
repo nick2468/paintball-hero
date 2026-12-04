@@ -7,18 +7,33 @@ import { type Grenade, moveGrenades } from './combat/grenades';
 import type { GameEvent } from './events';
 import { applyBurst, type Fighter, healedByMedic, runnerOf } from './fighters';
 import type { FlagRunner } from './flags';
+import type { TeamName } from './field/layout';
 import { askGiver, giftKey, medicsHeal } from './items';
-import { losePointsFor, type Score } from './points';
+import { addWon, losePointsFor, otherTeam, type PointsReason, type Score } from './points';
 
-/** Moves points for the things that happened (SPEC 8). Flag points move in src/flags.ts. */
-export function scored(score: Score, events: readonly GameEvent[]): Score {
-  let s = score;
+/** The points of a game: each team's points now, and the points each team has won. */
+export interface Tally {
+  readonly score: Score;
+  readonly won: Score;
+}
+
+/**
+ * Moves points for the things that happened (SPEC 8), and adds them to the points the
+ * other team won (18.11). Flag points move in src/flags.ts.
+ */
+export function scored(tally: Tally, events: readonly GameEvent[]): Tally {
+  let { score, won } = tally;
+  const lose = (loser: TeamName, reason: PointsReason) => {
+    const r = losePointsFor(score, loser, reason);
+    score = r.score;
+    won = addWon(won, otherTeam(loser), r.moved);
+  };
   for (const e of events) {
-    if (e.kind === 'froze') s = losePointsFor(s, e.team, 'freeze').score;
-    if (e.kind === 'friendlyPaint') s = losePointsFor(s, e.shooterTeam, 'friendlyPaint').score;
-    if (e.kind === 'respawned') s = losePointsFor(s, e.team, 'respawn').score;
+    if (e.kind === 'froze') lose(e.team, 'freeze');
+    if (e.kind === 'friendlyPaint') lose(e.shooterTeam, 'friendlyPaint');
+    if (e.kind === 'respawned') lose(e.team, 'respawn');
   }
-  return s;
+  return { score, won };
 }
 
 export function runners(fighters: readonly Fighter[]): FlagRunner[] {

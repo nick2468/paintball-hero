@@ -14,6 +14,7 @@ import {
 } from '../../src/game';
 import { inRiver } from '../../src/collision';
 import { hitsToFreeze } from '../../src/combat/health';
+import { playerId } from '../../src/characters/roster';
 
 const frame = 1 / 30;
 const west = Math.PI / 2;
@@ -65,6 +66,41 @@ describe('AI players in the game (SPEC 11)', () => {
       true,
     );
   });
+
+  it('does not shoot while a teammate is in the way, and shoots when the way is clear', () => {
+    // Blue soldier 1 looks west at the player. Blue soldier 2 stands in between.
+    const player = fighter(newGame(), playerId).mover.position;
+    const shooterAt = { x: player.x + 12, z: player.z };
+    let g = place(newGame(), 'blue-soldier-1', shooterAt.x, shooterAt.z, west);
+    // No grenades, so it does not throw one at the red team standing together.
+    g = change(g, 'blue-soldier-1', (f) => ({ ...f, load: { ...f.load, grenades: 0 } }));
+    g = place(g, 'blue-soldier-2', shooterAt.x - 6, shooterAt.z);
+    const shoots = (state: GameState) => {
+      const world = {
+        fighters: state.fighters,
+        flags: state.flags,
+        order: 'attack' as const,
+        time: 0,
+        gathering: false,
+        pickUpSeconds: {},
+      };
+      return think(fighter(state, 'blue-soldier-1'), freshMind, world, frame).input.shoot;
+    };
+    expect(shoots(g)).toBe(false);
+    // The teammate steps 4 steps to the side: the way is clear.
+    g = place(g, 'blue-soldier-2', shooterAt.x - 6, shooterAt.z + 4);
+    expect(shoots(g)).toBe(true);
+  });
+
+  it('paints a teammate fewer than 50 times in 2 minutes of AI play (SPEC 18.10)', () => {
+    // Before phase 15, the same 2 minutes had about 850 teammate hits.
+    for (const seed of [3, 7]) {
+      const r = play(newGame(), 120, seeded(seed));
+      const teammateHits = r.events.filter((e) => e.kind === 'friendlyPaint').length;
+      expect(teammateHits).toBeLessThan(50);
+      expect(r.events.some((e) => e.kind === 'froze')).toBe(true);
+    }
+  }, 120000);
 
   it('the squad leader orders Defend 5 seconds after the team falls behind', () => {
     const g = { ...newGame(), score: { red: 10, blue: 40 } };

@@ -6,9 +6,12 @@ import {
   losePointsFor,
   orderFor,
   secondsLeft,
+  noPointsWon,
   startingScore,
   timeUpWinner,
 } from '../../src/points';
+import { scored } from '../../src/game-steps';
+import { game, points } from '../../src/settings';
 
 describe('points', () => {
   it('starts each team on 25', () => {
@@ -96,5 +99,49 @@ describe('when the time runs out (SPEC 2 and 9.3)', () => {
   });
   it('the same points is a tie', () => {
     expect(timeUpWinner({ red: 25, blue: 25 })).toBe('tie');
+  });
+});
+
+describe('the points won in a game (SPEC 18.11)', () => {
+  const start = { score: startingScore, won: noPointsWon };
+  it('adds up freezes, enemy paint on their own teammates and enemy respawns', () => {
+    const t = scored(start, [
+      { kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' },
+      { kind: 'friendlyPaint', shooterTeam: 'blue' },
+      { kind: 'respawned', characterId: 'blue-soldier-1', team: 'blue' },
+    ]);
+    expect(t.won.red).toBe(points.freeze + points.friendlyPaint + points.respawn);
+    expect(t.won.blue).toBe(0);
+  });
+  it('does not take away points the team loses', () => {
+    const t = scored(start, [
+      { kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' },
+      { kind: 'froze', characterId: 'red-soldier-2', team: 'red', byTeam: 'blue' },
+      { kind: 'froze', characterId: 'red-soldier-3', team: 'red', byTeam: 'blue' },
+    ]);
+    expect(t.score.red).toBe(game.startingPoints + points.freeze - 2 * points.freeze);
+    expect(t.won.red).toBe(points.freeze);
+    expect(t.won.blue).toBe(2 * points.freeze);
+  });
+  it('counts only the points that really moved, when the zero limit cut them', () => {
+    const t = scored({ score: { red: 20, blue: 3 }, won: noPointsWon }, [
+      { kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' },
+    ]);
+    expect(t.won.red).toBe(3);
+  });
+  it('can go past 50, so the best score can always be beaten', () => {
+    let t = start;
+    for (let i = 0; i < 4; i++) {
+      t = scored(t, [
+        { kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' },
+      ]);
+      t = scored(t, [{ kind: 'froze', characterId: 'red-soldier-2', team: 'red', byTeam: 'blue' }]);
+    }
+    expect(t.won.red).toBe(4 * points.freeze);
+    t = scored(t, [{ kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' }]);
+    t = scored(t, [{ kind: 'froze', characterId: 'blue-soldier-2', team: 'blue', byTeam: 'red' }]);
+    t = scored(t, [{ kind: 'froze', characterId: 'blue-soldier-3', team: 'blue', byTeam: 'red' }]);
+    // Red can never have more than 50 points, but it can win more than 50.
+    expect(t.won.red).toBeGreaterThan(50);
   });
 });
