@@ -736,6 +736,13 @@ builder asks James first and writes his answers here.
     longer. Do you want to change your note? Only James changes that file.
     **James: leave it as it is (4 December 2026).**
 
+**For James, before phase 16:** the builder asks James first and writes his answer here.
+23. Points won (18.11) count only the points that really move. A team never goes below
+    0 points, so when blue has 0 points left, freezing a blue player adds nothing to
+    red's points won. Starting answer: count the full points every time. A freeze
+    always adds 10 to red's points won, a capture 15, and enemy teammate paint and
+    enemy respawns 5 each. The points on the scoreboard still move as before (8).
+
 **For James, about the mortar (phase 16):** James added a paint mortar
 to `docs/GAME-RULES.md` (section 13) in phase 13. It needs its own phase in the plan.
 These questions are still open:
@@ -855,7 +862,7 @@ is still the web game, in Safari. It is not the app version in section 16.
 James changed his rules after he played version 1. The changes are in
 `docs/GAME-RULES.md`: each old answer has a "Change after version 1" note under it, and
 section 13 there lists them all. This section turns them into exact numbers. The
-questions are in section 15 (questions 8 to 15 and 20 to 22 for James, 5 for Dad).
+questions are in section 15 (questions 8 to 15 and 20 to 23 for James, 5 for Dad).
 
 Four older lines in `docs/GAME-RULES.md` still describe version 1 and have no note:
 question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
@@ -1032,4 +1039,6 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
   mockups describe version 1; leave them.
 - **Not done in phase 15 (James, 4 December 2026):** James's new weapons box holds
   every weapon, the sub-machine gun too (his rules, "The weapons box"). He wants to keep
-  it for the box. The sub-machine gun stays until Dad decides.
+  it for the box. **Dad: keep it for the weapons box (5 December 2026).**
+- **Dad (5 December 2026):** `aimHeight` (1.2 steps, where an AI player aims on a
+  target's body) in `src/ai/brain.ts` moves into `src/settings.ts` in phase 16.

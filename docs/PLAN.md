@@ -322,7 +322,7 @@ questions 20, 21 and 22 in SPEC section 15, and write his answers in the spec.
 - [x] Move the paintball flight limits and the grenade lob into `src/settings.ts`
       (18.12).
 - [ ] Remove the sub-machine gun (18.12).
-      Not done: James keeps it for his weapons box (SPEC 18.12). Dad decides.
+      Not done: Dad kept it for James's weapons box (SPEC 18.12, 5 December 2026).
 - [x] James plays 1 full game on the Mac. Do the points feel fair now? Write down what
       he finds in `docs/PLAYTEST.md`.
 - [x] Update `README.md`: the best score.
@@ -343,3 +343,9 @@ end screen checks "Points won this game". All earlier tests still pass.
 Not written yet. The orchestrator writes this phase after phase 15 merges, from James's
 mortar rules (`docs/GAME-RULES.md`, section 13) and his answers to questions 16 to 19 in
 SPEC section 15. Do not start it until its tasks are here.
+
+## Phase 17 - The weapons box
+
+Not written yet. The orchestrator writes this phase after phase 16 merges, from James's
+weapons box rules (`docs/GAME-RULES.md`, section 13). Do not start it until its tasks
+are here.
