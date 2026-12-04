@@ -786,6 +786,19 @@ answer. The builder asks James first and writes his answers here.
 29. When the game first opens, is "Remember these options" ticked? Starting answer:
     no. Then trying a different team does not stick, unless you tick it.
 
+**For James, before phase 20 (see 18.16):** Dad asked for an action replay, seen from
+above. Each question has a starting answer. The builder asks James first and writes
+his answers here.
+30. When is the replay offered? Starting answer: when red wins, as Dad asked. The end
+    screen gets a "Watch replay" button. Not after a loss or a tie.
+31. Where does the camera look? Starting answer: from high above the middle of the
+    field, so the whole field shows, and it stays still. Tap or click a character to
+    follow it from above; tap or click the field to go back to the whole field.
+32. What does the replay show? Starting answer: every character moving, freezing and
+    getting paint on them, the flags, the paint splashes where paintballs hit, the
+    grenade and mortar bursts, the score and the clock. Not every paintball in flight,
+    so the replay stays small and fast.
+
 **Answered by Dad, 5 December 2026 (see 18.14 and 18.15):**
 6. "Respawn rate" means two settings: a new wait before anyone may respawn (starting
    value 0 seconds, as now), and how long a frozen AI player waits for a medic (20
@@ -795,6 +808,8 @@ answer. The builder asks James first and writes his answers here.
    sight distance.
 8. Game options come in phase 17 and the settings panel in phase 18. The weapons box
    moves to phase 19, because it builds on the new roles.
+9. The action replay (18.16) is phase 20, after the weapons box. The replay length is a
+   setting in the settings panel (18.15).
 
 **For Dad, before phase 14:**
 5. Where is the best score saved? Starting answer: in the browser's local storage, the
@@ -901,12 +916,12 @@ is still the web game, in Safari. It is not the app version in section 16.
 - The home screen app and offline play need the real web address (`https`), so test
   them on GitHub Pages after the merge.
 
-## 18. Changes after version 1 (phases 13 to 18)
+## 18. Changes after version 1 (phases 13 to 20)
 
 James changed his rules after he played version 1. The changes are in
 `docs/GAME-RULES.md`: each old answer has a "Change after version 1" note under it, and
 section 13 there lists them all. This section turns them into exact numbers. The
-questions are in section 15 (questions 8 to 29 for James, 5 to 8 for Dad).
+questions are in section 15 (questions 8 to 32 for James, 5 to 9 for Dad).
 
 Four older lines in `docs/GAME-RULES.md` still describe version 1 and have no note:
 question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
@@ -1282,3 +1297,69 @@ Dad asked for a settings panel for the numbers that tune every game (questions 6
   is used.
 - Use one shared way to draw a row with minus and plus buttons, for both panels. Use
   one shared way to load, check and save a set of numbers, for both panels.
+
+### 18.16 The action replay (Dad, phase 20)
+
+Dad asked for an action replay: the last few minutes of the game, played again from
+above, offered at victory. James chooses the details (questions 30 to 32). If James
+answers differently, the builder changes this section to match.
+
+**When it shows**
+
+- When red wins, the end screen gets a "Watch replay" button (question 30). It plays the
+  last part of the game, up to the moment it ended.
+- If the game was shorter than the replay length, the replay starts at the beginning.
+- The victory music stops while the replay plays. Closing the replay goes back to the
+  end screen, and the music plays again.
+
+**Recording**
+
+- While a game is playing, the game saves a snapshot 10 times a second: each
+  character's position, height, facing, crouching, health and frozen state, where each
+  flag is, the score, the captures and the clock. Time on the pause screen is not
+  recorded.
+- It also saves what happened, with the time: paint splashes (on the ground and on
+  characters), paint cleaned off (brushes, healing, respawning), freezes, grenade and
+  mortar bursts, and flags taken, dropped and captured (question 32). The paint on each
+  character comes from these, not from the snapshots.
+- It keeps only the last part of the game, as long as the replay length setting. Older
+  snapshots are dropped as new ones come in, so memory stays the same size however long
+  the game is. Keep the snapshot numbers in typed arrays (such as `Float32Array`): with
+  20 characters and 10 minutes, that is about 4 MB.
+- Do not record paintballs in flight. Do not re-run the game from key presses: each
+  frame lasts a different time, so a re-run would drift from what really happened.
+- Recording is plain TypeScript with no drawing (`AGENTS.md`, section 5), so it can be
+  tested. Nothing in the game rules changes because of it.
+
+**Playing it back**
+
+- The replay uses the same field and character models as the game. Do not build a
+  second copy of any model.
+- The camera looks down from high above the middle of the field, and the whole field
+  shows (question 31). Tap or click a character to follow it from above. Tap or click
+  the field to go back to the whole field.
+- Characters move smoothly between snapshots: their position and facing are blended
+  from the snapshot before to the snapshot after.
+- Paint splashes, bursts and the frozen look show at the right times.
+- A strip at the top shows "REPLAY", the score and the clock as they were.
+- The controls along the bottom: play or pause, the speed (1x, 2x, 4x), a time bar to
+  jump to any moment, and Close. They work with taps on the iPad. On a computer, Space
+  plays or pauses and Esc closes.
+- When the replay reaches the end, it stops on the last moment. Play starts it again
+  from the beginning.
+
+**The setting**
+
+- A new row in the settings panel (18.15):
+
+| Setting | Shown as | Starting value | Fewest | Most |
+| --- | --- | --- | --- | --- |
+| Replay length | minutes | 2 | 1 | 10 |
+
+- The snapshot rate (10 a second) is a value in `src/settings.ts`, not in the panel.
+
+**Speed**
+
+- The replay shows all 20 characters and the whole field at once. It must still draw at
+  least 30 frames a second on the iPad (18.1). If it does not, use the light graphics
+  (17.3) for the replay first, then stop and ask Dad.

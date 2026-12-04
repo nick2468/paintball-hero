@@ -450,3 +450,38 @@ tests still pass.
 Not written yet. The orchestrator writes this phase after phase 18 merges, from James's
 weapons box rules (`docs/GAME-RULES.md`, section 13). Do not start it until its tasks
 are here.
+
+## Phase 20 - The action replay
+
+Goal: Dad's action replay. When red wins, watch the last few minutes again from high
+above the field (SPEC 18.16). Before you start, ask James questions 30 to 32 in SPEC
+section 15, and write his answers in the spec. If an answer changes 18.16, change 18.16
+to match.
+
+- [ ] The recorder: snapshots 10 times a second in typed arrays, and the events with
+      their times. It keeps only the replay length, and skips paused time.
+- [ ] The replay length row in the settings panel (1 to 10 minutes, starting at 2).
+- [ ] "Watch replay" on the end screen when red wins (question 30).
+- [ ] Playing back: the same field and models, seen from above, with smooth movement
+      between snapshots, paint, bursts and the frozen look at the right times.
+- [ ] The camera: the whole field, or following a character after a tap or click
+      (question 31).
+- [ ] The controls: play or pause, 1x, 2x and 4x, the time bar, and Close. Taps work on
+      the iPad. Space and Esc work on a computer.
+- [ ] Speed check: the replay draws at least 30 frames a second on the iPad with `?fps`
+      (18.1). Write the numbers in the pull request.
+- [ ] James watches replays of 2 games he won, on the Mac and on the iPad. Write down
+      what he finds in `docs/PLAYTEST.md`.
+- [ ] Update `README.md`: the action replay.
+
+Test: unit tests for the recorder (10 snapshots a second, only the replay length kept,
+the oldest dropped first, paused time skipped, a game shorter than the replay length),
+the blending between snapshots, and the events at the right times (paint on a
+character appears with its splash and goes when it is cleaned). A browser test wins a
+game, presses "Watch replay", checks that the time bar moves and that 2x moves it
+faster, jumps with the time bar, and closes back to the end screen. A browser test
+checks there is no "Watch replay" after a loss. All earlier tests still pass.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
