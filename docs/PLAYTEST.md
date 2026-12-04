@@ -101,3 +101,11 @@ These were saved from earlier phases.
 - The first game ever said "New best score!". James does not want that, because there
   was nothing to beat. Now the first game only sets the best score.
 - James tried the new gravities in one more game.
+
+## Phase 15: fair points
+
+- Before the change, AI players painted their own teammates about 850 times in 2 minutes
+  of seeded AI play (856 and 843 with two seeds). Now they wait while a teammate is in
+  the way: 9 and 12.
+- James played 1 full game on the Mac and won. The points feel fair now.
+- The best score now counts the points red won in the game, so it can always be beaten.
