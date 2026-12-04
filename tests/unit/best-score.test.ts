@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bestScoreName, clearBest, loadBest, recordGame } from '../../src/best-score';
 import { refusingStore, store } from './pretend-store';
 
-describe('the best score (SPEC 18.8)', () => {
+describe('the best score (SPEC 18.8 and 18.11)', () => {
   it('has no best score before any game ends', () => {
     expect(loadBest(store())).toBeNull();
   });
@@ -27,6 +27,15 @@ describe('the best score (SPEC 18.8)', () => {
   it('ignores a broken saved value', () => {
     expect(loadBest(store({ [bestScoreName]: 'not a number' }))).toBeNull();
     expect(loadBest(store({ [bestScoreName]: '"40"' }))).toBeNull();
+  });
+  it('ignores a best score saved the old way, in phase 14 (SPEC 18.11)', () => {
+    expect(bestScoreName).not.toBe('paintball-hero-best-score');
+    expect(loadBest(store({ 'paintball-hero-best-score': '50' }))).toBeNull();
+  });
+  it('can go past 50, the most points red can have at the end', () => {
+    const s = store();
+    recordGame(s, 50);
+    expect(recordGame(s, 150)).toEqual({ best: 150, isNew: true });
   });
   it('can be cleared, for the browser tests', () => {
     const s = store();

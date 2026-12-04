@@ -9,13 +9,14 @@ import {
   spawnPointFor,
   updateFlags,
 } from '../../src/flags';
-import { startingScore } from '../../src/points';
+import { noPointsWon, startingScore } from '../../src/points';
 
 const frame = 1 / 10;
 const startRound: FlagRound = {
   flags: flagsAtHome,
   pickUpSeconds: {},
   score: startingScore,
+  won: noPointsWon,
   captures: { red: 0, blue: 0 },
 };
 
@@ -112,6 +113,9 @@ describe('capturing (SPEC 9.3)', () => {
     expect(home.round.flags.blue).toEqual({ where: 'pole' });
     // The 15 points stay with the capturing team.
     expect(home.round.score).toEqual({ red: 40, blue: 10 });
+    // They count as points red won only now, at the capture (SPEC 18.11).
+    expect(taken.round.won).toEqual(noPointsWon);
+    expect(home.round.won).toEqual({ red: 15, blue: 0 });
   });
 
   it('captures even when your own flag is not at home', () => {
@@ -157,6 +161,8 @@ describe('dropped flags (SPEC 9.4)', () => {
     expect(home.round.flags.blue).toEqual({ where: 'pole' });
     expect(home.round.score).toEqual(startingScore);
     expect(home.round.captures).toEqual({ red: 0, blue: 0 });
+    // No capture, so no points won, for either team (SPEC 18.11).
+    expect(home.round.won).toEqual(noPointsWon);
   });
 
   it('goes home after 10 seconds on the ground, and the points go back', () => {
