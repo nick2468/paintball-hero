@@ -771,6 +771,31 @@ builder asks James first and writes his answers here.
     and only the enemies that you or a teammate can see now. The AI mortar soldier
     knows the same enemies, so both sides play fair.
 
+**For James, before phase 17 (see 18.14):** Dad asked for game options on the start
+screen, and asked James to choose the starting numbers. Each question has a starting
+answer. The builder asks James first and writes his answers here.
+26. How many of each role does a team have when the game first opens? Starting answer:
+    the same as today, 10 a side: 1 squad leader, 4 riflemen, 0 sub-machine gunners,
+    2 medics, 2 support gunners and 1 mortar soldier. (Dad's example was 1 squad
+    leader, 3 riflemen, 1 sub-machine gunner and 1 medic.)
+27. Do both teams always have the same numbers, or can red and blue be set apart (for
+    example, a smaller blue team to make it easier)? Starting answer: one set of
+    numbers for both teams, so it stays fair.
+28. Which role is the player? Starting answer: always a rifleman, as now. So red needs
+    at least 1 rifleman. (The weapons box in phase 19 lets the player change guns.)
+29. When the game first opens, is "Remember these options" ticked? Starting answer:
+    no. Then trying a different team does not stick, unless you tick it.
+
+**Answered by Dad, 5 December 2026 (see 18.14 and 18.15):**
+6. "Respawn rate" means two settings: a new wait before anyone may respawn (starting
+   value 0 seconds, as now), and how long a frozen AI player waits for a medic (20
+   seconds, as now).
+7. The settings panel holds: the fire rate of each gun, both respawn waits, the health
+   lost per hit, the mortar load time, the game length, the captures to win, and the AI
+   sight distance.
+8. Game options come in phase 17 and the settings panel in phase 18. The weapons box
+   moves to phase 19, because it builds on the new roles.
+
 **For Dad, before phase 14:**
 5. Where is the best score saved? Starting answer: in the browser's local storage, the
    same way as the keys. Each browser keeps its own best score, so the iPad and the Mac
@@ -876,12 +901,12 @@ is still the web game, in Safari. It is not the app version in section 16.
 - The home screen app and offline play need the real web address (`https`), so test
   them on GitHub Pages after the merge.
 
-## 18. Changes after version 1 (phases 13 to 16)
+## 18. Changes after version 1 (phases 13 to 18)
 
 James changed his rules after he played version 1. The changes are in
 `docs/GAME-RULES.md`: each old answer has a "Change after version 1" note under it, and
 section 13 there lists them all. This section turns them into exact numbers. The
-questions are in section 15 (questions 8 to 25 for James, 5 for Dad).
+questions are in section 15 (questions 8 to 29 for James, 5 to 8 for Dad).
 
 Four older lines in `docs/GAME-RULES.md` still describe version 1 and have no note:
 question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
@@ -1149,3 +1174,111 @@ builder changes this section to match.
 | Mortar: health loss, 0 to 6 steps, and over 6 to 10 steps | 30% and 15% | James |
 | Mortar: AI group | 3 enemies within 6 steps of one another | Starting value (question 24) |
 | Mortar key | E | Starting value (question 17) |
+
+### 18.14 Game options on the start screen (Dad, phase 17)
+
+Dad asked for game options: the makeup of each team, chosen before each game. James
+chooses the starting numbers (questions 26 to 29). If James answers differently, the
+builder changes this section to match.
+
+**The roles**
+
+- A team is made of these roles. The guns and jobs come from 11.2, 18.2 and 18.13.
+
+| Role | Gun | Gives | Job (11.2) | Starting number (question 26) | Fewest | Most |
+| --- | --- | --- | --- | --- | --- | --- |
+| Squad leader | Pistol | Nothing. Gives orders. | Squad leader | 1 | 1 | 1 |
+| Rifleman | Rifle | Nothing | Soldier | 4 | 1 | 9 |
+| Sub-machine gunner | Sub-machine gun | Nothing | Soldier | 0 | 0 | 9 |
+| Medic | Rifle | Brushes | Medic | 2 | 0 | 4 |
+| Support gunner | Machine gun | 90 paintballs | Support gunner | 2 | 0 | 4 |
+| Mortar soldier | Rifle | Nothing | Mortar soldier (18.13) | 1 | 0 | 1 |
+
+- "Soldier" in 11.2 and 18.2 now means riflemen and sub-machine gunners together.
+  Their jobs are the same. In phase 16 the mortar soldier was the fifth soldier; now it
+  is its own role, and a team with 0 mortar soldiers never fires its mortar.
+- A team has 2 to 10 characters. The most is 10, so the game stays fast enough on the
+  iPad (18.1). The "Most" column is a starting value; the total limit wins.
+- The player is a rifleman on the red team (question 28), so red always has at least 1
+  rifleman.
+- Both teams use the same numbers (question 27).
+- With 0 medics, nobody heals frozen characters, so they wait for the respawn rules
+  (6). With 0 support gunners, the ammo box is the only place for paintballs.
+
+**The options panel**
+
+- The start screen gets a "Game options" button. It opens a panel over the start
+  screen with one row for each role: the role name, a minus button, the number, and a
+  plus button. The panel shows the team total, and greys out a button that would break
+  a limit.
+- The buttons are big enough to tap on the iPad (17.2), and the panel shows on touch
+  screens too.
+- A "Remember these options" tick box (question 29). Ticked: the options are saved in
+  local storage and come back the next time the game opens. Not ticked: the next time
+  the game opens, the starting numbers come back. The tick box itself is saved.
+- A "Back" button closes the panel. The options apply when Play is pressed. "Play
+  again" on the end screen uses the same options.
+- The start group (18.2) and the victory dance ring (18.2) work for any team size from
+  2 to 10.
+
+**In the code**
+
+- `src/settings.ts` keeps the starting numbers and the limits. It is still the only
+  home for them (`AGENTS.md`, section 5).
+- The chosen team makeup is passed into the new game (for example `newGame(options)`).
+  Game logic never reads local storage. Saving and loading go through `src/storage.ts`.
+- A saved value that is broken or outside the limits is ignored, and the starting
+  number is used.
+- The test hooks can set the team makeup, so browser tests can play small teams.
+
+### 18.15 The settings panel (Dad, phase 18)
+
+Dad asked for a settings panel for the numbers that tune every game (questions 6 and
+7). Unlike the game options, the settings are always saved, game to game.
+
+**The settings**
+
+| Setting | Shown as | Starting value (today's) | Fewest | Most |
+| --- | --- | --- | --- | --- |
+| Pistol fire rate | shots a minute | 180 | 30 | 1200 |
+| Sub-machine gun fire rate | shots a minute | 480 | 30 | 1200 |
+| Rifle fire rate | shots a minute | 90 | 30 | 1200 |
+| Machine gun fire rate | shots a minute | 600 | 30 | 1200 |
+| Mortar load time | seconds | 10 | 2 | 60 |
+| Respawn wait (new) | seconds | 0 | 0 | 60 |
+| AI wait for a medic | seconds | 20 | 0 | 120 |
+| Health lost per paintball hit | % | 2 | 1 | 50 |
+| Game length | minutes | 60 | 5 | 120 |
+| Captures to win | captures | 3 | 1 | 10 |
+| AI sight distance | steps | 25 | 10 | 60 |
+
+- The starting values are today's values from `src/settings.ts`. The fewest and most are
+  starting values.
+- Fire rate is shots a minute: the code's shots a second times 60. For the pistol and
+  the rifle, which fire one shot for each tap, it is the fastest they can fire.
+- The respawn wait is new. After a character freezes, nobody can respawn them until the
+  wait is over. The frozen screen's Respawn button shows "Respawn in 5s" and works when
+  it reaches 0. An AI player respawns after its medic wait, but never before the
+  respawn wait. A medic can still heal at any time.
+- The settings apply to both teams, the player and the AI players.
+
+**The panel**
+
+- The start screen gets a "Settings" button. It opens a panel with one row for each
+  setting: the name, a minus button, the number with its unit, and a plus button. The
+  steps are sensible for each setting (for example 10 shots a minute, 1 second, 5
+  minutes).
+- A "Restore defaults" button puts every setting back to its starting value.
+- The settings are saved in local storage as soon as they change, and apply from the
+  next game that starts. A game in progress does not change.
+- A "Back" button closes the panel. It works with taps on the iPad.
+
+**In the code**
+
+- `src/settings.ts` keeps the starting values and the limits. The chosen values are
+  passed into the new game with the game options (18.14). Game logic never reads local
+  storage.
+- A saved value that is broken or outside the limits is ignored, and the starting value
+  is used.
+- Use one shared way to draw a row with minus and plus buttons, for both panels. Use
+  one shared way to load, check and save a set of numbers, for both panels.

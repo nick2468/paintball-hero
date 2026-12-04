@@ -380,8 +380,73 @@ checks the Mortar button. All earlier tests still pass.
 - [ ] Reuse and duplication review done.
 - [ ] Pull request opened.
 
-## Phase 17 - The weapons box
+## Phase 17 - Game options on the start screen
 
-Not written yet. The orchestrator writes this phase after phase 16 merges, from James's
+Goal: Dad's game options. Before each game, choose how many of each role a team has,
+and whether to remember the choice (SPEC 18.14). Before you start, ask James questions
+26 to 29 in SPEC section 15, and write his answers in the spec. If an answer changes
+18.14, change 18.14 to match.
+
+- [ ] The roles in 18.14: riflemen and sub-machine gunners in place of soldiers, and
+      the mortar soldier as its own role. Jobs and guns as in the table.
+- [ ] The starting numbers and the limits in `src/settings.ts`. Teams of 2 to 10.
+- [ ] The new game takes the team makeup. The start group and the victory dance work
+      for any team size.
+- [ ] The "Game options" panel: a row with minus and plus for each role, the team
+      total, limits greyed out, and Back. It works with taps.
+- [ ] "Remember these options": saved in local storage through `src/storage.ts`. Broken
+      or out-of-range saved values fall back to the starting numbers.
+- [ ] The test hooks can set the team makeup.
+- [ ] Speed check: a game of 10 a side with 9 sub-machine gunners each still draws at
+      least 30 frames a second on the iPad with `?fps` (18.1).
+- [ ] James plays 1 game with his starting teams and 1 with small teams, on the Mac.
+      Write down what he finds in `docs/PLAYTEST.md`.
+- [ ] Update `README.md`: the game options.
+
+Test: unit tests for the team makeup (the starting numbers, every limit, the total of
+2 to 10, at least 1 red rifleman), the roles' guns and jobs, loading and saving with
+and without "Remember", and broken saved values. A unit test plays 60 seconds with the
+smallest teams and with 0 medics and 0 support gunners. A browser test opens the panel,
+changes the numbers, plays, and counts the characters. Another reloads the page and
+checks that the options come back only when "Remember" is ticked. All earlier tests
+still pass.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 18 - The settings panel
+
+Goal: Dad's settings panel. Fire rates, respawn waits and other tuning numbers that are
+saved game to game, with Restore defaults (SPEC 18.15).
+
+- [ ] The settings in 18.15, with their starting values and limits in `src/settings.ts`.
+- [ ] The new game takes the settings, with the game options. Nothing in the game
+      logic reads local storage.
+- [ ] The new respawn wait: the frozen screen's countdown, and AI players waiting for
+      it too.
+- [ ] The "Settings" panel: a row with minus and plus for each setting, with its unit,
+      Restore defaults, and Back. It works with taps.
+- [ ] Saved at once, used from the next game. Broken or out-of-range saved values fall
+      back to the starting values.
+- [ ] The two panels share one way to draw a row, and one way to load, check and save
+      numbers. No second copy.
+- [ ] Update `README.md`: the settings panel.
+
+Test: unit tests for each setting's effect (a gun's fire rate in shots a minute, the
+respawn wait for the player and the AI, the medic wait, the health lost per hit, the
+game length, the captures to win, the AI sight distance, the mortar load time), the
+limits, Restore defaults, and broken saved values. A browser test changes a setting,
+reloads the page, and finds it kept. Another presses Restore defaults. A browser test
+freezes the player with a 5-second respawn wait and checks the countdown. All earlier
+tests still pass.
+
+- [ ] All checks pass.
+- [ ] Reuse and duplication review done.
+- [ ] Pull request opened.
+
+## Phase 19 - The weapons box
+
+Not written yet. The orchestrator writes this phase after phase 18 merges, from James's
 weapons box rules (`docs/GAME-RULES.md`, section 13). Do not start it until its tasks
 are here.
