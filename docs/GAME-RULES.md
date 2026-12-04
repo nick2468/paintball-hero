@@ -519,6 +519,17 @@ Add anything here that the questions did not ask about.
 >   - More than 10 steps away: it does not hurt you.
 > - AI players fire it at groups of enemies.
 
+**The weapons box (James, 4 December 2026: to build in a later phase)**
+
+> - Each team has a weapons box at its flag, like the grenade box.
+> - It holds every weapon in the game: the pistol, the sub-machine gun, the rifle,
+>   the machine gun and the mortar.
+> - Only I can use it, and only the red box. The AI players do not use it.
+> - When I use it, the weapon I pick takes the place of the one I carry.
+> - Each press at the box gives me the next weapon in the list.
+> - When I am frozen and come back, I have my soldier's rifle again.
+> - The mortar behind the flag stays too. I can also carry a mortar from the box.
+
 **The look**
 
 > The game is 3D and cartoony.
