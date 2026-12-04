@@ -86,6 +86,10 @@ export const mortar = {
   /** The AI fires at a group of this many enemies, this close together (question 24). */
   aiGroupSize: 3,
   aiGroupSteps: 6,
+  /** The map (question 25): pixels for each step, and the dots' sizes in steps. */
+  mapPixelsPerStep: 6,
+  mapDotSteps: 0.9,
+  mapPlayerDotSteps: 1.4,
 } as const;
 
 /** Givers, the ammo box and the grenade box (SPEC 7.2, 7.3, 14 and 18.3). */

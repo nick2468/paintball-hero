@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { playerId } from '../../src/characters/roster';
+import { bases } from '../../src/field/layout';
 import { load } from '../../src/settings';
 import { openGame, openStart, watchErrors } from './helpers';
 
@@ -77,5 +78,29 @@ test('the touch controls move, aim and shoot, with 2 fingers at once', async ({ 
   await expect(page.locator('#touch')).toBeHidden();
   await page.getByRole('button', { name: 'Resume' }).tap();
   await expect(page.locator('#view')).toHaveAttribute('data-mode', 'playing');
+  expect(errors).toEqual([]);
+});
+
+test('the Mortar button shows only in reach, opens the map, and Close shuts it', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await openGame(page);
+  const button = page.locator('[data-touch="useMortar"]');
+  await expect(button).toBeHidden();
+  const at = bases.red.mortar;
+  await page.evaluate(([id, x, z]) => window.paintballHeroTest?.place(id, x, z), [
+    playerId,
+    at.x + 1.5,
+    at.z,
+  ] as const);
+  await expect(button).toBeVisible();
+  await finger(page, '[data-touch="useMortar"]', 'pointerdown', 1, 100, 500);
+  await finger(page, '[data-touch="useMortar"]', 'pointerup', 1, 100, 500);
+  await expect(page.getByRole('heading', { name: 'Mortar' })).toBeVisible();
+  await expect(page.locator('#touch')).toBeHidden(); // The map is on top while it is open.
+  await page.getByRole('button', { name: 'Close' }).tap();
+  await expect(page.getByRole('heading', { name: 'Mortar' })).toBeHidden();
+  await expect(page.locator('#touch')).toBeVisible();
   expect(errors).toEqual([]);
 });

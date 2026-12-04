@@ -76,7 +76,7 @@ body.touch-screen #pause-controls {
   grid-template-columns: 68px 68px 112px;
   grid-template-rows: 68px 68px 112px;
   grid-template-areas:
-    '.       grenade brush'
+    'mortar  grenade brush'
     '.       crouch  jump'
     'ask     .       shoot';
   gap: 12px;
@@ -89,6 +89,12 @@ body.touch-screen #pause-controls {
   height: 68px;
 }
 
+.touch-buttons button[hidden] {
+  display: none;
+}
+.touch-buttons [data-touch='useMortar'] {
+  grid-area: mortar;
+}
 .touch-buttons [data-touch='throwGrenade'] {
   grid-area: grenade;
 }

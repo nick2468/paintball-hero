@@ -61,6 +61,7 @@
       </div>
       <button class="touch-pause" type="button" data-touch="pause" aria-label="Pause">II</button>
       <div class="touch-buttons">
+        <button type="button" data-touch="useMortar" hidden>Mortar</button>
         <button type="button" data-touch="throwGrenade">Grenade</button>
         <button type="button" data-touch="useBrush">Brush</button>
         <button type="button" data-touch="crouch">Crouch</button>
@@ -105,6 +106,15 @@
         <button id="pause-resume" type="button">Resume</button>
         <button id="pause-controls" type="button">Controls</button>
         <button id="pause-quit" type="button">Quit to start screen</button>
+      </div>
+    </div>
+    <!-- The mortar's map (SPEC 18.13). The field is drawn on the canvas. -->
+    <div id="mortar-map" class="overlay mortar-map" hidden>
+      <div class="panel">
+        <h2>Mortar</h2>
+        <p id="mortar-load"></p>
+        <canvas id="mortar-canvas" aria-label="Map of the field. Click a spot to fire."></canvas>
+        <button id="mortar-close" type="button">Close</button>
       </div>
     </div>
     <div id="end" class="overlay end" hidden>

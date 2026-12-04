@@ -123,3 +123,17 @@
 .hud-flag.red {
   color: var(--hud-red);
 }
+
+/* The mortar's map (SPEC 18.13): the field from above, as big as fits. The game goes on
+   behind it, so it hides little of the view. */
+.overlay.mortar-map {
+  background: transparent;
+}
+
+.mortar-map canvas {
+  width: min(86vw, 720px);
+  aspect-ratio: 120 / 70;
+  border-radius: 8px;
+  cursor: crosshair;
+  touch-action: none;
+}

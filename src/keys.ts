@@ -91,7 +91,7 @@ export function hintLines(keys: KeyTable): string[] {
       `${k('jump')} to jump, mouse to look, ${k('shoot')} or left mouse button to shoot.`,
     `${k('throwGrenade')} throws a grenade, ${k('useBrush')} uses a brush, ` +
       `${k('askGiver')} twice asks a teammate for items.`,
-    `${k('crouch')} crouches. ${k('pause')} or Esc pauses. ` +
-      `${k('toggleSound')} turns the sound on or off.`,
+    `${k('crouch')} crouches. ${k('useMortar')} uses the mortar, standing beside it. ` +
+      `${k('pause')} or Esc pauses. ${k('toggleSound')} turns the sound on or off.`,
   ];
 }

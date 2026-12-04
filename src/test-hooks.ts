@@ -3,7 +3,7 @@
 
 import { clearBest } from './best-score';
 import type { TeamName } from './field/layout';
-import type { GameState } from './game';
+import type { Fighter, GameState } from './game';
 import { isHidden } from './hiding';
 import { game } from './settings';
 import { browserStore } from './storage';
@@ -43,6 +43,18 @@ declare global {
   interface Window {
     paintballHeroTest?: TestHooks;
   }
+}
+
+/**
+ * Writes what the browser tests read about the player onto the view, each frame. Unlike
+ * the hooks below, this runs in the finished game too: it is only a few page attributes.
+ */
+export function showTestData(view: HTMLElement, mode: string, player: Fighter): void {
+  view.dataset.mode = mode;
+  view.dataset.playerX = player.mover.position.x.toFixed(2);
+  view.dataset.playerZ = player.mover.position.z.toFixed(2);
+  view.dataset.playerHealth = String(player.status.health);
+  view.dataset.playerPaintballs = String(player.load.paintballs);
 }
 
 export function addTestHooks(
