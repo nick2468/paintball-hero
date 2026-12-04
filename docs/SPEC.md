@@ -722,6 +722,7 @@ builder asks James first and writes his answers here.
     luck. Starting answer: an AI player does not shoot while a teammate is in the way.
     It waits until the way is clear. The rule stays the same: a paintball that hits a
     teammate still costs 5 points.
+    **James: yes, the starting answer (4 December 2026).**
 21. Points only move between the teams, and both start on 25, so red can never end a
     game on more than 50. After one game that ends on 50, the best score can never be
     beaten, and "New best score!" never shows again. Starting answer: the best score
@@ -729,9 +730,11 @@ builder asks James first and writes his answers here.
     loses. For example, red freezes 12 enemies (120 points) and captures the flag twice
     (30 points): red won 150 points in that game. The end screen says "Points won this
     game: 150" above "Best score".
+    **James: yes, the starting answer (4 December 2026).**
 22. A small one: your note in `docs/GAME-RULES.md` section 13 still says jumps "go
     higher". After the phase 14 play test, jumps go just as high (1.3 steps) and float
     longer. Do you want to change your note? Only James changes that file.
+    **James: leave it as it is (4 December 2026).**
 
 **For James, about the mortar (phase 16):** James added a paint mortar
 to `docs/GAME-RULES.md` (section 13) in phase 13. It needs its own phase in the plan.
@@ -1027,3 +1030,6 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
   use the machine gun. Fix the comments that still name it, such as the first line of
   `src/characters/viewmodel.ts`. The sub-machine gun rows in 3.1 and 5.1 and the
   mockups describe version 1; leave them.
+- **Not done in phase 15 (James, 4 December 2026):** James's new weapons box holds
+  every weapon, the sub-machine gun too (his rules, "The weapons box"). He wants to keep
+  it for the box. The sub-machine gun stays until Dad decides.
