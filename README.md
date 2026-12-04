@@ -24,6 +24,7 @@ with his dad and with Claude.
 | Mouse | Aim |
 | F or left mouse button | Shoot (your rifle fires one shot for each tap) |
 | G | Throw a grenade |
+| E | Use the mortar: open its map, or shut it (stand beside your mortar) |
 | B | Use a brush |
 | Space, twice | Ask a teammate for an item |
 | P | Pause |
@@ -41,6 +42,25 @@ You are one of the red soldiers.
 - **Grenades:** walk to the grenade box, 5 steps north of your flag pole. It fills you up
   to 3. Soldiers do not give items any more.
 - **Brushes:** ask a medic. Medics also heal you when you are frozen.
+
+The fifth soldier on each team is the mortar soldier. It stays beside its mortar.
+
+### The paint mortar
+
+Each team has a paint mortar, 4 steps behind its flag pole and 6 steps to the south.
+Stand beside your mortar and press E (or tap the Mortar button on an iPad). A map of the
+field opens. It shows your team, and the enemies your team can see now. Click or tap a
+spot, and the mortar fires there:
+
+- A big paint ball flies up in a high arc, and lands 3 seconds later on that spot. While
+  it flies, a ring on the grass shows where it will land, so players can run.
+- Enemies up to 6 steps away lose 30% health, and enemies up to 10 steps away lose 15%.
+  It never hurts your own team.
+- Then the mortar takes 10 seconds to load again. Your whole team waits.
+
+Press E again, or Close, to shut the map without firing. You cannot use the mortar while
+you are frozen, carrying a flag or using a brush. Blue's mortar soldier fires at groups
+of 3 or more red players, so watch for the blue ring!
 
 ### Best score
 
@@ -67,6 +87,7 @@ On a touch screen the game has touch controls:
 - **Aim:** drag a finger anywhere on the right half that is not a button.
 - **Shoot:** hold the big Shoot button in the lower right.
 - **Grenade, Brush, Crouch, Jump:** the small buttons above Shoot.
+- **Mortar:** shows beside Grenade while you stand at your mortar.
 - **Ask:** tap twice to ask a teammate for items.
 - **Pause:** the II button at the top left.
 
