@@ -4,6 +4,7 @@
 
 import { makeTeams } from './characters/roster';
 import type { Grenade } from './combat/grenades';
+import { mortarsLoaded } from './combat/mortar';
 import { fly, type Paintball } from './combat/paintballs';
 import type { GameEvent } from './events';
 import {
@@ -21,8 +22,10 @@ import {
   asks,
   bumped,
   type Gifts,
-  grenadesBurst,
   medicsAtWork,
+  type Mortars,
+  mortarsFire,
+  paintBursts,
   runners,
   scored,
 } from './game-steps';
@@ -62,6 +65,8 @@ export interface GameState {
    */
   readonly winner: Winner | null;
   readonly grenades: readonly Grenade[];
+  /** The mortars' loads, and their shots in the air (SPEC 18.13). */
+  readonly mortars: Mortars;
   /** When each giver last gave each receiver something (SPEC 7.2). See giftKey. */
   readonly giftTimes: Readonly<Record<string, number>>;
   /** How long a medic has been healing each frozen character (SPEC 6). */
@@ -82,6 +87,7 @@ export function newGame(): GameState {
     pickUpSeconds: {},
     winner: null,
     grenades: [],
+    mortars: { loads: mortarsLoaded, shots: [] },
     giftTimes: {},
     medicHealSeconds: {},
     ai: firstAi,
@@ -106,6 +112,7 @@ export function update(
     score: state.score,
     time,
     pickUpSeconds: state.pickUpSeconds,
+    mortarLoads: state.mortars.loads,
   };
   // Tests of the player's own actions can switch the AI players off, so they stand still.
   // The squad leaders still check the score, so the order on the HUD stays right.
@@ -115,9 +122,11 @@ export function update(
         ai: { ...state.ai, orders: updateOrders(state.ai.orders, state.score, seconds) },
         decisions: new Map(),
       };
+  const inputs = new Map<string, PlayerInput>();
   let fighters: readonly Fighter[] = state.fighters.map((f) => {
     const own = f.info.isPlayer ? input : brains.decisions.get(f.info.id)?.input;
     if (!own) return f;
+    inputs.set(f.info.id, own);
     const rules = {
       carryingFlag: carriedFlag(state.flags, f.info.id) !== null,
       extraSpreadDegrees: f.info.isPlayer ? 0 : ai.extraSpreadDegrees,
@@ -152,7 +161,9 @@ export function update(
       );
     }
   }
-  const burst = grenadesBurst([...state.grenades, ...thrown.grenades], fighters, seconds, events);
+  const loaded = mortarsFire(state.mortars, fighters, inputs, state.flags, seconds, events);
+  const grenades = [...state.grenades, ...thrown.grenades];
+  const burst = paintBursts(grenades, loaded, fighters, seconds, events);
   const healing = medicsAtWork(state.medicHealSeconds, burst.fighters, seconds, events);
   fighters = healing.fighters;
 
@@ -173,6 +184,7 @@ export function update(
     fighters,
     paintballs: flying,
     grenades: burst.grenades,
+    mortars: burst.mortars,
     giftTimes,
     medicHealSeconds: healing.medicHealSeconds,
     ai: brains.ai,

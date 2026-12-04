@@ -3,7 +3,7 @@
 
 import { type Point } from '../geometry';
 import { bases, type TeamName, teams, towardsNoMansLand } from '../field/layout';
-import { guns, load, speeds, teamSize, teamStart } from '../settings';
+import { guns, load, mortar, speeds, teamSize, teamStart } from '../settings';
 
 export type Role = 'squadLeader' | 'soldier' | 'medic' | 'supportGunner';
 export type GunName = keyof typeof guns;
@@ -62,6 +62,11 @@ export const teamPlaces: readonly Place[] = (
 /** The id of a character, such as "red-soldier-1". */
 export function characterId(team: TeamName, place: Place): string {
   return `${team}-${place.role}-${place.number}`;
+}
+
+/** The fifth soldier on each team is the mortar soldier (James, SPEC 18.13). */
+export function isMortarSoldier(place: Place): boolean {
+  return place.role === 'soldier' && place.number === mortar.aiSoldierNumber;
 }
 
 /** The player: red soldier 1 (SPEC 18.2). */

@@ -54,6 +54,8 @@ export interface PlayerInput extends MoveInput {
   readonly ask: boolean;
   /** Pressed this frame: crouch, or stand up if crouching. */
   readonly crouch: boolean;
+  /** The spot picked on the mortar's map this frame, or null (SPEC 18.13). */
+  readonly fireMortarAt: Point | null;
 }
 
 /** How far in front of the eyes a paintball starts, so it leaves from the gun. */

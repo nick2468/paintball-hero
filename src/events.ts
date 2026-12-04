@@ -1,6 +1,7 @@
 // Things that happen in a game. Sounds, pictures, the HUD and points all react to them.
 
 import type { Role } from './characters/roster';
+import type { BurstWeapon } from './combat/grenades';
 import type { Point3 } from './combat/rays';
 import type { TeamName } from './field/layout';
 import type { FlagEvent } from './flags';
@@ -24,7 +25,13 @@ export type GameEvent =
   | { readonly kind: 'friendlyPaint'; readonly shooterTeam: TeamName }
   | { readonly kind: 'respawned'; readonly characterId: string; readonly team: TeamName }
   | { readonly kind: 'threw'; readonly characterId: string }
-  | { readonly kind: 'burst'; readonly at: Point3; readonly team: TeamName }
+  | {
+      readonly kind: 'burst';
+      readonly at: Point3;
+      readonly team: TeamName;
+      readonly weapon: BurstWeapon;
+    }
+  | { readonly kind: 'mortarFired'; readonly team: TeamName }
   | { readonly kind: 'brushed'; readonly characterId: string }
   | { readonly kind: 'healed'; readonly characterId: string }
   | {

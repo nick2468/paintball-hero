@@ -46,6 +46,7 @@ import { startTouchScreen } from './touch/touch-controls';
 import { keepOfflineCopy } from './offline/register';
 import { browserStore } from './storage';
 import { recordGame } from './best-score';
+import { readPlayerInput } from './player-input';
 
 const container = byId('view');
 const hint = byId('hint');
@@ -232,29 +233,8 @@ view.start((seconds) => {
   }
 
   if (mode === 'playing') {
-    const { look } = controls;
-    handle(
-      update(
-        game,
-        {
-          forward: controls.held('moveForward'),
-          back: controls.held('moveBack'),
-          left: controls.held('moveLeft'),
-          right: controls.held('moveRight'),
-          jump: controls.held('jump'),
-          shoot: controls.held('shoot'),
-          throwGrenade: controls.takePress('throwGrenade'),
-          useBrush: controls.takePress('useBrush'),
-          ask: controls.takeDoublePress('askGiver'),
-          crouch: controls.takePress('crouch'),
-          yaw: look.yaw,
-          pitch: look.pitch,
-        },
-        seconds,
-        Math.random,
-        { aiPlayers },
-      ),
-    );
+    const input = readPlayerInput(controls, { mapOpen: false, spot: null });
+    handle(update(game, input, seconds, Math.random, { aiPlayers }));
     if (game.winner) endGame(game.winner);
   } else {
     controls.clear(); // Keys pressed on a screen do nothing in the game later.

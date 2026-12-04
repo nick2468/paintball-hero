@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { attacks, goalFor, type Member } from '../../src/ai/jobs';
+import { attacks, goalFor, type Member, mortarGuardSpot } from '../../src/ai/jobs';
+import { inMortarReach } from '../../src/combat/mortar';
 import { type Role, teamPlaces } from '../../src/characters/roster';
 import { meetingSpot } from '../../src/ai/waves';
 import { bases } from '../../src/field/layout';
@@ -27,14 +28,23 @@ const team: Member[] = teamPlaces.map((p) => member(p.role, p.number));
 const soldiers = teamPlaces.filter((p) => p.role === 'soldier');
 
 describe('AI jobs (SPEC 11.2 and 18.2)', () => {
-  it('sends all 5 soldiers for the enemy flag on Attack', () => {
+  it('sends 4 soldiers for the enemy flag on Attack. The fifth is the mortar soldier', () => {
     expect(soldiers).toHaveLength(5);
-    expect(soldiers.every((p) => attacks(p, 'attack'))).toBe(true);
+    expect(soldiers.filter((p) => attacks(p, 'attack'))).toHaveLength(4);
+    expect(attacks({ role: 'soldier', number: 5 }, 'attack')).toBe(false);
   });
-  it('keeps all 5 soldiers defending on Defend (James)', () => {
+  it('keeps the soldiers defending on Defend (James)', () => {
     expect(soldiers.filter((p) => attacks(p, 'defend'))).toHaveLength(0);
-    const g = goalFor(member('soldier', 5), 'defend', flagsAtHome, team);
+    const g = goalFor(member('soldier', 4), 'defend', flagsAtHome, team);
     expect(g.reason).toBe('guardArea');
+  });
+  it('keeps the mortar soldier beside its mortar under both orders (James, SPEC 18.13)', () => {
+    for (const order of ['attack', 'defend'] as const) {
+      const g = goalFor(member('soldier', 5), order, flagsAtHome, team);
+      expect(g.reason).toBe('mortar');
+      expect(g.to).toEqual(mortarGuardSpot('blue'));
+      expect(inMortarReach('blue', g.to)).toBe(true);
+    }
   });
   it('sends both support gunners on Attack, and none on Defend', () => {
     const gunners = teamPlaces.filter((p) => p.role === 'supportGunner');

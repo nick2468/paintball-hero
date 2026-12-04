@@ -19,6 +19,7 @@ export const actionNames: Readonly<Record<Action, string>> = {
   jump: 'Jump',
   shoot: 'Shoot (the left mouse button shoots too)',
   throwGrenade: 'Throw a grenade',
+  useMortar: 'Use the mortar (open and shut its map)',
   useBrush: 'Use a brush',
   askGiver: 'Ask a giver for an item (press twice)',
   pause: 'Pause (Esc pauses too)',

@@ -13,6 +13,7 @@
 
 import { type Point, type Rect, rectAround, rectOverlapsCircle } from './geometry';
 import {
+  bases,
   bridge,
   obstacleFootprint,
   obstacles,
@@ -21,9 +22,10 @@ import {
   type Tower,
   towerFootprint,
   towerLegCentres,
+  teams,
   towers,
 } from './field/layout';
-import { body, field, obstacleSizes, railHeightSteps, river, tower } from './settings';
+import { body, field, mortar, obstacleSizes, railHeightSteps, river, tower } from './settings';
 
 const bridgeDeckTop = river.bridgeDeckTopSteps;
 
@@ -90,9 +92,20 @@ function bridgeRailBlockers(): Blocker[] {
   }));
 }
 
+/** Each team's paint mortar is solid, like an obstacle (SPEC 18.13). */
+function mortarBlockers(): Blocker[] {
+  return teams.map((team) => ({
+    name: `${team} mortar`,
+    rect: rectAround(bases[team].mortar, mortar.sizeSteps, mortar.sizeSteps),
+    bottom: 0,
+    top: mortar.heightSteps,
+  }));
+}
+
 /** Every blocker on the field. */
 export const blockers: readonly Blocker[] = [
   ...obstacleBlockers(),
+  ...mortarBlockers(),
   ...towers.flatMap(towerBlockers),
   ...bridgeRailBlockers(),
 ];

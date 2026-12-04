@@ -12,13 +12,13 @@
 // and looking after themselves (brushes from a medic, paintballs from the ammo box,
 // grenades from the grenade box).
 
-import { type Place, teamPlaces } from '../characters/roster';
+import { isMortarSoldier, type Place, teamPlaces } from '../characters/roster';
 import { bases, flagCircleRadius, type TeamName, teams, towardsNoMansLand } from '../field/layout';
 import { carriedFlag, type Flags } from '../flags';
 import { distance, type Point } from '../geometry';
 import type { Order } from '../points';
 import { otherTeam } from '../points';
-import { ai } from '../settings';
+import { ai, mortar } from '../settings';
 import { meetingSpot } from './waves';
 
 /** What the jobs need to know about each character. */
@@ -50,7 +50,8 @@ export type Reason =
   | 'escort'
   | 'guardCircle'
   | 'guardArea'
-  | 'followAttackers';
+  | 'followAttackers'
+  | 'mortar';
 
 export interface Goal {
   readonly to: Point;
@@ -72,6 +73,8 @@ function spread(place: Place): number {
 export function attacks(place: Place, order: Order): boolean {
   switch (place.role) {
     case 'soldier':
+      // The mortar soldier stays at its mortar under both orders (James, SPEC 18.13).
+      if (isMortarSoldier(place)) return false;
       return order === 'attack' || place.number <= ai.soldiersAttackingOnDefend;
     case 'squadLeader':
     case 'supportGunner':
@@ -88,6 +91,12 @@ function guardCircleSpot(team: TeamName, place: Place): Point {
     x: pole.x + towardsNoMansLand(team) * (flagCircleRadius - 1),
     z: pole.z + spread(place),
   };
+}
+
+/** Beside the team's mortar, towards No Man's Land, within reach (SPEC 18.13). */
+export function mortarGuardSpot(team: TeamName): Point {
+  const at = bases[team].mortar;
+  return { x: at.x + towardsNoMansLand(team) * mortar.reachSteps * 0.75, z: at.z };
 }
 
 function guardAreaSpot(team: TeamName, place: Place): Point {
@@ -187,6 +196,7 @@ export function goalFor(
   // The job (SPEC 11.2).
   if (attacks(me.place, order)) return attackGoal(me, flags, everyone, gathering);
   const guardArea: Goal = { to: guardAreaSpot(me.team, me.place), reason: 'guardArea' };
+  if (isMortarSoldier(me.place)) return { to: mortarGuardSpot(me.team), reason: 'mortar' };
   switch (me.place.role) {
     case 'squadLeader':
       return { to: guardCircleSpot(me.team, me.place), reason: 'guardCircle' };
