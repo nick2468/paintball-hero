@@ -742,34 +742,41 @@ builder asks James first and writes his answers here.
     red's points won. Starting answer: count the full points every time. A freeze
     always adds 10 to red's points won, a capture 15, and enemy teammate paint and
     enemy respawns 5 each. The points on the scoreboard still move as before (8).
+    **James: yes, the starting answer (5 December 2026).**
 
 **For James, about the mortar (phase 16, see 18.13):** James added a paint mortar to
 `docs/GAME-RULES.md` (section 13) in phase 13. Each question has a starting answer. The
 builder asks James first and writes his answers here.
 16. Does a mortar splash hurt your own team? (A grenade does not.) Starting answer: no,
     the same as a grenade. It never hurts teammates and never costs points.
+    **James: yes, the starting answer (5 December 2026).**
 17. Which key or button opens the mortar's map, and how close must you stand? Starting
     answer: stand within 2 steps of your team's mortar and press E. On a touch screen, a
     Mortar button shows while you stand there. Press E again, or Close, to shut the map
     without firing.
+    **James: yes, the starting answer (5 December 2026).**
 18. Can both teams' mortars be used by 2 players at once, or 1 at a time per mortar?
     Starting answer: each team has its own mortar, so both can fire at the same time.
     One character uses a mortar at a time. The 10-second load belongs to the mortar, so
     after anyone fires it, the whole team waits.
+    **James: yes, the starting answer (5 December 2026).**
 19. Does a shot fly through the air where everyone can see it, and how long does it
     take to land? Starting answer: yes. A big paint ball flies up in a high arc that
     everyone can see, and lands 3 seconds after it is fired. While it flies, a ring in
     the team colour, 6 steps across from the middle (the 30% splash), shows on the grass
     where it will land, so players can run.
+    **James: yes, the starting answer (5 December 2026).**
 24. Which AI player fires the mortar? Starting answer: the fifth soldier on each team
     is the mortar soldier. It stays at its mortar under both orders. When the mortar is
     loaded, it fires at the biggest group of enemies that its team can see: 3 or more
     enemies within 6 steps of one another. When there is no group, it guards its flag
     area from beside the mortar.
+    **James: yes, the starting answer (5 December 2026).**
 25. What does the mortar's map show? Starting answer: the field from above (the river,
     the bridge, the towers, the obstacles and both flag circles), your own team as dots,
     and only the enemies that you or a teammate can see now. The AI mortar soldier
     knows the same enemies, so both sides play fair.
+    **James: yes, the starting answer (5 December 2026).**
 
 **For James, before phase 17 (see 18.14):** Dad asked for game options on the start
 screen, and asked James to choose the starting numbers. Each question has a starting
@@ -1078,6 +1085,9 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
 - Starting answer (question 21): the best score counts every point red wins during the
   game: from freezes, captures, enemy paint on their own teammates, and enemy respawns.
   Points red loses are not taken away.
+- Each counts in full (James, question 23, phase 16): a freeze always adds 10, a capture
+  15, and enemy teammate paint and enemy respawns 5 each, even when the enemy has fewer
+  points left. The points on the scoreboard still move as in 8.
 - The end screen shows "Points won this game: 150" above "Best score: 180". The rest of
   18.8 stays: only games that reach the end screen count, and the first game ever does
   not say "New best score!".
