@@ -279,6 +279,11 @@ export const ai = {
   sightDistanceSteps: 25, // James (SPEC 18.5). Was 15 from phase 9, and 40 before that.
   viewDegrees: 120,
   extraSpreadDegrees: 2, // James, play test: was 4, the AI was too easy
+  /**
+   * An AI player does not shoot while a teammate is this close to the line of the shot,
+   * plus the gun's spread (James, SPEC 18.10). A starting value.
+   */
+  teammateGapSteps: 0.3,
   frozenWaitSeconds: 20,
   /** AI players go for a dropped flag they see this close (SPEC 11.2). */
   droppedFlagNoticeSteps: 10,

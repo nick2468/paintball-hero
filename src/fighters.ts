@@ -20,7 +20,7 @@ import { pullTrigger, restingTrigger, type TriggerState } from './combat/trigger
 import type { GameEvent } from './events';
 import type { FlagRunner } from './flags';
 import type { TeamName } from './field/layout';
-import type { Point } from './geometry';
+import { distance, type Point } from './geometry';
 import { type MoveInput, type MoverState, startState, step } from './movement';
 import { body, givers, guns, movement } from './settings';
 import { runOut } from './timing';
@@ -251,10 +251,37 @@ export function aimedTeammate(asker: Fighter, everyone: readonly Fighter[]): Fig
   const d = aimDirection(asker.yaw, asker.pitch);
   const reach = givers.askDistanceSteps;
   const to = { x: from.x + d.x * reach, y: from.y + d.y * reach, z: from.z + d.z * reach };
+  return firstTeammateAlong(asker, from, to, everyone);
+}
+
+/**
+ * How much wider than their body a teammate counts: a gap of "steps" all round, plus
+ * "perStep" for each step they are from the start of the line (a cone, for gun spread).
+ */
+export interface Gap {
+  readonly steps: number;
+  readonly perStep: number;
+}
+
+/**
+ * The first of "me"'s teammates on the straight line from "from" to "to", or null. Used
+ * for asking a teammate (SPEC 7.2), and so AI players do not shoot a teammate (18.10).
+ */
+export function firstTeammateAlong(
+  me: Fighter,
+  from: Point3,
+  to: Point3,
+  everyone: readonly Fighter[],
+  gap: Gap = { steps: 0, perStep: 0 },
+): Fighter | null {
   let best: { f: Fighter; t: number } | null = null;
   for (const other of everyone) {
-    if (other.info.id === asker.info.id || other.info.team !== asker.info.team) continue;
-    const t = segmentHitsCylinder(from, to, targetOf(other).body);
+    if (other.info.id === me.info.id || other.info.team !== me.info.team) continue;
+    const b = targetOf(other).body;
+    const away = distance(from, other.mover.position);
+    const wider = gap.steps + away * gap.perStep;
+    const body = { ...b, radius: b.radius + wider, top: b.top + wider };
+    const t = segmentHitsCylinder(from, to, body);
     if (t !== null && (best === null || t < best.t)) best = { f: other, t };
   }
   return best?.f ?? null;
