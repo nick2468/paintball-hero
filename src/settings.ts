@@ -59,6 +59,9 @@ export const grenade = {
   farSteps: 5, // James: over 3 to 5 steps
   farLoss: 10, // James: was 25, until phase 13 (SPEC 18.2)
   throwDistanceSteps: 15,
+  /** A grenade is lobbed: it leaves this many degrees above the aim, up to 60 degrees up. */
+  lobDegrees: 25,
+  steepestDegrees: 60,
 } as const;
 
 /** Givers, the ammo box and the grenade box (SPEC 7.2, 7.3, 14 and 18.3). */
@@ -242,6 +245,9 @@ export const mouse = {
 /** Paintballs in flight (SPEC 5.3 and 14). */
 export const paintball = {
   speedStepsPerSecond: 40,
+  /** A paintball is gone after this long, or this far outside the field (Dad, 18.12). */
+  longestFlightSeconds: 4,
+  outsideFieldSteps: 10,
 } as const;
 
 /** One gun (SPEC 5.1). */

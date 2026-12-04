@@ -34,9 +34,6 @@ const gravity = allGravity.grenadesStepsPerSecondSquared;
  * (thrown at 45 degrees).
  */
 const throwSpeed = Math.sqrt(gravity * grenade.throwDistanceSteps);
-/** A grenade is lobbed: it leaves this many degrees above the aim, up to 60 degrees up. */
-export const lobDegrees = 25;
-const steepestDegrees = 60;
 
 export function throwGrenade(
   team: TeamName,
@@ -45,7 +42,7 @@ export function throwGrenade(
   yaw: number,
   pitch: number,
 ): Grenade {
-  const up = Math.min(pitch + radians(lobDegrees), radians(steepestDegrees));
+  const up = Math.min(pitch + radians(grenade.lobDegrees), radians(grenade.steepestDegrees));
   const d = aimDirection(yaw, up);
   return {
     team,

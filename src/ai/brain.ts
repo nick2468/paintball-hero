@@ -3,7 +3,6 @@
 // of input the player gives with the keys, so the AI plays by the same rules.
 // It holds no 3D drawing, so tests can check it.
 
-import { lobDegrees } from '../combat/grenades';
 import type { Point3 } from '../combat/rays';
 import {
   eyes,
@@ -169,7 +168,7 @@ export function grenadeTarget(me: Fighter, enemies: readonly Fighter[]): Point |
 /** The pitch that lobs a grenade a distance on flat ground (see src/combat/grenades.ts). */
 function grenadePitch(away: number): number {
   const fraction = Math.min(1, away / grenade.throwDistanceSteps);
-  return Math.asin(fraction) / 2 - radians(lobDegrees);
+  return Math.asin(fraction) / 2 - radians(grenade.lobDegrees);
 }
 
 /**

@@ -37,10 +37,6 @@ export interface Landing {
   readonly characterId: string | null;
 }
 
-/** A paintball is gone after this long, or this far outside the field. */
-const longestFlightSeconds = 4;
-const outsideFieldSteps = 10;
-
 /** Everything that stops paintballs and grenades, as boxes. */
 export const stopperBoxes: readonly Box3[] = paintStoppers.map((s) => ({
   min: { x: s.rect.minX, y: s.bottom, z: s.rect.minZ },
@@ -85,11 +81,11 @@ export function launch(
 function isGone(ball: Paintball): boolean {
   const p = ball.position;
   return (
-    ball.ageSeconds > longestFlightSeconds ||
-    p.x < -outsideFieldSteps ||
-    p.x > field.lengthSteps + outsideFieldSteps ||
-    p.z < -outsideFieldSteps ||
-    p.z > field.widthSteps + outsideFieldSteps
+    ball.ageSeconds > paintball.longestFlightSeconds ||
+    p.x < -paintball.outsideFieldSteps ||
+    p.x > field.lengthSteps + paintball.outsideFieldSteps ||
+    p.z < -paintball.outsideFieldSteps ||
+    p.z > field.widthSteps + paintball.outsideFieldSteps
   );
 }
 
