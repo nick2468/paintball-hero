@@ -51,7 +51,7 @@ function worldOf(state: GameState): World {
     time: 0,
     gathering: false,
     pickUpSeconds: {},
-    mortarLoads: state.mortars.loads,
+    mortars: state.mortars,
   };
 }
 

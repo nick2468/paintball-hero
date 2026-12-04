@@ -35,6 +35,8 @@ export interface Member {
   readonly brushes: number;
   /** True while standing in the enemy flag circle, counting up to take the flag. */
   readonly takingFlag: boolean;
+  /** True for a mortar soldier the player sent into the fight (James, play test). */
+  readonly sentToFight: boolean;
 }
 
 /** Why an AI player is going somewhere. Handy for tests and for watching the AI. */
@@ -69,12 +71,19 @@ function spread(place: Place): number {
   return (i - (teamPlaces.length - 1) / 2) * ai.spreadSteps;
 }
 
+/**
+ * True if the mortar soldier stays at its mortar (James, SPEC 18.13). The player can send
+ * him into the fight; then he does a soldier's job until he is frozen (James, play test).
+ */
+function staysAtMortar(place: Place, sentToFight: boolean): boolean {
+  return isMortarSoldier(place) && !sentToFight;
+}
+
 /** True if this character goes for the enemy flag under the order (SPEC 11.2 and 18.2). */
-export function attacks(place: Place, order: Order): boolean {
+export function attacks(place: Place, order: Order, sentToFight = false): boolean {
   switch (place.role) {
     case 'soldier':
-      // The mortar soldier stays at its mortar under both orders (James, SPEC 18.13).
-      if (isMortarSoldier(place)) return false;
+      if (staysAtMortar(place, sentToFight)) return false;
       return order === 'attack' || place.number <= ai.soldiersAttackingOnDefend;
     case 'squadLeader':
     case 'supportGunner':
@@ -194,9 +203,11 @@ export function goalFor(
   if (me.grenades === 0) return { to: bases[me.team].grenadeBox, reason: 'getGrenades' };
 
   // The job (SPEC 11.2).
-  if (attacks(me.place, order)) return attackGoal(me, flags, everyone, gathering);
+  if (attacks(me.place, order, me.sentToFight)) return attackGoal(me, flags, everyone, gathering);
   const guardArea: Goal = { to: guardAreaSpot(me.team, me.place), reason: 'guardArea' };
-  if (isMortarSoldier(me.place)) return { to: mortarGuardSpot(me.team), reason: 'mortar' };
+  if (staysAtMortar(me.place, me.sentToFight)) {
+    return { to: mortarGuardSpot(me.team), reason: 'mortar' };
+  }
   switch (me.place.role) {
     case 'squadLeader':
       return { to: guardCircleSpot(me.team, me.place), reason: 'guardCircle' };
@@ -210,7 +221,7 @@ export function goalFor(
         me,
         everyone,
         Infinity,
-        (m) => !m.frozen && !m.upTower && attacks(m.place, order),
+        (m) => !m.frozen && !m.upTower && attacks(m.place, order, m.sentToFight),
       );
       const behind = {
         x: (attacker?.position.x ?? 0) - towardsNoMansLand(me.team) * 3,

@@ -1,7 +1,8 @@
 // The steps of one game update that are not about moving: points, asking for items,
-// firing the mortars, grenade and mortar bursts, and medics healing. src/game.ts runs them in order each frame. It holds no
-// 3D drawing, so tests can check it.
+// firing the mortars, grenade and mortar bursts, and medics healing. src/game.ts runs them
+// in order each frame. It holds no 3D drawing, so tests can check it.
 
+import { isMortarSoldier } from './characters/roster';
 import { pushApart } from './collision';
 import { type Grenade, moveGrenades } from './combat/grenades';
 import {
@@ -11,6 +12,7 @@ import {
   loadMortars,
   type MortarLoads,
   type MortarShot,
+  type MortarSoldiersAway,
   moveMortarShots,
 } from './combat/mortar';
 import type { GameEvent } from './events';
@@ -89,6 +91,31 @@ export function asks(
 export interface Mortars {
   readonly loads: MortarLoads;
   readonly shots: readonly MortarShot[];
+  readonly soldiersAway: MortarSoldiersAway;
+}
+
+/**
+ * The player aims at their team's mortar soldier and asks (Space twice): he leaves the
+ * mortar to join the fight (James, play test). Gives null if the aimed character is not a
+ * mortar soldier who is at his mortar, so the ask goes to givers as usual (SPEC 10).
+ */
+export function sendMortarSoldier(
+  mortars: Mortars,
+  aimed: Fighter | null,
+  events: GameEvent[],
+): Mortars | null {
+  if (!aimed || !isMortarSoldier(aimed.info) || aimed.status.frozen) return null;
+  const { team } = aimed.info;
+  if (mortars.soldiersAway[team]) return null;
+  events.push({ kind: 'mortarSoldierSent', team });
+  return { ...mortars, soldiersAway: { ...mortars.soldiersAway, [team]: true } };
+}
+
+/** A mortar soldier who was sent away goes back to the mortar once frozen (James). */
+function backToMortars(away: MortarSoldiersAway, fighters: readonly Fighter[]) {
+  const frozen = (team: TeamName) =>
+    fighters.some((f) => f.info.team === team && isMortarSoldier(f.info) && f.status.frozen);
+  return { red: away.red && !frozen('red'), blue: away.blue && !frozen('blue') };
 }
 
 /**
@@ -125,7 +152,7 @@ export function mortarsFire(
     shots.push(fired.shot);
     events.push({ kind: 'mortarFired', team });
   }
-  return { loads, shots };
+  return { loads, shots, soldiersAway: backToMortars(before.soldiersAway, fighters) };
 }
 
 /**
@@ -148,7 +175,7 @@ export function paintBursts(
   }
   return {
     grenades: thrown.live,
-    mortars: { loads: mortars.loads, shots: fired.flying },
+    mortars: { ...mortars, shots: fired.flying },
     fighters: after,
   };
 }

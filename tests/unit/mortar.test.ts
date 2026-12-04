@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { standStill } from '../../src/ai/steering';
+import { attacks } from '../../src/ai/jobs';
 import { mortarTarget } from '../../src/ai/mortar-soldier';
 import { seenByTeam } from '../../src/ai/team-sight';
 import { playerId } from '../../src/characters/roster';
@@ -191,7 +192,7 @@ describe('the AI mortar soldier (SPEC 18.13, question 24)', () => {
     return g;
   }
   const target = (g: GameState) =>
-    mortarTarget(fighter(g, soldier), g.fighters, g.flags, g.mortars.loads);
+    mortarTarget(fighter(g, soldier), g.fighters, g.flags, g.mortars);
 
   it('fires at the middle of a group of 3 enemies its team can see', () => {
     const at = target(scene(3));
@@ -209,9 +210,7 @@ describe('the AI mortar soldier (SPEC 18.13, question 24)', () => {
   it('only the mortar soldier fires it', () => {
     let g = scene(3);
     g = place(g, 'red-soldier-4', redMortar.x - 1.5, redMortar.z, east);
-    expect(
-      mortarTarget(fighter(g, 'red-soldier-4'), g.fighters, g.flags, g.mortars.loads),
-    ).toBeNull();
+    expect(mortarTarget(fighter(g, 'red-soldier-4'), g.fighters, g.flags, g.mortars)).toBeNull();
   });
   it('fires in a real game, with the AI players on', () => {
     let g = scene(3);
@@ -227,5 +226,62 @@ describe('the AI mortar soldier (SPEC 18.13, question 24)', () => {
       return events;
     })();
     expect(r).toContainEqual({ kind: 'mortarFired', team: 'red' });
+  });
+});
+
+describe('sending the mortar soldier into the fight (James, play test)', () => {
+  const soldier = 'red-soldier-5';
+  /** The player stands 2 steps west of the red mortar soldier and looks at him. */
+  function facingSoldier(): GameState {
+    let g = place(newGame(), soldier, 40, 30);
+    g = place(g, playerId, 38, 30, east);
+    return g;
+  }
+  const ask: PlayerInput = { ...idle, ask: true };
+
+  it('Space twice at him sends him, with a message and no item', () => {
+    const r = play(facingSoldier(), frame, ask);
+    expect(r.state.mortars.soldiersAway).toEqual({ red: true, blue: false });
+    expect(r.events).toContainEqual({ kind: 'mortarSoldierSent', team: 'red' });
+    expect(r.events.some((e) => e.kind === 'asked')).toBe(false);
+  });
+  it('asking another soldier sends nobody', () => {
+    let g = place(newGame(), 'red-soldier-4', 40, 30);
+    g = place(g, playerId, 38, 30, east);
+    const r = play(g, frame, ask);
+    expect(r.state.mortars.soldiersAway.red).toBe(false);
+  });
+  it('a frozen mortar soldier cannot be sent', () => {
+    const g = change(facingSoldier(), soldier, (f) => ({
+      ...f,
+      status: { ...f.status, frozen: true },
+    }));
+    expect(play(g, frame, ask).state.mortars.soldiersAway.red).toBe(false);
+  });
+  it('once sent, he attacks under Attack and guards under Defend, like the other soldiers', () => {
+    const place5 = { role: 'soldier' as const, number: mortar.aiSoldierNumber };
+    expect(attacks(place5, 'attack', true)).toBe(true);
+    expect(attacks(place5, 'defend', true)).toBe(false);
+    const g = play(facingSoldier(), frame, ask).state;
+    const r = update(g, idle, frame, () => 0);
+    expect(r.state.ai.minds[soldier]?.reason).toBeDefined();
+    expect(r.state.ai.minds[soldier]?.reason).not.toBe('mortar');
+  });
+  it('while he is away, the AI does not fire the mortar, but the player can', () => {
+    let g = play(facingSoldier(), frame, ask).state;
+    g = place(g, soldier, redMortar.x + 1.5, redMortar.z, east);
+    g = place(g, 'red-soldier-2', 40, 20, east);
+    ['blue-soldier-1', 'blue-soldier-2', 'blue-soldier-3'].forEach(
+      (id, i) => (g = place(g, id, 50, 18 + i * 2)),
+    );
+    expect(mortarTarget(fighter(g, soldier), g.fighters, g.flags, g.mortars)).toBeNull();
+    g = place(g, playerId, redMortar.x - 1.5, redMortar.z, east);
+    const r = play(g, frame, fireAt(60, 30));
+    expect(r.events).toContainEqual({ kind: 'mortarFired', team: 'red' });
+  });
+  it('goes back to the mortar once he is frozen', () => {
+    let g = play(facingSoldier(), frame, ask).state;
+    g = change(g, soldier, (f) => ({ ...f, status: { ...f.status, frozen: true } }));
+    expect(play(g, frame).state.mortars.soldiersAway.red).toBe(false);
   });
 });

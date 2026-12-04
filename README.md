@@ -43,7 +43,9 @@ You are one of the red soldiers.
   to 3. Soldiers do not give items any more.
 - **Brushes:** ask a medic. Medics also heal you when you are frozen.
 
-The fifth soldier on each team is the mortar soldier. It stays beside its mortar.
+The fifth soldier on each team is the mortar soldier. It stays beside its mortar. To
+send the red mortar soldier into the fight, aim at him and press Space twice. He goes
+back to the mortar after he is frozen.
 
 ### The paint mortar
 

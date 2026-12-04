@@ -32,6 +32,7 @@ export type GameEvent =
       readonly weapon: BurstWeapon;
     }
   | { readonly kind: 'mortarFired'; readonly team: TeamName }
+  | { readonly kind: 'mortarSoldierSent'; readonly team: TeamName }
   | { readonly kind: 'brushed'; readonly characterId: string }
   | { readonly kind: 'healed'; readonly characterId: string }
   | {

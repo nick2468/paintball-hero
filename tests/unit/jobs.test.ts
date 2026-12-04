@@ -17,6 +17,7 @@ function member(role: Role, number = 1, extra: Partial<Member> = {}, team = 'blu
     frozen: false,
     upTower: false,
     takingFlag: false,
+    sentToFight: false,
     paintballs: 50,
     grenades: 3,
     brushes: 3,

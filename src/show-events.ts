@@ -98,6 +98,9 @@ export function showEvents(events: readonly GameEvent[], to: EventShowing): void
         if (e.team !== to.playerTeam) to.hud.message(`${teamName[e.team]} mortar!`);
         break;
       }
+      case 'mortarSoldierSent':
+        to.hud.message('Mortar soldier joins the fight!');
+        break;
       case 'asked': {
         const text = askMessage(e.giverRole, e.result);
         if (text) to.hud.message(text);

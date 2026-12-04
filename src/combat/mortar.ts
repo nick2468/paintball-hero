@@ -27,6 +27,15 @@ export type MortarLoads = Readonly<Record<TeamName, number>>;
 /** Both mortars start loaded. */
 export const mortarsLoaded: MortarLoads = { red: 0, blue: 0 };
 
+/**
+ * True for a team whose mortar soldier the player sent into the fight (James, play test).
+ * He goes back to the mortar once he is frozen.
+ */
+export type MortarSoldiersAway = Readonly<Record<TeamName, boolean>>;
+
+/** Both mortar soldiers start at their mortars. */
+export const mortarSoldiersHome: MortarSoldiersAway = { red: false, blue: false };
+
 /** True if a character standing here can use their team's mortar (question 17). */
 export function inMortarReach(team: TeamName, at: Point): boolean {
   return distance(at, bases[team].mortar) <= mortar.reachSteps;

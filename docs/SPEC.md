@@ -1181,6 +1181,15 @@ builder changes this section to match.
 - When there is no group, it guards its flag area from beside the mortar, and shoots
   enemies it sees.
 - If the mortar soldier is frozen, nobody else fires the mortar until it comes back.
+- **Sending the mortar soldier into the fight (James, play test, 5 December 2026).** The
+  player aims at the red mortar soldier and presses Space twice (the same as asking a
+  giver, 10.1). The mortar soldier leaves the mortar and does a soldier's job: he
+  attacks under Attack and guards the flag area under Defend, like the other soldiers.
+  The message "Mortar soldier joins the fight!" shows.
+- Only the player can send him, and only the red mortar soldier. The AI players never
+  send him, and the blue mortar soldier always stays.
+- While he is away, no AI player fires the red mortar. The player still can.
+- Once he is frozen, he goes back to his job at the mortar when he comes back.
 
 **Sound and messages**
 

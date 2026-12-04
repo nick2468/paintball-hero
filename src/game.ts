@@ -4,7 +4,7 @@
 
 import { makeTeams } from './characters/roster';
 import type { Grenade } from './combat/grenades';
-import { mortarsLoaded } from './combat/mortar';
+import { mortarSoldiersHome, mortarsLoaded } from './combat/mortar';
 import { fly, type Paintball } from './combat/paintballs';
 import type { GameEvent } from './events';
 import {
@@ -28,6 +28,7 @@ import {
   paintBursts,
   runners,
   scored,
+  sendMortarSoldier,
 } from './game-steps';
 import type { TeamName } from './field/layout';
 import { carriedFlag, type Flags, flagsAtHome, spawnPointFor, updateFlags } from './flags';
@@ -87,7 +88,7 @@ export function newGame(): GameState {
     pickUpSeconds: {},
     winner: null,
     grenades: [],
-    mortars: { loads: mortarsLoaded, shots: [] },
+    mortars: { loads: mortarsLoaded, shots: [], soldiersAway: mortarSoldiersHome },
     giftTimes: {},
     medicHealSeconds: {},
     ai: firstAi,
@@ -112,7 +113,7 @@ export function update(
     score: state.score,
     time,
     pickUpSeconds: state.pickUpSeconds,
-    mortarLoads: state.mortars.loads,
+    mortars: state.mortars,
   };
   // Tests of the player's own actions can switch the AI players off, so they stand still.
   // The squad leaders still check the score, so the order on the HUD stays right.
@@ -136,14 +137,13 @@ export function update(
   fighters = bumped(fighters).map(atBoxes);
   let gifts: Gifts = { fighters, giftTimes: state.giftTimes };
   const player = fighters.find((f) => f.info.isPlayer);
+  let mortars = state.mortars;
   if (input.ask && player) {
-    gifts = asks(
-      gifts,
-      player.info.id,
-      aimedTeammate(player, fighters)?.info.id ?? null,
-      time,
-      events,
-    );
+    // Asking the mortar soldier sends him into the fight (James, play test).
+    const aimed = aimedTeammate(player, fighters);
+    const sent = sendMortarSoldier(mortars, aimed, events);
+    if (sent) mortars = sent;
+    else gifts = asks(gifts, player.info.id, aimed?.info.id ?? null, time, events);
   }
   for (const [id, decision] of brains.decisions) {
     if (decision.askId) gifts = asks(gifts, id, decision.askId, time, events);
@@ -161,7 +161,7 @@ export function update(
       );
     }
   }
-  const loaded = mortarsFire(state.mortars, fighters, inputs, state.flags, seconds, events);
+  const loaded = mortarsFire(mortars, fighters, inputs, state.flags, seconds, events);
   const grenades = [...state.grenades, ...thrown.grenades];
   const burst = paintBursts(grenades, loaded, fighters, seconds, events);
   const healing = medicsAtWork(state.medicHealSeconds, burst.fighters, seconds, events);

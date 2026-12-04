@@ -518,6 +518,12 @@ Add anything here that the questions did not ask about.
 >   - Over 6 to 10 steps away: you lose 15% health.
 >   - More than 10 steps away: it does not hurt you.
 > - AI players fire it at groups of enemies.
+> - One AI soldier stays at the mortar. If I want him to get into the fight, I press
+>   Space two times in his direction. (James, 5 December 2026)
+>   - He attacks with the team.
+>   - He goes back to the mortar after he's frozen.
+>   - While he's away, only I fire the red mortar.
+>   - Only red, and only me, can send him.
 
 **The weapons box (James, 4 December 2026: to build in a later phase)**
 

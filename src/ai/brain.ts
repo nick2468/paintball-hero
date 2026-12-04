@@ -3,10 +3,11 @@
 // of input the player gives with the keys, so the AI plays by the same rules.
 // It holds no 3D drawing, so tests can check it.
 
-import type { MortarLoads } from '../combat/mortar';
+import { isMortarSoldier } from '../characters/roster';
 import type { Point3 } from '../combat/rays';
 import { eyes, type Fighter, firstTeammateAlong, type PlayerInput, runnerOf } from '../fighters';
 import { carriedFlag, type Flags } from '../flags';
+import type { Mortars } from '../game-steps';
 import { distance, type Point, radians } from '../geometry';
 import type { Order } from '../points';
 import { keysFor, yawTowards } from '../movement';
@@ -68,8 +69,8 @@ export interface World {
   readonly gathering: boolean;
   /** Seconds each character has stood in the enemy flag circle, in a row (SPEC 9.1). */
   readonly pickUpSeconds: Readonly<Record<string, number>>;
-  /** Seconds until each team's mortar has loaded (SPEC 18.13). */
-  readonly mortarLoads: MortarLoads;
+  /** The mortars: how long until loaded, and whose soldier was sent away (SPEC 18.13). */
+  readonly mortars: Mortars;
 }
 
 export interface Decision {
@@ -86,6 +87,7 @@ function member(f: Fighter, world: World): Member {
     ...runnerOf(f),
     place: { role: f.info.role, number: f.info.number },
     takingFlag: (world.pickUpSeconds[f.info.id] ?? 0) > 0,
+    sentToFight: isMortarSoldier(f.info) && world.mortars.soldiersAway[f.info.team],
     upTower: upTower(f),
     paintballs: f.load.paintballs,
     grenades: f.load.grenades,
@@ -247,7 +249,7 @@ export function think(me: Fighter, mind: Mind, world: World, seconds: number): D
       pitch,
       shoot: triggerDown,
       throwGrenade: throwNow,
-      fireMortarAt: mortarTarget(me, world.fighters, world.flags, world.mortarLoads),
+      fireMortarAt: mortarTarget(me, world.fighters, world.flags, world.mortars),
       useBrush: hurt && enemies.length === 0 && me.brushing === null,
       crouch: takeCover !== me.crouching, // A tap changes between crouching and standing.
     },
