@@ -344,28 +344,34 @@ Goal: James's paint mortar (SPEC 18.13), plus two small leftovers from phase 15.
 you start, ask James questions 16 to 19 and 23 to 25 in SPEC section 15, and write his
 answers in the spec. If an answer changes 18.13, change 18.13 to match.
 
-- [ ] Leftovers: move `aimHeight` from `src/ai/brain.ts` into `src/settings.ts` (Dad,
+- [x] Leftovers: move `aimHeight` from `src/ai/brain.ts` into `src/settings.ts` (Dad,
       18.12), and count points won as James answers question 23 (18.11). Fix the old
       comments at the top of `src/combat/grenades.ts` (the grenade bursts as it lands,
       and the losses are now 20% and 10%).
-- [ ] The mortar model at each flag, solid, with nothing else in its reach (18.13).
-- [ ] The splash: the grenade's burst code with the mortar's rings (30% within 6 steps,
-      15% within 10), never hurting teammates. One copy of the burst code.
-- [ ] The shot: a high arc everyone can see, landing 3 seconds later on the spot picked,
-      with the landing ring on the grass while it flies. The 10-second load.
-- [ ] The map: the field from above, drawn from `src/field/layout.ts`, your team as
+- [x] The mortar model at each flag, solid, with nothing else in its reach (18.13).
+      James asked for a real-looking one in the play test.
+- [x] The splash: the grenade's burst code with the mortar's rings (30% within 6 steps,
+      15% within 10), never hurting teammates. One copy of the burst code. James
+      changed it to 100% and 50% in the play test.
+- [x] The shot: a high arc everyone can see, landing 3 seconds later on the spot picked,
+      with the landing ring on the grass while it flies. The 10-second load. James
+      took the ring away and made the load 3 seconds in the play test.
+- [x] The map: the field from above, drawn from `src/field/layout.ts`, your team as
       dots, only the enemies your team can see, and the load time. E opens and shuts
-      it; a click or tap fires. Add E to the keys and the controls screen.
-- [ ] Touch: the Mortar button shows only in reach. Taps on the map fire, and Close
+      it; a click or tap fires. Add E to the keys and the controls screen. James
+      moved it to the left, standing up tall, in the play test.
+- [x] Touch: the Mortar button shows only in reach. Taps on the map fire, and Close
       shuts it.
-- [ ] The AI mortar soldier: stays at the mortar, and fires at the biggest group its
-      team can see when the mortar is loaded (question 24).
-- [ ] Sounds and the new messages (18.13).
+- [x] The AI mortar soldier: stays at the mortar, and fires at the biggest group its
+      team can see when the mortar is loaded (question 24). James added sending
+      him into the fight with Space twice in the play test.
+- [x] Sounds and the new messages (18.13).
 - [ ] Speed check: the iPad still draws at least 30 frames a second with `?fps`, with
       both mortars firing (18.1).
 - [ ] James plays 2 full games on the Mac and 1 on the iPad. He tunes the mortar
       numbers in `src/settings.ts`. Write down what he finds in `docs/PLAYTEST.md`.
-- [ ] Update `README.md`: the mortar, the E key and the Mortar button.
+      Done on the Mac. The iPad game is still to do: the iPad was not at home.
+- [x] Update `README.md`: the mortar, the E key and the Mortar button.
 
 Test: unit tests for the mortar splash (30% and 15%, the ring edges at 6 and 10 steps,
 no loss for teammates), the 10-second load (nobody can fire while it loads), the reach
@@ -376,9 +382,9 @@ browser test stands the player at the red mortar, opens the map with E, clicks a
 on the map, and checks that a shot lands there 3 seconds later. A touch browser test
 checks the Mortar button. All earlier tests still pass.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
+- [x] Pull request opened.
 
 ## Phase 17 - Game options on the start screen
 

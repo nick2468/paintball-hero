@@ -147,10 +147,9 @@
 }
 
 .mortar-map canvas {
-  height: min(calc(100vh - 150px), 720px);
+  /* The canvas keeps its own shape (src/screens/map-drawing.ts) as it shrinks to fit. */
+  max-height: calc(100vh - 150px);
   max-width: 42vw;
-  aspect-ratio: 70 / 120;
-  object-fit: contain;
   border-radius: 8px;
   cursor: crosshair;
   touch-action: none;
