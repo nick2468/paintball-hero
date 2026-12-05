@@ -25,6 +25,7 @@ import {
   update,
 } from '../../src/game';
 import { canUseMortar } from '../../src/game-steps';
+import { fieldSpotOnMap } from '../../src/screens/map-drawing';
 import { health, mortar } from '../../src/settings';
 import { change, place } from './game-helpers';
 
@@ -84,14 +85,15 @@ describe('the mortar itself (SPEC 18.13)', () => {
     expect(inMortarReach('red', { x: redMortar.x + 2.1, z: redMortar.z })).toBe(false);
     expect(inMortarReach('blue', redMortar)).toBe(false);
   });
-  it('takes 10 seconds to load after it fires', () => {
+  it('takes 3 seconds to load after it fires (James, play test)', () => {
     const fired = fireMortar(mortarsLoaded, 'red', { x: 60, z: 30 });
     expect(isLoaded(fired.loads, 'red')).toBe(false);
     expect(isLoaded(fired.loads, 'blue')).toBe(true);
-    expect(loadSecondsLeft(fired.loads, 'red')).toBe(10);
-    expect(loadSecondsLeft(loadMortars(fired.loads, 2.5), 'red')).toBe(8);
-    expect(isLoaded(loadMortars(fired.loads, 9.9), 'red')).toBe(false);
-    expect(isLoaded(loadMortars(fired.loads, 10), 'red')).toBe(true);
+    expect(mortar.loadSeconds).toBe(3);
+    expect(loadSecondsLeft(fired.loads, 'red')).toBe(3);
+    expect(loadSecondsLeft(loadMortars(fired.loads, 1.5), 'red')).toBe(2);
+    expect(isLoaded(loadMortars(fired.loads, 2.9), 'red')).toBe(false);
+    expect(isLoaded(loadMortars(fired.loads, 3), 'red')).toBe(true);
   });
   it('lands 3 seconds after it is fired, exactly on the spot picked', () => {
     const { shot } = fireMortar(mortarsLoaded, 'red', { x: 60, z: 30 });
@@ -125,9 +127,9 @@ describe('firing the mortar in the game (SPEC 18.13)', () => {
   });
   it('does not fire again while it loads, and fires once it has loaded', () => {
     const first = play(atMortar(), 1, fireAt(60, 30));
-    const early = play(first.state, 1, fireAt(60, 30));
+    const early = play(first.state, frame, fireAt(60, 30));
     expect(early.events.some((e) => e.kind === 'mortarFired')).toBe(false);
-    const waited = play(early.state, mortar.loadSeconds - 2);
+    const waited = play(early.state, mortar.loadSeconds - 1 - frame);
     const late = play(waited.state, frame, fireAt(60, 30));
     expect(late.events).toContainEqual({ kind: 'mortarFired', team: 'red' });
   });
@@ -283,5 +285,16 @@ describe('sending the mortar soldier into the fight (James, play test)', () => {
     let g = play(facingSoldier(), frame, ask).state;
     g = change(g, soldier, (f) => ({ ...f, status: { ...f.status, frozen: true } }));
     expect(play(g, frame).state.mortars.soldiersAway.red).toBe(false);
+  });
+});
+
+describe('the mortar map stands up tall, red at the bottom (James, play test)', () => {
+  it("has red's end at the bottom and blue's at the top", () => {
+    expect(fieldSpotOnMap(0.5, 1).x).toBe(0);
+    expect(fieldSpotOnMap(0.5, 0).x).toBe(120);
+  });
+  it('has north on the left and south on the right, as red sees it facing blue', () => {
+    expect(fieldSpotOnMap(0, 0.5)).toEqual({ x: 60, z: 0 });
+    expect(fieldSpotOnMap(1, 0.5)).toEqual({ x: 60, z: 70 });
   });
 });

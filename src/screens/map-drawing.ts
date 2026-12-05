@@ -1,6 +1,9 @@
 // Draws the field from above on a 2D canvas, for the mortar's map (SPEC 18.13, question
 // 25). It reads the same layout as the 3D field (src/field/layout.ts), so the two always
 // match. It uses no Three.js.
+//
+// The map stands up tall, with red's end at the bottom and blue's at the top (James, play
+// test). So up the map is east, the way red looks towards blue, and right is south.
 
 import { palette } from '../draw/palette';
 import {
@@ -30,8 +33,9 @@ export interface MapDots {
 }
 
 const scale = mortar.mapPixelsPerStep;
-export const mapWidthPixels = field.lengthSteps * scale;
-export const mapHeightPixels = field.widthSteps * scale;
+/** The map stands up tall: the field's width goes across, and its length goes up. */
+export const mapWidthPixels = field.widthSteps * scale;
+export const mapHeightPixels = field.lengthSteps * scale;
 
 const obstacleColours: Readonly<Record<ObstacleKind, string>> = {
   wall: palette.brick,
@@ -57,10 +61,18 @@ function circle(ctx: CanvasRenderingContext2D, at: Point, radiusSteps: number): 
   ctx.arc(at.x * scale, at.z * scale, radiusSteps * scale, 0, Math.PI * 2);
 }
 
+/**
+ * Turns the canvas so the rest of this file can draw in field steps (x east, z south)
+ * times the scale, and it comes out standing up: east goes up, south goes right.
+ */
+function standUp(ctx: CanvasRenderingContext2D): void {
+  ctx.setTransform(0, -1, 1, 0, 0, mapHeightPixels);
+}
+
 /** The field itself: grass, areas, river, bridge, towers, obstacles, flag circles, mortars. */
 function drawField(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = palette.grass;
-  ctx.fillRect(0, 0, mapWidthPixels, mapHeightPixels);
+  ctx.fillRect(0, 0, field.lengthSteps * scale, field.widthSteps * scale);
   ctx.globalAlpha = 0.25;
   fillRect(
     ctx,
@@ -85,7 +97,7 @@ function drawField(ctx: CanvasRenderingContext2D): void {
   ]) {
     ctx.beginPath();
     ctx.moveTo(x * scale, 0);
-    ctx.lineTo(x * scale, mapHeightPixels);
+    ctx.lineTo(x * scale, field.widthSteps * scale);
     ctx.stroke();
   }
   ctx.strokeStyle = palette.water;
@@ -116,6 +128,7 @@ function drawField(ctx: CanvasRenderingContext2D): void {
 
 /** Draws the whole map: the field, then the dots on top. */
 export function drawMap(ctx: CanvasRenderingContext2D, dots: MapDots): void {
+  standUp(ctx);
   drawField(ctx);
   const enemy = dots.team === 'red' ? 'blue' : 'red';
   for (const at of dots.enemies) {
@@ -135,11 +148,16 @@ export function drawMap(ctx: CanvasRenderingContext2D, dots: MapDots): void {
   }
 }
 
+/**
+ * The spot on the field at a place on the map, given as how far across (0 at the left, 1
+ * at the right) and how far down (0 at the top, 1 at the bottom).
+ */
+export function fieldSpotOnMap(across: number, down: number): Point {
+  return { x: (1 - down) * field.lengthSteps, z: across * field.widthSteps };
+}
+
 /** The spot on the field under a click on the map. */
 export function fieldSpotAt(map: HTMLCanvasElement, clientX: number, clientY: number): Point {
   const box = map.getBoundingClientRect();
-  return {
-    x: ((clientX - box.left) / box.width) * field.lengthSteps,
-    z: ((clientY - box.top) / box.height) * field.widthSteps,
-  };
+  return fieldSpotOnMap((clientX - box.left) / box.width, (clientY - box.top) / box.height);
 }

@@ -74,7 +74,7 @@ export const mortar = {
   sizeSteps: 1.2, // The square base plate, solid like an obstacle.
   heightSteps: 1, // How high the tube's mouth is.
   reachSteps: 2, // James: stand this close to use it (question 17).
-  loadSeconds: 10, // James
+  loadSeconds: 3, // James (play test, 5 December 2026; it was 10)
   flightSeconds: 3, // James (question 19)
   arcHeightSteps: 25, // How high the shot flies. A starting value.
   nearSteps: 6, // James: 0 to 6 steps,

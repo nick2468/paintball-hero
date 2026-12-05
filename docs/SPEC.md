@@ -765,7 +765,8 @@ builder asks James first and writes his answers here.
     everyone can see, and lands 3 seconds after it is fired. While it flies, a ring in
     the team colour, 6 steps across from the middle (the 30% splash), shows on the grass
     where it will land, so players can run.
-    **James: yes, the starting answer (5 December 2026).**
+    **James: yes, the starting answer (5 December 2026).** Changed in the play test the
+    same day: no ring on the grass ("no warning"). The shot in the air stays.
 24. Which AI player fires the mortar? Starting answer: the fifth soldier on each team
     is the mortar soldier. It stays at its mortar under both orders. When the mortar is
     loaded, it fires at the biggest group of enemies that its team can see: 3 or more
@@ -1133,7 +1134,10 @@ builder changes this section to match.
 - A character within 2 steps of their own team's mortar can use it (question 17). The
   player presses E (a new key in 12.1, and it can be changed in 12.2). On a touch
   screen, a Mortar button shows while the player is in reach.
-- The map opens over the 3D view (question 25). The player clicks or taps a spot on the
+- The map opens on the left side of the screen, standing up tall, with red's end at the
+  bottom and blue's at the top. The game still shows on the right, so the player can
+  watch the shot fly (James, play test, 5 December 2026; question 25 had it over the
+  middle of the view). The player clicks or taps a spot on the
   field, and the mortar fires at it. The map stays open after firing, and counts down
   the load, so the player can fire again when it has loaded (James, play test, 5
   December 2026). E again, or the Close button, shuts the map.
@@ -1141,7 +1145,8 @@ builder changes this section to match.
   is free to click the map. When the map shuts, the player clicks the view to lock the
   mouse again, as after pausing (12.1).
 - The mortar reaches anywhere on the field.
-- After it fires, it takes 10 seconds to load again. Only one character uses a mortar at
+- After it fires, it takes 3 seconds to load again (James, play test, 5 December 2026;
+  it was 10). Only one character uses a mortar at
   a time (question 18).
 - Nobody can use the mortar while frozen, carrying a flag or using a brush, the same as
   grenades (5.4).
@@ -1150,8 +1155,9 @@ builder changes this section to match.
 
 - The shot flies in a high arc that everyone can see, and lands 3 seconds after it is
   fired, exactly on the spot that was picked (question 19).
-- While it flies, a ring in the team colour shows on the grass where it will land, 6
-  steps from the middle.
+- No ring shows on the grass where it will land (James, play test, 5 December 2026: "no
+  warning"). The "Red mortar!" or "Blue mortar!" message, the shot in the air and the
+  thump stay.
 - It lands with a splash of paint twice the size of a grenade's. Enemies 0 to 6 steps
   away lose 30% health. Enemies over 6 and up to 10 steps away lose 15%. Enemies more
   than 10 steps away are not hurt.
@@ -1204,7 +1210,7 @@ builder changes this section to match.
 | --- | --- | --- |
 | Mortar: from the flag pole | 4 steps back, 6 steps to the south | Starting value |
 | Mortar: reach to use it | 2 steps | Starting value (question 17) |
-| Mortar: load time | 10 seconds | James |
+| Mortar: load time | 3 seconds | James (play test; it was 10) |
 | Mortar: flight time | 3 seconds | Starting value (question 19) |
 | Mortar: health loss, 0 to 6 steps, and over 6 to 10 steps | 30% and 15% | James |
 | Mortar: AI group | 3 enemies within 6 steps of one another | Starting value (question 24) |

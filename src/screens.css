@@ -124,15 +124,33 @@
   color: var(--hud-red);
 }
 
-/* The mortar's map (SPEC 18.13): the field from above, as big as fits. The game goes on
-   behind it, so it hides little of the view. */
+/* The mortar's map (SPEC 18.13): the field from above, standing up tall on the left side
+   of the screen, with red at the bottom. The game goes on to its right, so the player can
+   watch the shot fly (James, play test). */
 .overlay.mortar-map {
+  right: auto;
+  padding: 8px;
   background: transparent;
 }
 
+.mortar-map .panel {
+  min-width: 0;
+  max-height: 100%;
+  padding: 10px 12px;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+.mortar-map .panel h2,
+.mortar-map .panel p {
+  margin: 0;
+}
+
 .mortar-map canvas {
-  width: min(86vw, 720px);
-  aspect-ratio: 120 / 70;
+  height: min(calc(100vh - 150px), 720px);
+  max-width: 42vw;
+  aspect-ratio: 70 / 120;
+  object-fit: contain;
   border-radius: 8px;
   cursor: crosshair;
   touch-action: none;

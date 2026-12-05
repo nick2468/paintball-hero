@@ -57,8 +57,9 @@ test('a click on the mortar map fires a shot that lands there 3 seconds later', 
   if (!box) throw new Error('No map');
   const firedAt = await gameTime(page);
   await page.mouse.click(
-    box.x + (target.x / 120) * box.width,
-    box.y + (target.z / 70) * box.height,
+    // The map stands up tall, with red at the bottom: east is up, south is right.
+    box.x + (target.z / 70) * box.width,
+    box.y + (1 - target.x / 120) * box.height,
   );
   // The map stays open, and counts down the load (James, play test).
   await expect(page.locator('#mortar-load')).toHaveText(/^Loading: \d+s$/);

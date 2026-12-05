@@ -1,6 +1,6 @@
 // The paint mortar (James, SPEC 18.13). Each team has one behind its flag. A character
 // in reach picks a spot on the map, and a big paint ball flies up in a high arc and lands
-// there 3 seconds later. Then the mortar takes 10 seconds to load again. The splash uses
+// there 3 seconds later. Then the mortar takes 3 seconds to load again. The splash uses
 // the grenade's burst code (src/combat/grenades.ts). It holds no 3D drawing, so tests can
 // check it.
 

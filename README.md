@@ -50,20 +50,21 @@ back to the mortar after he is frozen.
 ### The paint mortar
 
 Each team has a paint mortar, 4 steps behind its flag pole and 6 steps to the south.
-Stand beside your mortar and press E (or tap the Mortar button on an iPad). A map of the
-field opens. It shows your team, and the enemies your team can see now. Click or tap a
-spot, and the mortar fires there:
+Stand beside your mortar and press E (or tap the Mortar button on an iPad). A tall map of
+the field opens on the left of the screen, with your end at the bottom. It shows your
+team, and the enemies your team can see now. Click or tap a spot, and the mortar fires
+there. The game still shows on the right, so you can watch the shot fly:
 
-- A big paint ball flies up in a high arc, and lands 3 seconds later on that spot. While
-  it flies, a ring on the grass shows where it will land, so players can run.
+- A big paint ball flies up in a high arc, and lands 3 seconds later on that spot. There
+  is no ring on the grass, so watch the sky.
 - Enemies up to 6 steps away lose 30% health, and enemies up to 10 steps away lose 15%.
   It never hurts your own team.
-- Then the mortar takes 10 seconds to load again. Your whole team waits. The map stays
+- Then the mortar takes 3 seconds to load again. Your whole team waits. The map stays
   open and counts down, so you can fire again when it has loaded.
 
 Press E again, or Close, to shut the map. You cannot use the mortar while
 you are frozen, carrying a flag or using a brush. Blue's mortar soldier fires at groups
-of 3 or more red players, so watch for the blue ring!
+of 3 or more red players, so watch for the blue paint ball in the sky!
 
 ### Best score
 
