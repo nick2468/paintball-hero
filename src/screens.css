@@ -154,3 +154,51 @@
   cursor: crosshair;
   touch-action: none;
 }
+
+/* The game options (SPEC 18.14): one row for each role, with buttons big enough to tap on
+   the iPad (SPEC 17.2). A button that would break a limit is greyed out. */
+.panel.options {
+  gap: 8px;
+  max-height: 96vh;
+  overflow-y: auto;
+}
+
+.panel.options p {
+  margin: 0;
+}
+
+.option-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.option-row {
+  display: grid;
+  grid-template-columns: 1fr 48px 9ch 48px;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+}
+
+.option-row output {
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.option-row .option-role {
+  font-size: 1rem;
+}
+
+.option-row button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.3rem;
+}
+
+.panel button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: #ffffff;
+}

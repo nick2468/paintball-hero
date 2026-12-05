@@ -64,6 +64,7 @@
         <button type="button" data-touch="useMortar" hidden>Mortar</button>
         <button type="button" data-touch="throwGrenade">Grenade</button>
         <button type="button" data-touch="useBrush">Brush</button>
+        <button type="button" data-touch="switchOrder" hidden>Order</button>
         <button type="button" data-touch="crouch">Crouch</button>
         <button type="button" data-touch="jump">Jump</button>
         <button type="button" data-touch="askGiver">Ask</button>
@@ -85,8 +86,28 @@
         <h1>Paintball Hero</h1>
         <p id="start-touch-hint" hidden>Tap Play to start</p>
         <button id="start-play" type="button">Play</button>
+        <button id="start-options" type="button">Game options</button>
         <button id="start-controls" type="button">Controls</button>
         <label class="switch"><input id="start-sound" type="checkbox" checked /> Sound on</label>
+      </div>
+    </div>
+    <!-- The game options (SPEC 18.14). src/screens/game-options.ts fills in the rows. -->
+    <div id="options" class="overlay start" hidden>
+      <div class="panel options">
+        <h2>Game options</h2>
+        <p>Both teams have the same players.</p>
+        <div id="options-rows" class="option-rows"></div>
+        <p id="options-total"></p>
+        <div class="option-row">
+          <span>Your role</span>
+          <button id="options-role-before" type="button" aria-label="Role before">&lt;</button>
+          <output id="options-role" class="option-role"></output>
+          <button id="options-role-after" type="button" aria-label="Role after">&gt;</button>
+        </div>
+        <label class="switch"
+          ><input id="options-remember" type="checkbox" /> Remember these options</label
+        >
+        <button id="options-back" type="button">Back</button>
       </div>
     </div>
     <div id="controls" class="overlay" hidden>

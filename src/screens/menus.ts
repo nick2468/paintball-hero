@@ -13,10 +13,12 @@ export interface StartScreen extends Overlay {
 
 export function makeStartScreen(on: {
   play: () => void;
+  options: () => void;
   controls: () => void;
   sound: (on: boolean) => void;
 }): StartScreen {
   onClick('start-play', on.play);
+  onClick('start-options', on.options);
   onClick('start-controls', on.controls);
   const sound = byId<HTMLInputElement>('start-sound');
   sound.addEventListener('change', () => on.sound(sound.checked));
