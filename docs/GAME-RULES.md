@@ -518,6 +518,8 @@ Add anything here that the questions did not ask about.
 >   sky, hear the thump, and see the "Blue mortar!" message. (James, 5 December 2026)
 > - The map is on the left side of the screen, standing up tall, with red at the
 >   bottom. I watch the mortar shooting on the right. (James, 5 December 2026)
+> - The mortar does more damage: 0 to 6 steps away you lose 100% health, and over 6
+>   to 10 steps away you lose 50%. (James, 5 December 2026)
 > - The shot lands with a big paint splash, twice the size of a grenade's:
 >   - 0 to 6 steps away: you lose 30% health.
 >   - Over 6 to 10 steps away: you lose 15% health.

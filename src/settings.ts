@@ -78,9 +78,9 @@ export const mortar = {
   flightSeconds: 3, // James (question 19)
   arcHeightSteps: 25, // How high the shot flies. A starting value.
   nearSteps: 6, // James: 0 to 6 steps,
-  nearLoss: 30, // lose 30%.
+  nearLoss: 100, // lose 100%, so a close hit freezes (James, play test; it was 30).
   farSteps: 10, // James: over 6 to 10 steps,
-  farLoss: 15, // lose 15%.
+  farLoss: 50, // lose 50% (James, play test; it was 15).
   /** The fifth soldier on each team is the mortar soldier (James, question 24). */
   aiSoldierNumber: 5,
   /** The AI fires at a group of this many enemies, this close together (question 24). */

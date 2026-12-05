@@ -55,13 +55,13 @@ const fireAt = (x: number, z: number): PlayerInput => ({ ...idle, fireMortarAt: 
 
 describe('the mortar splash (SPEC 18.13)', () => {
   const shot = { at: { x: 60, y: 0, z: 30 }, team: 'red' as const, weapon: 'mortar' as const };
-  it('takes 30% from enemies up to 6 steps away', () => {
-    expect(burstDamage(shot, 'blue', { x: 60, z: 30 })).toBe(30);
-    expect(burstDamage(shot, 'blue', { x: 66, z: 30 })).toBe(30);
+  it('takes 100% from enemies up to 6 steps away (James, play test)', () => {
+    expect(burstDamage(shot, 'blue', { x: 60, z: 30 })).toBe(100);
+    expect(burstDamage(shot, 'blue', { x: 66, z: 30 })).toBe(100);
   });
-  it('takes 15% from enemies over 6 and up to 10 steps away', () => {
-    expect(burstDamage(shot, 'blue', { x: 66.1, z: 30 })).toBe(15);
-    expect(burstDamage(shot, 'blue', { x: 70, z: 30 })).toBe(15);
+  it('takes 50% from enemies over 6 and up to 10 steps away (James, play test)', () => {
+    expect(burstDamage(shot, 'blue', { x: 66.1, z: 30 })).toBe(50);
+    expect(burstDamage(shot, 'blue', { x: 70, z: 30 })).toBe(50);
   });
   it('does not hurt enemies more than 10 steps away', () => {
     expect(burstDamage(shot, 'blue', { x: 70.1, z: 30 })).toBe(0);
@@ -110,7 +110,7 @@ describe('the mortar itself (SPEC 18.13)', () => {
 });
 
 describe('firing the mortar in the game (SPEC 18.13)', () => {
-  it('fires at the spot picked, and the shot hurts enemies there 3 seconds later', () => {
+  it('fires at the spot picked, and the shot freezes or hurts enemies 3 seconds later', () => {
     let g = atMortar();
     g = place(g, 'blue-soldier-1', 60, 30);
     g = place(g, 'blue-soldier-2', 68, 30);
@@ -122,8 +122,9 @@ describe('firing the mortar in the game (SPEC 18.13)', () => {
       team: 'red',
       weapon: 'mortar',
     });
-    expect(fighter(r.state, 'blue-soldier-1').status.health).toBe(health.full - 30);
-    expect(fighter(r.state, 'blue-soldier-2').status.health).toBe(health.full - 15);
+    expect(fighter(r.state, 'blue-soldier-1').status.frozen).toBe(true);
+    expect(fighter(r.state, 'blue-soldier-2').status.health).toBe(health.full - 50);
+    expect(fighter(r.state, 'blue-soldier-2').status.frozen).toBe(false);
   });
   it('does not fire again while it loads, and fires once it has loaded', () => {
     const first = play(atMortar(), 1, fireAt(60, 30));

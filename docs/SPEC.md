@@ -1159,8 +1159,9 @@ builder changes this section to match.
   warning"). The "Red mortar!" or "Blue mortar!" message, the shot in the air and the
   thump stay.
 - It lands with a splash of paint twice the size of a grenade's. Enemies 0 to 6 steps
-  away lose 30% health. Enemies over 6 and up to 10 steps away lose 15%. Enemies more
-  than 10 steps away are not hurt.
+  away lose 100% health, so they freeze. Enemies over 6 and up to 10 steps away lose
+  50%. Enemies more than 10 steps away are not hurt. (James, play test, 5 December
+  2026; it was 30% and 15%.)
 - It never hurts teammates and never costs points (question 16). Freezes from it move
   points as usual (8).
 - Use the grenade's burst code for the splash, with the mortar's ring sizes and health
@@ -1212,7 +1213,7 @@ builder changes this section to match.
 | Mortar: reach to use it | 2 steps | Starting value (question 17) |
 | Mortar: load time | 3 seconds | James (play test; it was 10) |
 | Mortar: flight time | 3 seconds | Starting value (question 19) |
-| Mortar: health loss, 0 to 6 steps, and over 6 to 10 steps | 30% and 15% | James |
+| Mortar: health loss, 0 to 6 steps, and over 6 to 10 steps | 100% and 50% | James (play test; it was 30% and 15%) |
 | Mortar: AI group | 3 enemies within 6 steps of one another | Starting value (question 24) |
 | Mortar key | E | Starting value (question 17) |
 

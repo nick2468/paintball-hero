@@ -57,7 +57,8 @@ there. The game still shows on the right, so you can watch the shot fly:
 
 - A big paint ball flies up in a high arc, and lands 3 seconds later on that spot. There
   is no ring on the grass, so watch the sky.
-- Enemies up to 6 steps away lose 30% health, and enemies up to 10 steps away lose 15%.
+- Enemies up to 6 steps away lose 100% health and freeze. Enemies up to 10 steps away
+  lose 50%.
   It never hurts your own team.
 - Then the mortar takes 3 seconds to load again. Your whole team waits. The map stays
   open and counts down, so you can fire again when it has loaded.
