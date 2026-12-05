@@ -15,6 +15,7 @@ import { playerId } from '../../src/characters/roster';
 import { bases } from '../../src/field/layout';
 import { brush, game, givers, grenade, health, load } from '../../src/settings';
 import { hitsToFreeze } from '../../src/combat/health';
+import { change, place } from './game-helpers';
 
 const east = -Math.PI / 2;
 const idle: PlayerInput = { ...standStill, yaw: east, pitch: 0 };
@@ -25,14 +26,6 @@ function update(state: GameState, input: PlayerInput, seconds: number, random = 
   return realUpdate(state, input, seconds, random, { aiPlayers: false });
 }
 const frame = 1 / 60;
-
-/** Puts a character somewhere, standing on the ground. */
-function place(state: GameState, id: string, x: number, z: number): GameState {
-  const fighters = state.fighters.map((f) =>
-    f.info.id === id ? { ...f, mover: { ...f.mover, position: { x, z }, feetY: 0 } } : f,
-  );
-  return { ...state, fighters };
-}
 
 /** Taps the shoot button once, then waits for the paintball to land. */
 function shootOnce(state: GameState) {
@@ -229,8 +222,8 @@ function play(state: GameState, input: Partial<PlayerInput>, seconds: number) {
 }
 
 /** Changes the player. */
-function withPlayer(state: GameState, change: (f: Fighter) => Fighter): GameState {
-  return { ...state, fighters: state.fighters.map((f) => (f.info.isPlayer ? change(f) : f)) };
+function withPlayer(state: GameState, how: (f: Fighter) => Fighter): GameState {
+  return change(state, playerId, how);
 }
 
 describe('the game and items', () => {

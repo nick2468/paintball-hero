@@ -1,15 +1,33 @@
 // The steps of one game update that are not about moving: points, asking for items,
-// grenade bursts and medics healing. src/game.ts runs them in order each frame. It holds no
-// 3D drawing, so tests can check it.
+// firing the mortars, grenade and mortar bursts, and medics healing. src/game.ts runs them
+// in order each frame. It holds no 3D drawing, so tests can check it.
 
+import { isMortarSoldier } from './characters/roster';
 import { pushApart } from './collision';
 import { type Grenade, moveGrenades } from './combat/grenades';
+import {
+  fireMortar,
+  inMortarReach,
+  isLoaded,
+  loadMortars,
+  type MortarLoads,
+  type MortarShot,
+  type MortarSoldiersAway,
+  moveMortarShots,
+} from './combat/mortar';
 import type { GameEvent } from './events';
-import { applyBurst, type Fighter, healedByMedic, runnerOf } from './fighters';
-import type { FlagRunner } from './flags';
+import { applyBurst, type Fighter, healedByMedic, type PlayerInput, runnerOf } from './fighters';
+import { carriedFlag, type Flags, type FlagRunner } from './flags';
 import type { TeamName } from './field/layout';
 import { askGiver, giftKey, medicsHeal } from './items';
-import { addWon, losePointsFor, otherTeam, type PointsReason, type Score } from './points';
+import {
+  addWon,
+  losePointsFor,
+  otherTeam,
+  pointsFor,
+  type PointsReason,
+  type Score,
+} from './points';
 
 /** The points of a game: each team's points now, and the points each team has won. */
 export interface Tally {
@@ -26,7 +44,8 @@ export function scored(tally: Tally, events: readonly GameEvent[]): Tally {
   const lose = (loser: TeamName, reason: PointsReason) => {
     const r = losePointsFor(score, loser, reason);
     score = r.score;
-    won = addWon(won, otherTeam(loser), r.moved);
+    // Points won count in full, even when the zero limit cut what moved (James, 18.11).
+    won = addWon(won, otherTeam(loser), pointsFor[reason]);
   };
   for (const e of events) {
     if (e.kind === 'froze') lose(e.team, 'freeze');
@@ -68,20 +87,97 @@ export function asks(
   };
 }
 
-/** Grenades fly, land and burst. Bursts hurt enemies nearby (SPEC 5.4). */
-export function grenadesBurst(
+/** The mortars, and their shots in the air (SPEC 18.13). */
+export interface Mortars {
+  readonly loads: MortarLoads;
+  readonly shots: readonly MortarShot[];
+  readonly soldiersAway: MortarSoldiersAway;
+}
+
+/**
+ * The player aims at their team's mortar soldier and asks (Space twice): he leaves the
+ * mortar to join the fight (James, play test). Gives null if the aimed character is not a
+ * mortar soldier who is at his mortar, so the ask goes to givers as usual (SPEC 10).
+ */
+export function sendMortarSoldier(
+  mortars: Mortars,
+  aimed: Fighter | null,
+  events: GameEvent[],
+): Mortars | null {
+  if (!aimed || !isMortarSoldier(aimed.info) || aimed.status.frozen) return null;
+  const { team } = aimed.info;
+  if (mortars.soldiersAway[team]) return null;
+  events.push({ kind: 'mortarSoldierSent', team });
+  return { ...mortars, soldiersAway: { ...mortars.soldiersAway, [team]: true } };
+}
+
+/** A mortar soldier who was sent away goes back to the mortar once frozen (James). */
+function backToMortars(away: MortarSoldiersAway, fighters: readonly Fighter[]) {
+  const frozen = (team: TeamName) =>
+    fighters.some((f) => f.info.team === team && isMortarSoldier(f.info) && f.status.frozen);
+  return { red: away.red && !frozen('red'), blue: away.blue && !frozen('blue') };
+}
+
+/**
+ * True if a character can use their team's mortar now (SPEC 18.13): in reach, and not
+ * frozen, carrying a flag or using a brush (the same as grenades, 5.4). It may still be
+ * loading.
+ */
+export function canUseMortar(f: Fighter, flags: Flags): boolean {
+  const busy = f.status.frozen || carriedFlag(flags, f.info.id) !== null || f.brushing !== null;
+  return !busy && inMortarReach(f.info.team, f.mover.position);
+}
+
+/**
+ * The mortars load, and characters who picked a spot on the map fire their team's mortar
+ * (SPEC 18.13), if they can use it and it has loaded. One shot loads the mortar again, so
+ * the rest of the team waits (question 18).
+ */
+export function mortarsFire(
+  before: Mortars,
+  fighters: readonly Fighter[],
+  inputs: ReadonlyMap<string, PlayerInput>,
+  flags: Flags,
+  seconds: number,
+  events: GameEvent[],
+): Mortars {
+  let loads = loadMortars(before.loads, seconds);
+  const shots = [...before.shots];
+  for (const f of fighters) {
+    const spot = inputs.get(f.info.id)?.fireMortarAt;
+    const { team } = f.info;
+    if (!spot || !canUseMortar(f, flags) || !isLoaded(loads, team)) continue;
+    const fired = fireMortar(loads, team, spot);
+    loads = fired.loads;
+    shots.push(fired.shot);
+    events.push({ kind: 'mortarFired', team });
+  }
+  return { loads, shots, soldiersAway: backToMortars(before.soldiersAway, fighters) };
+}
+
+/**
+ * Grenades and mortar shots fly, land and burst. Bursts hurt enemies nearby, with the
+ * weapon's rings (SPEC 5.4 and 18.13).
+ */
+export function paintBursts(
   grenades: readonly Grenade[],
+  mortars: Mortars,
   fighters: readonly Fighter[],
   seconds: number,
   events: GameEvent[],
-): { grenades: Grenade[]; fighters: readonly Fighter[] } {
-  const { live, bursts } = moveGrenades(grenades, seconds);
+): { grenades: Grenade[]; mortars: Mortars; fighters: readonly Fighter[] } {
+  const thrown = moveGrenades(grenades, seconds);
+  const fired = moveMortarShots(mortars.shots, seconds);
   let after = fighters;
-  for (const burst of bursts) {
-    events.push({ kind: 'burst', at: burst.at, team: burst.team });
+  for (const burst of [...thrown.bursts, ...fired.bursts]) {
+    events.push({ kind: 'burst', ...burst });
     after = after.map((f) => applyBurst(f, burst, events));
   }
-  return { grenades: live, fighters: after };
+  return {
+    grenades: thrown.live,
+    mortars: { ...mortars, shots: fired.flying },
+    fighters: after,
+  };
 }
 
 /** Medics heal frozen teammates near them (SPEC 6). */

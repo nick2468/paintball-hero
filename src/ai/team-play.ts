@@ -2,6 +2,7 @@
 // player's brain. It holds no 3D drawing, so tests can check it.
 
 import type { Fighter } from '../fighters';
+import type { Mortars } from '../game-steps';
 import type { TeamName } from '../field/layout';
 import type { Flags } from '../flags';
 import type { Score } from '../points';
@@ -40,6 +41,8 @@ export interface AiView {
   readonly time: number;
   /** Seconds each character has stood in the enemy flag circle, in a row (SPEC 9.1). */
   readonly pickUpSeconds: Readonly<Record<string, number>>;
+  /** The mortars: how long until loaded, and whose soldier was sent away (SPEC 18.13). */
+  readonly mortars: Mortars;
 }
 
 /** The squad leaders give orders, then every AI player decides what to do. */
@@ -64,6 +67,7 @@ export function aiTurn(
       time: view.time,
       gathering: !waves[f.info.team].going,
       pickUpSeconds: view.pickUpSeconds,
+      mortars: view.mortars,
     };
     const decision = think(f, state.minds[f.info.id] ?? freshMind, world, seconds);
     decisions.set(f.info.id, decision);

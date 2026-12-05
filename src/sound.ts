@@ -4,6 +4,9 @@
 //
 // Phase 5 added the splat, shot and click sounds, phase 7 the cheer, and phase 8 the
 // burst. Phase 10 added the victory music and turning all sound on and off (the M key).
+// Phase 16 added the mortar's thump.
+
+import type { BurstWeapon } from './combat/grenades';
 
 /** Sounds further away than this many steps are hardly heard. */
 const hearingSteps = 8;
@@ -150,11 +153,21 @@ export function playCheer(): void {
 }
 
 /** A paint grenade bursts: a big, low splat. */
-export function playBurst(loudness: number): void {
+export function playBurst(loudness: number, weapon: BurstWeapon = 'grenade'): void {
   const r = ready(loudness);
   if (!r) return;
-  noiseBurst(r.ctx, r.buffer, 'lowpass', 600, 0.9 * loudness, 0.45);
-  tone(r.ctx, 'sine', 140, 40, 0.6 * loudness, 0.35);
+  // A mortar shot lands with the same sound, louder and a little longer (SPEC 18.13).
+  const big = weapon === 'mortar' ? 1.6 : 1;
+  noiseBurst(r.ctx, r.buffer, 'lowpass', 600, 0.9 * loudness * big, 0.45 * big);
+  tone(r.ctx, 'sine', 140, 40, 0.6 * loudness * big, 0.35 * big);
+}
+
+/** A mortar fires: a deep thump (SPEC 18.13). */
+export function playMortarThump(loudness: number): void {
+  const r = ready(loudness);
+  if (!r) return;
+  noiseBurst(r.ctx, r.buffer, 'lowpass', 250, 0.8 * loudness, 0.25);
+  tone(r.ctx, 'sine', 90, 30, 0.9 * loudness, 0.4);
 }
 
 // --- Victory music (SPEC 10.5): James asked for a happy, bouncy tune that loops. ---

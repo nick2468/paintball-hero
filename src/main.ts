@@ -10,6 +10,7 @@ import { showFrozenLook } from './characters/frost';
 import { addCharacters, showCharacters } from './characters/show';
 import { buildViewmodel } from './characters/viewmodel';
 import { GrenadeView } from './combat/grenade-view';
+import { MortarView } from './combat/mortar-view';
 import { FlyingPaint, Splashes } from './combat/paint-view';
 import type { Point3 } from './combat/rays';
 import { startFrameCounter } from './fps';
@@ -39,13 +40,16 @@ import { placeCamera } from './camera';
 import { teamColours } from './settings';
 import { showEvents } from './show-events';
 import { isSoundOn, setSoundOn, startSound, startVictoryMusic, stopVictoryMusic } from './sound';
-import { addTestHooks } from './test-hooks';
+import { addTestHooks, showTestData } from './test-hooks';
 import { createView } from './view';
 import { wantsTouch } from './touch/choose';
 import { startTouchScreen } from './touch/touch-controls';
 import { keepOfflineCopy } from './offline/register';
 import { browserStore } from './storage';
 import { recordGame } from './best-score';
+import { readPlayerInput } from './player-input';
+import { makeMortarMap } from './screens/mortar-map';
+import { canUseMortar } from './game-steps';
 
 const container = byId('view');
 const hint = byId('hint');
@@ -77,6 +81,7 @@ const flyingPaint = new FlyingPaint(view.scene);
 const splashes = new Splashes(view.scene);
 const flagView = new FlagView(view.scene);
 const grenadeView = new GrenadeView(view.scene);
+const mortarView = new MortarView(view.scene);
 
 type Mode = 'start' | 'playing' | 'paused' | 'ended';
 let mode: Mode = 'start';
@@ -93,11 +98,20 @@ function distanceToPlayer(at: Point3): number {
 }
 
 const frozenScreen = makeFrozenScreen(() => handle(respawn(game, you.id)));
+// The mouse is set free to click the map. Click the view to lock it again, as after a pause.
+const mortarMap = makeMortarMap({
+  opened: () => {
+    controls.unlock();
+    controls.clear();
+  },
+  message: hud.message,
+});
 
 function handle(result: { state: GameState; events: GameEvent[] }): void {
   game = result.state;
   showEvents(result.events, {
     playerId: you.id,
+    playerTeam: you.team,
     hud,
     splashes,
     distanceToPlayer,
@@ -203,7 +217,8 @@ const controlsScreen = makeControlsScreen({
 
 // Esc lets go of the mouse. While playing, that pauses the game (SPEC 12.1).
 document.addEventListener('pointerlockchange', () => {
-  if (!controls.locked() && mode === 'playing' && !fighter(game, you.id).status.frozen) pause();
+  const busy = fighter(game, you.id).status.frozen || mortarMap.isOpen();
+  if (!controls.locked() && mode === 'playing' && !busy) pause();
 });
 
 /** The browser tests can switch the AI players off, to test the player's own actions. */
@@ -232,32 +247,13 @@ view.start((seconds) => {
   }
 
   if (mode === 'playing') {
-    const { look } = controls;
-    handle(
-      update(
-        game,
-        {
-          forward: controls.held('moveForward'),
-          back: controls.held('moveBack'),
-          left: controls.held('moveLeft'),
-          right: controls.held('moveRight'),
-          jump: controls.held('jump'),
-          shoot: controls.held('shoot'),
-          throwGrenade: controls.takePress('throwGrenade'),
-          useBrush: controls.takePress('useBrush'),
-          ask: controls.takeDoublePress('askGiver'),
-          crouch: controls.takePress('crouch'),
-          yaw: look.yaw,
-          pitch: look.pitch,
-        },
-        seconds,
-        Math.random,
-        { aiPlayers },
-      ),
-    );
+    if (controls.takePress('useMortar')) mortarMap.toggle(game, you.id);
+    const input = readPlayerInput(controls, mortarMap.frame(game, you.id));
+    handle(update(game, input, seconds, Math.random, { aiPlayers }));
     if (game.winner) endGame(game.winner);
   } else {
     controls.clear(); // Keys pressed on a screen do nothing in the game later.
+    mortarMap.close();
   }
   if (mode === 'ended') endedSeconds += seconds;
 
@@ -265,6 +261,7 @@ view.start((seconds) => {
   showCharacters(game.fighters, models, dancing ? { team: you.team, seconds: endedSeconds } : null);
   flyingPaint.show(game.paintballs);
   grenadeView.show(game.grenades, game.time);
+  mortarView.show(game.mortars.shots);
   flagView.show(game.flags, (id) => {
     const holder = game.fighters.find((f) => f.info.id === id);
     return (
@@ -289,13 +286,14 @@ view.start((seconds) => {
     progress: progressRing(game, me),
     carrying: carriedFlag(game.flags, you.id),
   });
-  touchControls?.show(mode === 'playing');
-  hint.hidden = mode !== 'playing' || controls.locked() || me.status.frozen || touchScreen;
+  touchControls?.show(mode === 'playing' && !mortarMap.isOpen());
+  touchControls?.showMortar(canUseMortar(me, game.flags));
+  hint.hidden =
+    mode !== 'playing' ||
+    controls.locked() ||
+    me.status.frozen ||
+    touchScreen ||
+    mortarMap.isOpen();
   hudElement.hidden = mode === 'start' || mode === 'ended';
-  // Browser tests read these.
-  container.dataset.mode = mode;
-  container.dataset.playerX = me.mover.position.x.toFixed(2);
-  container.dataset.playerZ = me.mover.position.z.toFixed(2);
-  container.dataset.playerHealth = String(me.status.health);
-  container.dataset.playerPaintballs = String(me.load.paintballs);
+  showTestData(container, mode, me);
 });

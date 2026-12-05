@@ -742,34 +742,42 @@ builder asks James first and writes his answers here.
     red's points won. Starting answer: count the full points every time. A freeze
     always adds 10 to red's points won, a capture 15, and enemy teammate paint and
     enemy respawns 5 each. The points on the scoreboard still move as before (8).
+    **James: yes, the starting answer (5 December 2026).**
 
 **For James, about the mortar (phase 16, see 18.13):** James added a paint mortar to
 `docs/GAME-RULES.md` (section 13) in phase 13. Each question has a starting answer. The
 builder asks James first and writes his answers here.
 16. Does a mortar splash hurt your own team? (A grenade does not.) Starting answer: no,
     the same as a grenade. It never hurts teammates and never costs points.
+    **James: yes, the starting answer (5 December 2026).**
 17. Which key or button opens the mortar's map, and how close must you stand? Starting
     answer: stand within 2 steps of your team's mortar and press E. On a touch screen, a
     Mortar button shows while you stand there. Press E again, or Close, to shut the map
     without firing.
+    **James: yes, the starting answer (5 December 2026).**
 18. Can both teams' mortars be used by 2 players at once, or 1 at a time per mortar?
     Starting answer: each team has its own mortar, so both can fire at the same time.
     One character uses a mortar at a time. The 10-second load belongs to the mortar, so
     after anyone fires it, the whole team waits.
+    **James: yes, the starting answer (5 December 2026).**
 19. Does a shot fly through the air where everyone can see it, and how long does it
     take to land? Starting answer: yes. A big paint ball flies up in a high arc that
     everyone can see, and lands 3 seconds after it is fired. While it flies, a ring in
     the team colour, 6 steps across from the middle (the 30% splash), shows on the grass
     where it will land, so players can run.
+    **James: yes, the starting answer (5 December 2026).** Changed in the play test the
+    same day: no ring on the grass ("no warning"). The shot in the air stays.
 24. Which AI player fires the mortar? Starting answer: the fifth soldier on each team
     is the mortar soldier. It stays at its mortar under both orders. When the mortar is
     loaded, it fires at the biggest group of enemies that its team can see: 3 or more
     enemies within 6 steps of one another. When there is no group, it guards its flag
     area from beside the mortar.
+    **James: yes, the starting answer (5 December 2026).**
 25. What does the mortar's map show? Starting answer: the field from above (the river,
     the bridge, the towers, the obstacles and both flag circles), your own team as dots,
     and only the enemies that you or a teammate can see now. The AI mortar soldier
     knows the same enemies, so both sides play fair.
+    **James: yes, the starting answer (5 December 2026).**
 
 **For James, before phase 17 (see 18.14):** Dad asked for game options on the start
 screen, and asked James to choose the starting numbers. Each question has a starting
@@ -785,6 +793,12 @@ answer. The builder asks James first and writes his answers here.
     at least 1 rifleman. (The weapons box in phase 19 lets the player change guns.)
 29. When the game first opens, is "Remember these options" ticked? Starting answer:
     no. Then trying a different team does not stick, unless you tick it.
+33. The mortar is very strong after the phase 16 play test (a 3-second load, and 100%
+    within 6 steps). In the phase 16 review, 2 minutes of AI play froze red characters
+    about 68 times (about 22 before the mortar) and blue about 35 (about 21). Blue's
+    mortar fired about twice as often as red's, and blue made 2 captures to red's 0 in
+    all 3 runs. Do you want to soften it? Starting answer: keep it as it is. You can
+    change the load time in the settings panel (18.15) after phase 18.
 
 **For James, before phase 20 (see 18.16):** Dad asked for an action replay, seen from
 above. Each question has a starting answer. The builder asks James first and writes
@@ -810,6 +824,11 @@ his answers here.
    moves to phase 19, because it builds on the new roles.
 9. The action replay (18.16) is phase 20, after the weapons box. The replay length is a
    setting in the settings panel (18.15).
+10. Phase 16 merged before the iPad game and the iPad speed check, because the iPad was
+    away. James does both at the start of phase 17, on the live site (5 December 2026).
+11. James's mounted machine gun (his rules, section 13) is phase 21, after the replay.
+    Its spot needs a change when it is planned: 6 steps in front of the flag pole is 1
+    step from the ammo box (5 December 2026).
 
 **For Dad, before phase 14:**
 5. Where is the best score saved? Starting answer: in the browser's local storage, the
@@ -921,7 +940,7 @@ is still the web game, in Safari. It is not the app version in section 16.
 James changed his rules after he played version 1. The changes are in
 `docs/GAME-RULES.md`: each old answer has a "Change after version 1" note under it, and
 section 13 there lists them all. This section turns them into exact numbers. The
-questions are in section 15 (questions 8 to 32 for James, 5 to 9 for Dad).
+questions are in section 15 (questions 8 to 33 for James, 5 to 11 for Dad).
 
 Four older lines in `docs/GAME-RULES.md` still describe version 1 and have no note:
 question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
@@ -1078,6 +1097,9 @@ These go in `src/settings.ts`. They replace the matching rows in section 14.
 - Starting answer (question 21): the best score counts every point red wins during the
   game: from freezes, captures, enemy paint on their own teammates, and enemy respawns.
   Points red loses are not taken away.
+- Each counts in full (James, question 23, phase 16): a freeze always adds 10, a capture
+  15, and enemy teammate paint and enemy respawns 5 each, even when the enemy has fewer
+  points left. The points on the scoreboard still move as in 8.
 - The end screen shows "Points won this game: 150" above "Best score: 180". The rest of
   18.8 stays: only games that reach the end screen count, and the first game ever does
   not say "New best score!".
@@ -1123,14 +1145,19 @@ builder changes this section to match.
 - A character within 2 steps of their own team's mortar can use it (question 17). The
   player presses E (a new key in 12.1, and it can be changed in 12.2). On a touch
   screen, a Mortar button shows while the player is in reach.
-- The map opens over the 3D view (question 25). The player clicks or taps a spot on the
-  field, and the mortar fires at it. E again, or the Close button, shuts the map
-  without firing.
+- The map opens on the left side of the screen, standing up tall, with red's end at the
+  bottom and blue's at the top. The game still shows on the right, so the player can
+  watch the shot fly (James, play test, 5 December 2026; question 25 had it over the
+  middle of the view). The player clicks or taps a spot on the
+  field, and the mortar fires at it. The map stays open after firing, and counts down
+  the load, so the player can fire again when it has loaded (James, play test, 5
+  December 2026). E again, or the Close button, shuts the map.
 - While the map is open, the game keeps running, and the player stands still. The mouse
   is free to click the map. When the map shuts, the player clicks the view to lock the
   mouse again, as after pausing (12.1).
 - The mortar reaches anywhere on the field.
-- After it fires, it takes 10 seconds to load again. Only one character uses a mortar at
+- After it fires, it takes 3 seconds to load again (James, play test, 5 December 2026;
+  it was 10). Only one character uses a mortar at
   a time (question 18).
 - Nobody can use the mortar while frozen, carrying a flag or using a brush, the same as
   grenades (5.4).
@@ -1139,11 +1166,13 @@ builder changes this section to match.
 
 - The shot flies in a high arc that everyone can see, and lands 3 seconds after it is
   fired, exactly on the spot that was picked (question 19).
-- While it flies, a ring in the team colour shows on the grass where it will land, 6
-  steps from the middle.
+- No ring shows on the grass where it will land (James, play test, 5 December 2026: "no
+  warning"). The "Red mortar!" or "Blue mortar!" message, the shot in the air and the
+  thump stay.
 - It lands with a splash of paint twice the size of a grenade's. Enemies 0 to 6 steps
-  away lose 30% health. Enemies over 6 and up to 10 steps away lose 15%. Enemies more
-  than 10 steps away are not hurt.
+  away lose 100% health, so they freeze. Enemies over 6 and up to 10 steps away lose
+  50%. Enemies more than 10 steps away are not hurt. (James, play test, 5 December
+  2026; it was 30% and 15%.)
 - It never hurts teammates and never costs points (question 16). Freezes from it move
   points as usual (8).
 - Use the grenade's burst code for the splash, with the mortar's ring sizes and health
@@ -1170,6 +1199,15 @@ builder changes this section to match.
 - When there is no group, it guards its flag area from beside the mortar, and shoots
   enemies it sees.
 - If the mortar soldier is frozen, nobody else fires the mortar until it comes back.
+- **Sending the mortar soldier into the fight (James, play test, 5 December 2026).** The
+  player aims at the red mortar soldier and presses Space twice (the same as asking a
+  giver, 7.2). The mortar soldier leaves the mortar and does a soldier's job: he
+  attacks under Attack and guards the flag area under Defend, like the other soldiers.
+  The message "Mortar soldier joins the fight!" shows.
+- Only the player can send him, and only the red mortar soldier. The AI players never
+  send him, and the blue mortar soldier always stays.
+- While he is away, no AI player fires the red mortar. The player still can.
+- Once he is frozen, he goes back to his job at the mortar when he comes back.
 
 **Sound and messages**
 
@@ -1184,9 +1222,9 @@ builder changes this section to match.
 | --- | --- | --- |
 | Mortar: from the flag pole | 4 steps back, 6 steps to the south | Starting value |
 | Mortar: reach to use it | 2 steps | Starting value (question 17) |
-| Mortar: load time | 10 seconds | James |
+| Mortar: load time | 3 seconds | James (play test; it was 10) |
 | Mortar: flight time | 3 seconds | Starting value (question 19) |
-| Mortar: health loss, 0 to 6 steps, and over 6 to 10 steps | 30% and 15% | James |
+| Mortar: health loss, 0 to 6 steps, and over 6 to 10 steps | 100% and 50% | James (play test; it was 30% and 15%) |
 | Mortar: AI group | 3 enemies within 6 steps of one another | Starting value (question 24) |
 | Mortar key | E | Starting value (question 17) |
 
@@ -1259,7 +1297,7 @@ Dad asked for a settings panel for the numbers that tune every game (questions 6
 | Sub-machine gun fire rate | shots a minute | 480 | 30 | 1200 |
 | Rifle fire rate | shots a minute | 90 | 30 | 1200 |
 | Machine gun fire rate | shots a minute | 600 | 30 | 1200 |
-| Mortar load time | seconds | 10 | 2 | 60 |
+| Mortar load time | seconds | 3 | 2 | 60 |
 | Respawn wait (new) | seconds | 0 | 0 | 60 |
 | AI wait for a medic | seconds | 20 | 0 | 120 |
 | Health lost per paintball hit | % | 2 | 1 | 50 |

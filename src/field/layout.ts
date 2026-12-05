@@ -5,7 +5,7 @@
 // Obstacle positions come from docs/mockups/field.svg.
 
 import { type Point, type Rect, rectAround } from '../geometry';
-import { base, field, flag, obstacleSizes, river, tower } from '../settings';
+import { base, field, flag, mortar, obstacleSizes, river, tower } from '../settings';
 
 export type TeamName = 'red' | 'blue';
 
@@ -95,6 +95,8 @@ export interface Base {
   readonly ammoBox: Point;
   /** North of the flag pole (SPEC 18.3). */
   readonly grenadeBox: Point;
+  /** Behind the flag pole and to the south (SPEC 18.13). */
+  readonly mortar: Point;
   readonly normalSpawn: Point;
   readonly farSpawn: Point;
 }
@@ -111,6 +113,10 @@ function makeBase(team: TeamName, flagPole: Point, farSpawnX: number): Base {
     flagPole,
     ammoBox: { x: flagPole.x + ahead * base.ammoBoxFromPoleSteps, z: flagPole.z },
     grenadeBox: { x: flagPole.x, z: flagPole.z - base.grenadeBoxNorthOfPoleSteps },
+    mortar: {
+      x: flagPole.x - ahead * mortar.behindPoleSteps,
+      z: flagPole.z + mortar.southOfPoleSteps,
+    },
     normalSpawn: { x: flagPole.x - ahead * base.normalSpawnBehindPoleSteps, z: flagPole.z },
     farSpawn: { x: farSpawnX, z: middleZ },
   };

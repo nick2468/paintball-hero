@@ -60,4 +60,8 @@ export const palette = {
   gunMetalDark: '#2c2c2a',
   gunWood: '#8a5a2e',
   tubeGlass: '#d6eef7',
+  // The paint mortar (James asked for a real-looking one, phase 16).
+  mortarGreen: '#4b5320',
+  mortarGreenDark: '#353b17',
+  sightGlass: '#7fc4e8',
 } as const;

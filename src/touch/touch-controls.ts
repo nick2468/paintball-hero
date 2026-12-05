@@ -13,6 +13,8 @@ import { knobAt, stickKeys } from './stick';
 export interface TouchControls {
   /** Shows the controls while playing, and hides them on every other screen. */
   show(on: boolean): void;
+  /** Shows the Mortar button while the player stands in reach of the mortar (SPEC 18.13). */
+  showMortar(on: boolean): void;
 }
 
 /** The 4 movement actions, in the order of the move stick's keys. */
@@ -45,6 +47,7 @@ function startTouchControls(controls: Controls): TouchControls {
   const layer = byId('touch');
   const stick = byId('touch-stick');
   const knob = byId('touch-knob');
+  const mortarButton = layer.querySelector<HTMLElement>('[data-touch="useMortar"]');
   const ringSize = `${touch.stickReachPoints * 2}px`;
   stick.style.width = ringSize;
   stick.style.height = ringSize;
@@ -123,6 +126,9 @@ function startTouchControls(controls: Controls): TouchControls {
     show(on) {
       layer.hidden = !on;
       if (!on) for (const id of [...fingers.keys()]) letGo(id);
+    },
+    showMortar(on) {
+      if (mortarButton) mortarButton.hidden = !on;
     },
   };
 }

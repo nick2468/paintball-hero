@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { material } from '../draw/meshes';
 import { palette } from '../draw/palette';
 import { type TeamName, teams } from '../field/layout';
+import type { BurstWeapon } from './grenades';
 import type { Splash } from './health';
 import type { Paintball } from './paintballs';
 import type { Point3 } from './rays';
@@ -14,8 +15,8 @@ const paintballRadius = 0.035;
 const mostFlying = 300;
 const splashSeconds = 0.4;
 const splashSize = 0.35;
-/** A grenade burst is a much bigger splash (SPEC 5.4). */
-export const burstSize = 3;
+/** A burst is a much bigger splash (SPEC 5.4). A mortar's is twice a grenade's (18.13). */
+export const burstSizes: Readonly<Record<BurstWeapon, number>> = { grenade: 3, mortar: 6 };
 const splashOnCharacterSize = 0.07;
 
 /** Paintballs in flight: one shared mesh for each team, drawn many times. */

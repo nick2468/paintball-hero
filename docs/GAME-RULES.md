@@ -513,11 +513,24 @@ Add anything here that the questions did not ask about.
 > - To aim, a small map of the field opens, and you pick the spot where the shot
 >   lands. It can reach anywhere on the field, even the enemy's flag.
 > - It fires one shot, then takes 10 seconds to load again.
+>   Changed (James, 5 December 2026): the mortar loads every 3 seconds.
+> - No warning ring on the grass where the shot lands. You still see the shot in the
+>   sky, hear the thump, and see the "Blue mortar!" message. (James, 5 December 2026)
+> - The map is on the left side of the screen, standing up tall, with red at the
+>   bottom. I watch the mortar shooting on the right. (James, 5 December 2026)
+> - The mortar does more damage: 0 to 6 steps away you lose 100% health, and over 6
+>   to 10 steps away you lose 50%. (James, 5 December 2026)
 > - The shot lands with a big paint splash, twice the size of a grenade's:
 >   - 0 to 6 steps away: you lose 30% health.
 >   - Over 6 to 10 steps away: you lose 15% health.
 >   - More than 10 steps away: it does not hurt you.
 > - AI players fire it at groups of enemies.
+> - One AI soldier stays at the mortar. If I want him to get into the fight, I press
+>   Space two times in his direction. (James, 5 December 2026)
+>   - He attacks with the team.
+>   - He goes back to the mortar after he's frozen.
+>   - While he's away, only I fire the red mortar.
+>   - Only red, and only me, can send him.
 
 **The weapons box (James, 4 December 2026: to build in a later phase)**
 

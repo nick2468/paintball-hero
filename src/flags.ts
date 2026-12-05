@@ -3,7 +3,7 @@
 
 import { areaBorders, bases, flagCircleRadius, type TeamName, teams } from './field/layout';
 import { distance, type Point } from './geometry';
-import { addWon, flagPointsBack, losePointsFor, otherTeam, type Score } from './points';
+import { addWon, flagPointsBack, losePointsFor, otherTeam, pointsFor, type Score } from './points';
 import { flag, game } from './settings';
 import { reached } from './timing';
 
@@ -160,7 +160,7 @@ export function updateFlags(
       // The enemy flag: a capture. The points stay with the capturing team, and count as
       // points it won (SPEC 18.11).
       flags[team] = { where: 'pole' };
-      won = addWon(won, carrier.team, f.pointsMoved);
+      won = addWon(won, carrier.team, pointsFor.flagTaken); // In full (James, 18.11).
       captures[carrier.team] += 1;
       events.push({ kind: 'capture', team: carrier.team });
       if (captures[carrier.team] >= game.capturesToWin) {

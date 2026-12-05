@@ -109,3 +109,21 @@ These were saved from earlier phases.
   the way: 9 and 12.
 - James played 1 full game on the Mac and won. The points feel fair now.
 - The best score now counts the points red won in the game, so it can always be beaten.
+
+## Phase 16: the paint mortar
+
+- James played on the Mac. The iPad was not at home, so the iPad game and the speed
+  check with both mortars firing are still to do.
+- The map shut after each shot. James wants it to stay open, counting down the load.
+- James wants to send the red AI mortar soldier into the fight: Space twice at him.
+  He attacks with the team, and goes back to the mortar after he is frozen. While he
+  is away, only James fires the red mortar.
+- The mortar loads in 3 seconds (was 10).
+- The mortar should look real: now it has a round base plate, a long tube, two legs,
+  a sight and a stripe in the team colour.
+- No warning ring on the grass where the shot lands. The shot in the sky, the thump
+  and the "Blue mortar!" message stay.
+- The map stands up tall on the left of the screen, with red at the bottom, so James
+  can watch the shot fly on the right.
+- The mortar does more damage: 100% within 6 steps (a close hit freezes) and 50% within
+  10 steps (was 30% and 15%).

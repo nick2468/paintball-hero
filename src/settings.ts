@@ -64,6 +64,34 @@ export const grenade = {
   steepestDegrees: 60,
 } as const;
 
+/**
+ * The paint mortar (James, SPEC 18.13). Each team has one behind its flag. Its splash is
+ * twice a grenade's, and uses the same rings as a grenade (nearSteps and so on).
+ */
+export const mortar = {
+  behindPoleSteps: 4, // Starting value: away from No Man's Land,
+  southOfPoleSteps: 6, // and this far to the south.
+  sizeSteps: 1.2, // The square base plate, solid like an obstacle.
+  heightSteps: 1, // How high the tube's mouth is.
+  reachSteps: 2, // James: stand this close to use it (question 17).
+  loadSeconds: 3, // James (play test, 5 December 2026; it was 10)
+  flightSeconds: 3, // James (question 19)
+  arcHeightSteps: 25, // How high the shot flies. A starting value.
+  nearSteps: 6, // James: 0 to 6 steps,
+  nearLoss: 100, // lose 100%, so a close hit freezes (James, play test; it was 30).
+  farSteps: 10, // James: over 6 to 10 steps,
+  farLoss: 50, // lose 50% (James, play test; it was 15).
+  /** The fifth soldier on each team is the mortar soldier (James, question 24). */
+  aiSoldierNumber: 5,
+  /** The AI fires at a group of this many enemies, this close together (question 24). */
+  aiGroupSize: 3,
+  aiGroupSteps: 6,
+  /** The map (question 25): pixels for each step, and the dots' sizes in steps. */
+  mapPixelsPerStep: 6,
+  mapDotSteps: 0.9,
+  mapPlayerDotSteps: 1.4,
+} as const;
+
 /** Givers, the ammo box and the grenade box (SPEC 7.2, 7.3, 14 and 18.3). */
 export const givers = {
   waitSeconds: 90, // James: 1.5 minutes
@@ -285,6 +313,8 @@ export const ai = {
   sightDistanceSteps: 25, // James (SPEC 18.5). Was 15 from phase 9, and 40 before that.
   viewDegrees: 120,
   extraSpreadDegrees: 2, // James, play test: was 4, the AI was too easy
+  /** Where the AI aims: the chest, this high above the target's feet (Dad, 18.12). */
+  aimHeightSteps: 1.2,
   /**
    * An AI player does not shoot while a teammate is this close to the line of the shot,
    * plus the gun's spread (James, SPEC 18.10). A starting value.
@@ -359,6 +389,7 @@ export type Action =
   | 'jump'
   | 'shoot'
   | 'throwGrenade'
+  | 'useMortar'
   | 'useBrush'
   | 'askGiver'
   | 'pause'
@@ -378,6 +409,7 @@ export const defaultKeys: Readonly<Record<Action, string>> = {
   jump: 'KeyS',
   shoot: 'KeyF',
   throwGrenade: 'KeyG',
+  useMortar: 'KeyE', // James (question 17)
   useBrush: 'KeyB',
   askGiver: 'Space',
   pause: 'KeyP',

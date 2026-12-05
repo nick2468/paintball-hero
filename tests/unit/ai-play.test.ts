@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { standStill } from '../../src/ai/steering';
 import { bases, towers } from '../../src/field/layout';
 import { ai, tower } from '../../src/settings';
-import { freshMind, think } from '../../src/ai/brain';
+import { freshMind, think, type World } from '../../src/ai/brain';
 import {
   fighter,
   type GameEvent,
@@ -14,6 +14,7 @@ import {
 } from '../../src/game';
 import { inRiver } from '../../src/collision';
 import { hitsToFreeze } from '../../src/combat/health';
+import { change, place } from './game-helpers';
 import { playerId } from '../../src/characters/roster';
 
 const frame = 1 / 30;
@@ -41,21 +42,17 @@ function play(state: GameState, seconds: number, random = seeded(7)) {
   return { state: s, events };
 }
 
-/** Changes one character. */
-function change(
-  state: GameState,
-  id: string,
-  how: (f: GameState['fighters'][number]) => GameState['fighters'][number],
-): GameState {
-  return { ...state, fighters: state.fighters.map((f) => (f.info.id === id ? how(f) : f)) };
-}
-
-function place(state: GameState, id: string, x: number, z: number, yaw?: number): GameState {
-  return change(state, id, (f) => ({
-    ...f,
-    mover: { ...f.mover, position: { x, z }, feetY: 0 },
-    yaw: yaw ?? f.yaw,
-  }));
+/** What an AI player knows about the game, for calling think() by hand. */
+function worldOf(state: GameState): World {
+  return {
+    fighters: state.fighters,
+    flags: state.flags,
+    order: 'attack',
+    time: 0,
+    gathering: false,
+    pickUpSeconds: {},
+    mortars: state.mortars,
+  };
 }
 
 describe('AI players in the game (SPEC 11)', () => {
@@ -76,14 +73,7 @@ describe('AI players in the game (SPEC 11)', () => {
     g = change(g, 'blue-soldier-1', (f) => ({ ...f, load: { ...f.load, grenades: 0 } }));
     g = place(g, 'blue-soldier-2', shooterAt.x - 6, shooterAt.z);
     const shoots = (state: GameState) => {
-      const world = {
-        fighters: state.fighters,
-        flags: state.flags,
-        order: 'attack' as const,
-        time: 0,
-        gathering: false,
-        pickUpSeconds: {},
-      };
+      const world = worldOf(state);
       return think(fighter(state, 'blue-soldier-1'), freshMind, world, frame).input.shoot;
     };
     expect(shoots(g)).toBe(false);
@@ -128,14 +118,7 @@ describe('AI players in the game (SPEC 11)', () => {
       g = change(g, medic, (f) => ({ ...f, status: { ...f.status, frozen: true, health: 0 } }));
     }
     const leader = fighter(g, 'blue-squadLeader-1');
-    const world = {
-      fighters: g.fighters,
-      flags: g.flags,
-      order: 'attack' as const,
-      time: 0,
-      gathering: false,
-      pickUpSeconds: {},
-    };
+    const world = worldOf(g);
     const waited = (seconds: number) =>
       think(leader, { ...freshMind, frozenSeconds: seconds }, world, frame).respawn;
     expect(waited(ai.frozenWaitSeconds - 1)).toBe(false);

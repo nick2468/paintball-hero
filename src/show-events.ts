@@ -2,13 +2,23 @@
 // (SPEC 10.3 and 13.2). The game rules make the events (src/game.ts); this file reacts.
 
 import type { Role } from './characters/roster';
-import { burstSize, type Splashes } from './combat/paint-view';
+import { burstSizes, type Splashes } from './combat/paint-view';
+import { bases, type TeamName } from './field/layout';
 import type { Point3 } from './combat/rays';
 import type { GameEvent } from './game';
 import type { AskResult } from './items';
 import { teamNames as teamName } from './points';
 import type { Hud } from './screens/hud';
-import { loudnessAt, playBurst, playCheer, playClick, playShot, playSplat } from './sound';
+import {
+  loudnessAt,
+  playBurst,
+  playCheer,
+  playClick,
+  playMortarThump,
+  playShot,
+  playSplat,
+} from './sound';
+import { mortar } from './settings';
 
 /** Each giver's name, for messages. */
 const giverName: Readonly<Record<Role, string>> = {
@@ -35,6 +45,7 @@ function askMessage(giver: Role, result: AskResult): string | null {
 
 export interface EventShowing {
   readonly playerId: string;
+  readonly playerTeam: TeamName;
   readonly hud: Hud;
   readonly splashes: Splashes;
   /** How far a spot is from the player's eyes, for how loud a sound is. */
@@ -78,8 +89,17 @@ export function showEvents(events: readonly GameEvent[], to: EventShowing): void
         playCheer();
         break;
       case 'burst':
-        playBurst(loudnessAt(to.distanceToPlayer(e.at)));
-        to.splashes.add(e.at, e.team, burstSize);
+        playBurst(loudnessAt(to.distanceToPlayer(e.at)), e.weapon);
+        to.splashes.add(e.at, e.team, burstSizes[e.weapon]);
+        break;
+      case 'mortarFired': {
+        const at = bases[e.team].mortar;
+        playMortarThump(loudnessAt(to.distanceToPlayer({ ...at, y: mortar.heightSteps })));
+        if (e.team !== to.playerTeam) to.hud.message(`${teamName[e.team]} mortar!`);
+        break;
+      }
+      case 'mortarSoldierSent':
+        to.hud.message('Mortar soldier joins the fight!');
         break;
       case 'asked': {
         const text = askMessage(e.giverRole, e.result);

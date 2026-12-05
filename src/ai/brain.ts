@@ -3,24 +3,19 @@
 // of input the player gives with the keys, so the AI plays by the same rules.
 // It holds no 3D drawing, so tests can check it.
 
+import { isMortarSoldier } from '../characters/roster';
 import type { Point3 } from '../combat/rays';
-import {
-  eyes,
-  type Fighter,
-  firstTeammateAlong,
-  heightOf,
-  type PlayerInput,
-  runnerOf,
-} from '../fighters';
+import { eyes, type Fighter, firstTeammateAlong, type PlayerInput, runnerOf } from '../fighters';
 import { carriedFlag, type Flags } from '../flags';
+import type { Mortars } from '../game-steps';
 import { distance, type Point, radians } from '../geometry';
-import { isHidden } from '../hiding';
 import type { Order } from '../points';
 import { keysFor, yawTowards } from '../movement';
 import { ai, givers, grenade, gravity, guns, paintball } from '../settings';
 import { goalFor, type Member, patientOf, type Reason } from './jobs';
 import { findPath } from './paths';
-import { canSee } from './sight';
+import { mortarTarget } from './mortar-soldier';
+import { enemyGroups, visibleEnemies } from './team-sight';
 import {
   lowCoverNear,
   sidestep,
@@ -74,6 +69,8 @@ export interface World {
   readonly gathering: boolean;
   /** Seconds each character has stood in the enemy flag circle, in a row (SPEC 9.1). */
   readonly pickUpSeconds: Readonly<Record<string, number>>;
+  /** The mortars: how long until loaded, and whose soldier was sent away (SPEC 18.13). */
+  readonly mortars: Mortars;
 }
 
 export interface Decision {
@@ -85,14 +82,12 @@ export interface Decision {
   readonly askId: string | null;
 }
 
-/** Where the AI aims: the chest. */
-const aimHeight = 1.2;
-
 function member(f: Fighter, world: World): Member {
   return {
     ...runnerOf(f),
     place: { role: f.info.role, number: f.info.number },
     takingFlag: (world.pickUpSeconds[f.info.id] ?? 0) > 0,
+    sentToFight: isMortarSoldier(f.info) && world.mortars.soldiersAway[f.info.team],
     upTower: upTower(f),
     paintballs: f.load.paintballs,
     grenades: f.load.grenades,
@@ -106,7 +101,7 @@ function aimPoint(from: Fighter, target: Fighter): Point3 {
   const flight = along / paintball.speedStepsPerSecond;
   const drop = 0.5 * gravity.paintballsStepsPerSecondSquared * flight * flight;
   const p = target.mover.position;
-  return { x: p.x, y: target.mover.feetY + aimHeight + drop, z: p.z };
+  return { x: p.x, y: target.mover.feetY + ai.aimHeightSteps + drop, z: p.z };
 }
 
 /** The pitch to hit a target. */
@@ -130,37 +125,14 @@ export function teammateInTheWay(
   return firstTeammateAlong(me, eyes(me), aimPoint(me, target), everyone, gap) !== null;
 }
 
-/** The enemies this AI player can see now (SPEC 11.3). */
-export function visibleEnemies(me: Fighter, everyone: readonly Fighter[]): Fighter[] {
-  const looker = { eyes: eyes(me), yaw: me.yaw };
-  return everyone.filter(
-    (f) =>
-      f.info.team !== me.info.team &&
-      !f.status.frozen &&
-      canSee(looker, {
-        feet: { ...f.mover.position, y: f.mover.feetY },
-        height: heightOf(f),
-        hidden: isHidden(f.mover.position, f.gaveAwayIn),
-      }),
-  );
-}
-
 /**
  * A place to throw a grenade (SPEC 11.3): 3 or more enemies within 5 steps of one another,
  * 8 to 15 steps away. Gives the middle of the group, or null.
  */
 export function grenadeTarget(me: Fighter, enemies: readonly Fighter[]): Point | null {
-  for (const e of enemies) {
-    const group = enemies.filter(
-      (o) => distance(o.mover.position, e.mover.position) <= ai.grenadeGroupSteps,
-    );
-    if (group.length < ai.grenadeGroupSize) continue;
-    const middle = {
-      x: group.reduce((sum, o) => sum + o.mover.position.x, 0) / group.length,
-      z: group.reduce((sum, o) => sum + o.mover.position.z, 0) / group.length,
-    };
-    const away = distance(me.mover.position, middle);
-    if (away >= ai.grenadeNearestSteps && away <= ai.grenadeFurthestSteps) return middle;
+  for (const g of enemyGroups(enemies, ai.grenadeGroupSize, ai.grenadeGroupSteps)) {
+    const away = distance(me.mover.position, g.middle);
+    if (away >= ai.grenadeNearestSteps && away <= ai.grenadeFurthestSteps) return g.middle;
   }
   return null;
 }
@@ -277,6 +249,7 @@ export function think(me: Fighter, mind: Mind, world: World, seconds: number): D
       pitch,
       shoot: triggerDown,
       throwGrenade: throwNow,
+      fireMortarAt: mortarTarget(me, world.fighters, world.flags, world.mortars),
       useBrush: hurt && enemies.length === 0 && me.brushing === null,
       crouch: takeCover !== me.crouching, // A tap changes between crouching and standing.
     },

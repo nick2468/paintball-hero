@@ -1,5 +1,6 @@
-// Paint grenades (SPEC 5.4). A grenade flies in an arc where the thrower aims, lands, and
-// 3 seconds later bursts in a splash of paint. Enemies close by lose health. A grenade
+// Paint grenades (SPEC 5.4). A grenade flies in an arc where the thrower aims, and bursts
+// in a splash of paint as it lands (James, play test). Enemies within 3 steps lose 20%
+// health, and enemies over 3 and up to 5 steps lose 10% (James, phase 13). A grenade
 // never hurts teammates and never costs points. It holds no 3D drawing, so tests can
 // check it.
 
@@ -7,7 +8,7 @@ import { supportHeight } from '../collision';
 import type { TeamName } from '../field/layout';
 import { distance, radians } from '../geometry';
 import { runOut } from '../timing';
-import { grenade, gravity as allGravity } from '../settings';
+import { grenade, gravity as allGravity, mortar } from '../settings';
 import { aimDirection, stopperBoxes } from './paintballs';
 import { type Point3, segmentHitsBox } from './rays';
 
@@ -20,11 +21,20 @@ export interface Grenade {
   readonly fuseLeft: number | null;
 }
 
-/** A grenade burst: where it was and whose it was. */
+/** What made a burst of paint: a grenade, or a mortar shot (SPEC 18.13). */
+export type BurstWeapon = 'grenade' | 'mortar';
+
+/** A burst of paint: where it was, whose it was, and what made it. */
 export interface Burst {
   readonly at: Point3;
   readonly team: TeamName;
+  readonly weapon: BurstWeapon;
 }
+
+/** The splash rings of each weapon: the mortar's are twice a grenade's (SPEC 18.13). */
+const burstRings: Readonly<
+  Record<BurstWeapon, { nearSteps: number; nearLoss: number; farSteps: number; farLoss: number }>
+> = { grenade, mortar };
 
 /** Grenades fall at normal gravity (James, phase 14). */
 const gravity = allGravity.grenadesStepsPerSecondSquared;
@@ -91,21 +101,24 @@ export function moveGrenades(
   for (const g of grenades) {
     const moved = moveGrenade(g, seconds);
     if (moved.fuseLeft !== null && runOut(moved.fuseLeft))
-      bursts.push({ at: moved.position, team: moved.team });
+      bursts.push({ at: moved.position, team: moved.team, weapon: 'grenade' });
     else live.push(moved);
   }
   return { live, bursts };
 }
 
 /**
- * How much health a burst takes from a character (SPEC 5.4): 35% from 0 to 3 steps away,
- * 25% from over 3 up to 5 steps, nothing further away, and nothing from a teammate's
- * grenade. Distance is measured along the ground.
+ * How much health a burst takes from a character: the near loss within the near ring, the
+ * far loss within the far ring, nothing further away, and nothing from a teammate's burst.
+ * A grenade takes 20% within 3 steps and 10% within 5 (SPEC 5.4 and 18.2). A mortar shot
+ * takes 30% within 6 steps and 15% within 10 (18.13). Distance is along the ground. This
+ * is the one burst code, for both.
  */
 export function burstDamage(burst: Burst, team: TeamName, at: { x: number; z: number }): number {
   if (team === burst.team) return 0;
+  const rings = burstRings[burst.weapon];
   const away = distance(at, burst.at);
-  if (away <= grenade.nearSteps) return grenade.nearLoss;
-  if (away <= grenade.farSteps) return grenade.farLoss;
+  if (away <= rings.nearSteps) return rings.nearLoss;
+  if (away <= rings.farSteps) return rings.farLoss;
   return 0;
 }

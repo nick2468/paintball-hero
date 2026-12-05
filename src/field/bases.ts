@@ -1,10 +1,11 @@
-// Flag poles, flags, flag circles, ammo boxes, grenade boxes and spawn point marks
-// (SPEC 4.3, 4.4 and 18.3).
+// Flag poles, flags, flag circles, ammo boxes, grenade boxes, paint mortars and spawn
+// point marks (SPEC 4.3, 4.4, 18.3 and 18.13).
 
 import * as THREE from 'three';
 import type { Point } from '../geometry';
 import { base } from '../settings';
 import { type Base, bases, flagCircleRadius } from './layout';
+import { buildMortar } from './mortar-model';
 import { groundMark, markHeight, solid } from '../draw/meshes';
 import { palette } from '../draw/palette';
 
@@ -80,6 +81,7 @@ export function buildBases(): THREE.Group {
     buildFlagPole(group, b);
     buildBox(group, b.ammoBox, palette.ammoBox, palette.ammoBoxLid);
     buildGrenadeBox(group, b.grenadeBox, colour);
+    buildMortar(group, b.team);
     buildSpawnMark(group, b.farSpawn);
   }
   return group;

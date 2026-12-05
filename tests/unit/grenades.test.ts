@@ -3,7 +3,7 @@ import { burstDamage, type Grenade, moveGrenades, throwGrenade } from '../../src
 import { grenade } from '../../src/settings';
 
 const east = -Math.PI / 2;
-const burst = { at: { x: 50, y: 0, z: 30 }, team: 'red' as const };
+const burst = { at: { x: 50, y: 0, z: 30 }, team: 'red' as const, weapon: 'grenade' as const };
 
 function flyUntilBurst(g: Grenade) {
   let live = [g];

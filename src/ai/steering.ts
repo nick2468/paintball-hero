@@ -31,6 +31,7 @@ export const standStill: Omit<PlayerInput, 'yaw' | 'pitch'> = {
   useBrush: false,
   ask: false,
   crouch: false,
+  fireMortarAt: null,
 };
 
 /** The direction from one spot to another, 1 step long. */

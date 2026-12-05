@@ -12,13 +12,13 @@
 // and looking after themselves (brushes from a medic, paintballs from the ammo box,
 // grenades from the grenade box).
 
-import { type Place, teamPlaces } from '../characters/roster';
+import { isMortarSoldier, type Place, teamPlaces } from '../characters/roster';
 import { bases, flagCircleRadius, type TeamName, teams, towardsNoMansLand } from '../field/layout';
 import { carriedFlag, type Flags } from '../flags';
 import { distance, type Point } from '../geometry';
 import type { Order } from '../points';
 import { otherTeam } from '../points';
-import { ai } from '../settings';
+import { ai, mortar } from '../settings';
 import { meetingSpot } from './waves';
 
 /** What the jobs need to know about each character. */
@@ -35,6 +35,8 @@ export interface Member {
   readonly brushes: number;
   /** True while standing in the enemy flag circle, counting up to take the flag. */
   readonly takingFlag: boolean;
+  /** True for a mortar soldier the player sent into the fight (James, play test). */
+  readonly sentToFight: boolean;
 }
 
 /** Why an AI player is going somewhere. Handy for tests and for watching the AI. */
@@ -50,7 +52,8 @@ export type Reason =
   | 'escort'
   | 'guardCircle'
   | 'guardArea'
-  | 'followAttackers';
+  | 'followAttackers'
+  | 'mortar';
 
 export interface Goal {
   readonly to: Point;
@@ -68,10 +71,19 @@ function spread(place: Place): number {
   return (i - (teamPlaces.length - 1) / 2) * ai.spreadSteps;
 }
 
+/**
+ * True if the mortar soldier stays at its mortar (James, SPEC 18.13). The player can send
+ * him into the fight; then he does a soldier's job until he is frozen (James, play test).
+ */
+function staysAtMortar(place: Place, sentToFight: boolean): boolean {
+  return isMortarSoldier(place) && !sentToFight;
+}
+
 /** True if this character goes for the enemy flag under the order (SPEC 11.2 and 18.2). */
-export function attacks(place: Place, order: Order): boolean {
+export function attacks(place: Place, order: Order, sentToFight = false): boolean {
   switch (place.role) {
     case 'soldier':
+      if (staysAtMortar(place, sentToFight)) return false;
       return order === 'attack' || place.number <= ai.soldiersAttackingOnDefend;
     case 'squadLeader':
     case 'supportGunner':
@@ -88,6 +100,12 @@ function guardCircleSpot(team: TeamName, place: Place): Point {
     x: pole.x + towardsNoMansLand(team) * (flagCircleRadius - 1),
     z: pole.z + spread(place),
   };
+}
+
+/** Beside the team's mortar, towards No Man's Land, within reach (SPEC 18.13). */
+export function mortarGuardSpot(team: TeamName): Point {
+  const at = bases[team].mortar;
+  return { x: at.x + towardsNoMansLand(team) * mortar.reachSteps * 0.75, z: at.z };
 }
 
 function guardAreaSpot(team: TeamName, place: Place): Point {
@@ -185,8 +203,11 @@ export function goalFor(
   if (me.grenades === 0) return { to: bases[me.team].grenadeBox, reason: 'getGrenades' };
 
   // The job (SPEC 11.2).
-  if (attacks(me.place, order)) return attackGoal(me, flags, everyone, gathering);
+  if (attacks(me.place, order, me.sentToFight)) return attackGoal(me, flags, everyone, gathering);
   const guardArea: Goal = { to: guardAreaSpot(me.team, me.place), reason: 'guardArea' };
+  if (staysAtMortar(me.place, me.sentToFight)) {
+    return { to: mortarGuardSpot(me.team), reason: 'mortar' };
+  }
   switch (me.place.role) {
     case 'squadLeader':
       return { to: guardCircleSpot(me.team, me.place), reason: 'guardCircle' };
@@ -200,7 +221,7 @@ export function goalFor(
         me,
         everyone,
         Infinity,
-        (m) => !m.frozen && !m.upTower && attacks(m.place, order),
+        (m) => !m.frozen && !m.upTower && attacks(m.place, order, m.sentToFight),
       );
       const behind = {
         x: (attacker?.position.x ?? 0) - towardsNoMansLand(me.team) * 3,
