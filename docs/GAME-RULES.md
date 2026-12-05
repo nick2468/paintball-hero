@@ -530,6 +530,21 @@ Add anything here that the questions did not ask about.
 > - When I am frozen and come back, I have my soldier's rifle again.
 > - The mortar behind the flag stays too. I can also carry a mortar from the box.
 
+**The mounted machine gun (James, 5 December 2026: to build in a later phase)**
+
+> - Each team has a machine gun on a stand, just outside its flag circle, about 6 steps
+>   in front of the flag pole (towards No Man's Land).
+> - Anyone on the team can use it: me and the AI players.
+> - To use it, stand next to it and press E. Press E again to get off. (E also uses the
+>   mortar, but the two are far apart.)
+> - It shoots like the support gunner's machine gun: 10 shots a second, and the hits
+>   are the same as any paintball.
+> - It never runs out of paintballs, but it gets too hot. After 15 seconds of
+>   shooting, it has to cool down for 5 seconds.
+> - It only turns a little: a small arc straight ahead, towards the enemy.
+> - It has no shield. You can be hit like normal while you use it.
+> - The AI players only use it when the order is Defend.
+
 **The look**
 
 > The game is 3D and cartoony.
