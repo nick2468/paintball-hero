@@ -3,6 +3,7 @@
 // src/settings.ts. It holds no drawing and no page code, so tests can check it.
 
 import {
+  asRole,
   type GameOptions,
   type Role,
   roles,
@@ -23,15 +24,18 @@ export function canAdd(options: GameOptions, role: Role): boolean {
   return makeup[role] < teamMakeup.most[role] && teamTotal(makeup) < teamMakeup.biggestTeam;
 }
 
-/**
- * True if the minus button for a role works: over its fewest, the team over 2, and not
- * the last one of the player's role.
- */
+/** The fewest of a role a team can have. Always at least 1 of the player's role. */
+function fewest(role: Role, playerRole: Role): number {
+  const limit = teamMakeup.fewest[role];
+  return role === playerRole ? Math.max(1, limit) : limit;
+}
+
+/** True if the minus button for a role works: over its fewest, and the team over 2. */
 export function canRemove(options: GameOptions, role: Role): boolean {
   const { makeup } = options;
-  const fewest =
-    role === options.playerRole ? Math.max(1, teamMakeup.fewest[role]) : teamMakeup.fewest[role];
-  return makeup[role] > fewest && teamTotal(makeup) > teamMakeup.smallestTeam;
+  return (
+    makeup[role] > fewest(role, options.playerRole) && teamTotal(makeup) > teamMakeup.smallestTeam
+  );
 }
 
 /** One more or one less of a role, if the limits allow it. */
@@ -71,16 +75,16 @@ export function checkedOptions(saved: unknown): GameOptions | null {
   if (typeof saved !== 'object' || saved === null) return null;
   const { makeup, playerRole } = saved as { makeup?: unknown; playerRole?: unknown };
   if (typeof makeup !== 'object' || makeup === null) return null;
+  const role = asRole(playerRole);
+  if (role === undefined) return null;
   const counts = makeup as Record<string, unknown>;
   const checked = {} as Record<Role, number>;
-  for (const role of roles) {
-    const count = counts[role];
-    if (!within(count, teamMakeup.fewest[role], teamMakeup.most[role])) return null;
-    checked[role] = count;
+  for (const r of roles) {
+    const count = counts[r];
+    if (!within(count, fewest(r, role), teamMakeup.most[r])) return null;
+    checked[r] = count;
   }
   if (!within(teamTotal(checked), teamMakeup.smallestTeam, teamMakeup.biggestTeam)) return null;
-  const role = roles.find((r) => r === playerRole);
-  if (role === undefined || checked[role] < 1) return null;
   return { makeup: checked, playerRole: role };
 }
 

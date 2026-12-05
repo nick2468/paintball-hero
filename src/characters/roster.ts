@@ -15,6 +15,11 @@ export const roles = [
   'mortarSoldier',
 ] as const;
 export type Role = (typeof roles)[number];
+
+/** The role a saved value or a button names, or undefined if it names none. */
+export function asRole(value: unknown): Role | undefined {
+  return roles.find((role) => role === value);
+}
 export type GunName = keyof typeof guns;
 
 /** How many of each role a team has (SPEC 18.14). */

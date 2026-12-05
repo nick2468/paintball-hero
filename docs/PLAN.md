@@ -397,34 +397,34 @@ changes 18.14, change 18.14 to match.
       the live site, and checks it draws at least 30 frames a second with `?fps` while
       both mortars fire. Write the numbers in `docs/PLAYTEST.md`. If it is below 30,
       stop and ask Dad.
-- [ ] Make `tests/unit/offline.test.ts` ("uses the saved copy when the network is too
+- [x] Make `tests/unit/offline.test.ts` ("uses the saved copy when the network is too
       slow") use a fake clock, so it does not fail when the computer is busy.
-- [ ] The roles in 18.14: riflemen and sub-machine gunners in place of soldiers, and
+- [x] The roles in 18.14: riflemen and sub-machine gunners in place of soldiers, and
       the mortar soldier as its own role. Jobs and guns as in the table.
-- [ ] The starting numbers and the limits in `src/settings.ts`. Teams of 2 to 10.
-- [ ] The new game takes the team makeup. The start group and the victory dance work
+- [x] The starting numbers and the limits in `src/settings.ts`. Teams of 2 to 10.
+- [x] The new game takes the team makeup. The start group and the victory dance work
       for any team size.
-- [ ] The "Game options" panel: a row with minus and plus for each role, the team
+- [x] The "Game options" panel: a row with minus and plus for each role, the team
       total, limits greyed out, and Back. It works with taps.
-- [ ] "Remember these options": saved in local storage through `src/storage.ts`. Broken
+- [x] "Remember these options": saved in local storage through `src/storage.ts`. Broken
       or out-of-range saved values fall back to the starting numbers.
-- [ ] The test hooks can set the team makeup.
+- [x] The test hooks can set the team makeup.
 - [ ] Speed check: a game of 10 a side with 9 sub-machine gunners each still draws at
       least 30 frames a second on the iPad with `?fps` (18.1).
 - [ ] James plays 1 game with his starting teams and 1 with small teams, on the Mac.
       Write down what he finds in `docs/PLAYTEST.md`.
-- [ ] Update `README.md`: the game options.
+- [x] Update `README.md`: the game options.
 
-Test: unit tests for the team makeup (the starting numbers, every limit, the total of
-2 to 10, at least 1 red rifleman), the roles' guns and jobs, loading and saving with
-and without "Remember", and broken saved values. A unit test plays 60 seconds with the
-smallest teams and with 0 medics and 0 support gunners. A browser test opens the panel,
-changes the numbers, plays, and counts the characters. Another reloads the page and
-checks that the options come back only when "Remember" is ticked. All earlier tests
-still pass.
+Test: unit tests for the team makeup (the starting numbers, every limit, the total of 2
+to 10, at least 1 of the player's role: James, question 28), the roles' guns and jobs,
+loading and saving with and without "Remember", and broken saved values. A unit test
+plays 60 seconds with the smallest teams and with 0 medics and 0 support gunners. A
+browser test opens the panel, changes the numbers, plays, and counts the characters.
+Another reloads the page and checks that the options come back only when "Remember" is
+ticked. All earlier tests still pass.
 
-- [ ] All checks pass.
-- [ ] Reuse and duplication review done.
+- [x] All checks pass.
+- [x] Reuse and duplication review done.
 - [ ] Pull request opened.
 
 ## Phase 18 - The settings panel

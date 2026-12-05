@@ -2,7 +2,7 @@
 // minus and a plus button, the team total, the player's role, and "Remember these
 // options". The rules, and the saving, are in src/team-options.ts.
 
-import { type Role, roleNames, roles } from '../characters/roster';
+import { asRole, type Role, roleNames, roles } from '../characters/roster';
 import type { GameOptions } from '../characters/roster';
 import { teamMakeup } from '../settings';
 import type { Store } from '../storage';
@@ -68,7 +68,7 @@ export function makeOptionsPanel(store: Store | null, back: () => void): Options
 
   rows.addEventListener('click', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-role]');
-    const role = roles.find((r) => r === button?.dataset.role);
+    const role = asRole(button?.dataset.role);
     if (!button || !role) return;
     const by = button.dataset.by === '1' ? 1 : -1;
     use({ ...choice, options: changeCount(choice.options, role, by) });

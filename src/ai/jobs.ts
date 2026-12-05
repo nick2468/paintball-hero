@@ -68,17 +68,15 @@ export interface Goal {
   readonly askId?: string;
 }
 
-/** How many different guard spots the spread gives, in a row from north to south. */
-const spreadSpots = 11;
-
 /**
  * Spreads teammates out, so they do not all stand on one spot: each place in the team
  * gets its own distance north (-) or south (+), in steps. It works for any team makeup
  * (SPEC 18.14), so two places can now and then share a spot. They bump apart.
  */
 function spread(place: Place): number {
-  const i = (roles.indexOf(place.role) * 3 + place.number) % spreadSpots;
-  return (i - (spreadSpots - 1) / 2) * ai.spreadSteps;
+  const { spreadSpots, spreadSpotsPerRole, spreadSteps } = ai;
+  const i = (roles.indexOf(place.role) * spreadSpotsPerRole + place.number) % spreadSpots;
+  return (i - (spreadSpots - 1) / 2) * spreadSteps;
 }
 
 /**

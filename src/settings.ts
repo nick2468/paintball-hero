@@ -370,6 +370,10 @@ export const ai = {
   medicsFollowingAttackers: 1,
   /** Teammates spread out this far apart across their guard spots, in steps. */
   spreadSteps: 0.5,
+  /** How many different guard spots the spread gives, in a row from north to south. */
+  spreadSpots: 11,
+  /** Each role's spots start this many spots after the role before (SPEC 18.14). */
+  spreadSpotsPerRole: 3,
   /** Path finding: the size of each square of the map grid, in steps. A starting value. */
   pathGridSteps: 0.5,
   /** How often an AI player works out its path again, in seconds. A starting value. */
