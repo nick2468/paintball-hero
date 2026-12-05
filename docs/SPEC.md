@@ -793,6 +793,12 @@ answer. The builder asks James first and writes his answers here.
     at least 1 rifleman. (The weapons box in phase 19 lets the player change guns.)
 29. When the game first opens, is "Remember these options" ticked? Starting answer:
     no. Then trying a different team does not stick, unless you tick it.
+33. The mortar is very strong after the phase 16 play test (a 3-second load, and 100%
+    within 6 steps). In the phase 16 review, 2 minutes of AI play froze red characters
+    about 68 times (about 22 before the mortar) and blue about 35 (about 21). Blue's
+    mortar fired about twice as often as red's, and blue made 2 captures to red's 0 in
+    all 3 runs. Do you want to soften it? Starting answer: keep it as it is. You can
+    change the load time in the settings panel (18.15) after phase 18.
 
 **For James, before phase 20 (see 18.16):** Dad asked for an action replay, seen from
 above. Each question has a starting answer. The builder asks James first and writes
@@ -818,6 +824,11 @@ his answers here.
    moves to phase 19, because it builds on the new roles.
 9. The action replay (18.16) is phase 20, after the weapons box. The replay length is a
    setting in the settings panel (18.15).
+10. Phase 16 merged before the iPad game and the iPad speed check, because the iPad was
+    away. James does both at the start of phase 17, on the live site (5 December 2026).
+11. James's mounted machine gun (his rules, section 13) is phase 21, after the replay.
+    Its spot needs a change when it is planned: 6 steps in front of the flag pole is 1
+    step from the ammo box (5 December 2026).
 
 **For Dad, before phase 14:**
 5. Where is the best score saved? Starting answer: in the browser's local storage, the
@@ -929,7 +940,7 @@ is still the web game, in Safari. It is not the app version in section 16.
 James changed his rules after he played version 1. The changes are in
 `docs/GAME-RULES.md`: each old answer has a "Change after version 1" note under it, and
 section 13 there lists them all. This section turns them into exact numbers. The
-questions are in section 15 (questions 8 to 32 for James, 5 to 9 for Dad).
+questions are in section 15 (questions 8 to 33 for James, 5 to 11 for Dad).
 
 Four older lines in `docs/GAME-RULES.md` still describe version 1 and have no note:
 question 1 ("six members in a squad"), question 23 ("the other 2 soldiers"), the
@@ -1190,7 +1201,7 @@ builder changes this section to match.
 - If the mortar soldier is frozen, nobody else fires the mortar until it comes back.
 - **Sending the mortar soldier into the fight (James, play test, 5 December 2026).** The
   player aims at the red mortar soldier and presses Space twice (the same as asking a
-  giver, 10.1). The mortar soldier leaves the mortar and does a soldier's job: he
+  giver, 7.2). The mortar soldier leaves the mortar and does a soldier's job: he
   attacks under Attack and guards the flag area under Defend, like the other soldiers.
   The message "Mortar soldier joins the fight!" shows.
 - Only the player can send him, and only the red mortar soldier. The AI players never
@@ -1286,7 +1297,7 @@ Dad asked for a settings panel for the numbers that tune every game (questions 6
 | Sub-machine gun fire rate | shots a minute | 480 | 30 | 1200 |
 | Rifle fire rate | shots a minute | 90 | 30 | 1200 |
 | Machine gun fire rate | shots a minute | 600 | 30 | 1200 |
-| Mortar load time | seconds | 10 | 2 | 60 |
+| Mortar load time | seconds | 3 | 2 | 60 |
 | Respawn wait (new) | seconds | 0 | 0 | 60 |
 | AI wait for a medic | seconds | 20 | 0 | 120 |
 | Health lost per paintball hit | % | 2 | 1 | 50 |

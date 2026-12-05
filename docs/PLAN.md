@@ -390,9 +390,15 @@ checks the Mortar button. All earlier tests still pass.
 
 Goal: Dad's game options. Before each game, choose how many of each role a team has,
 and whether to remember the choice (SPEC 18.14). Before you start, ask James questions
-26 to 29 in SPEC section 15, and write his answers in the spec. If an answer changes
-18.14, change 18.14 to match.
+26 to 29 and 33 in SPEC section 15, and write his answers in the spec. If an answer
+changes 18.14, change 18.14 to match.
 
+- [ ] Left over from phase 16 (Dad's answer 10): James plays 1 full game on the iPad on
+      the live site, and checks it draws at least 30 frames a second with `?fps` while
+      both mortars fire. Write the numbers in `docs/PLAYTEST.md`. If it is below 30,
+      stop and ask Dad.
+- [ ] Make `tests/unit/offline.test.ts` ("uses the saved copy when the network is too
+      slow") use a fake clock, so it does not fail when the computer is busy.
 - [ ] The roles in 18.14: riflemen and sub-machine gunners in place of soldiers, and
       the mortar soldier as its own role. Jobs and guns as in the table.
 - [ ] The starting numbers and the limits in `src/settings.ts`. Teams of 2 to 10.
@@ -491,3 +497,9 @@ checks there is no "Watch replay" after a loss. All earlier tests still pass.
 - [ ] All checks pass.
 - [ ] Reuse and duplication review done.
 - [ ] Pull request opened.
+
+## Phase 21 - The mounted machine gun
+
+Not written yet. The orchestrator writes this phase after phase 20 merges, from James's
+mounted machine gun rules (`docs/GAME-RULES.md`, section 13). Do not start it until its
+tasks are here.
