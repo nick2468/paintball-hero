@@ -2,7 +2,7 @@
 // docs/mockups/characters.svg as the guide. Every character wears goggles, a padded vest
 // with pockets, knee pads and boots, in their team colour. Each role adds its own look:
 // - squad leader: cap and a radio on the vest
-// - soldier: helmet
+// - soldiers (riflemen, sub-machine gunners, the mortar soldier): helmet
 // - medic: white helmet with a red cross, and a white medic bag
 // - support gunner: wide hat, a belt of paintballs, and a wider build
 //
@@ -31,9 +31,11 @@ const parts = {
 /** How wide each role's body is, in steps. The support gunner is wider (SPEC 13.1). */
 const torsoWidth: Readonly<Record<Role, number>> = {
   squadLeader: 0.42,
-  soldier: 0.42,
+  rifleman: 0.42,
+  subMachineGunner: 0.42,
   medic: 0.42,
   supportGunner: 0.52,
+  mortarSoldier: 0.42,
 };
 
 const headRadius = 0.13;
@@ -182,7 +184,9 @@ function buildRoleLook(group: THREE.Group, team: string, role: Role): void {
       ]);
       break;
     }
-    case 'soldier':
+    case 'rifleman':
+    case 'subMachineGunner':
+    case 'mortarSoldier':
       headCover(group, shade(team, 0.7), headRadius + 0.03);
       solid(
         group,

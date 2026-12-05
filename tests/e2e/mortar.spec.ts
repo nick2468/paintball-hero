@@ -49,7 +49,7 @@ test('a click on the mortar map fires a shot that lands there 3 seconds later', 
   const errors = watchErrors(page);
   await openGame(page);
   await place(page, playerId, redMortar.x + 1.5, redMortar.z);
-  await place(page, 'blue-soldier-1', target.x, target.z);
+  await place(page, 'blue-rifleman-1', target.x, target.z);
   await page.keyboard.press('KeyE');
   const canvas = page.locator('#mortar-canvas');
   await expect(canvas).toBeVisible();
@@ -66,7 +66,7 @@ test('a click on the mortar map fires a shot that lands there 3 seconds later', 
   await expect(canvas).toBeVisible();
   // The shot lands on the blue player, who loses 30%, 3 game seconds after it was fired.
   await expect
-    .poll(() => healthOf(page, 'blue-soldier-1'), { timeout: 60000 })
+    .poll(() => healthOf(page, 'blue-rifleman-1'), { timeout: 60000 })
     .toBe(health.full - mortar.nearLoss);
   expect((await gameTime(page)) - firedAt).toBeGreaterThanOrEqual(mortar.flightSeconds - 0.1);
   expect(errors).toEqual([]);

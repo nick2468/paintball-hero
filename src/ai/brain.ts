@@ -3,7 +3,6 @@
 // of input the player gives with the keys, so the AI plays by the same rules.
 // It holds no 3D drawing, so tests can check it.
 
-import { isMortarSoldier } from '../characters/roster';
 import type { Point3 } from '../combat/rays';
 import { eyes, type Fighter, firstTeammateAlong, type PlayerInput, runnerOf } from '../fighters';
 import { carriedFlag, type Flags } from '../flags';
@@ -14,7 +13,7 @@ import { keysFor, yawTowards } from '../movement';
 import { ai, givers, grenade, gravity, guns, paintball } from '../settings';
 import { goalFor, type Member, patientOf, type Reason } from './jobs';
 import { findPath } from './paths';
-import { mortarTarget } from './mortar-soldier';
+import { hasMortarJob, mortarTarget } from './mortar-soldier';
 import { enemyGroups, visibleEnemies } from './team-sight';
 import {
   lowCoverNear,
@@ -87,7 +86,7 @@ function member(f: Fighter, world: World): Member {
     ...runnerOf(f),
     place: { role: f.info.role, number: f.info.number },
     takingFlag: (world.pickUpSeconds[f.info.id] ?? 0) > 0,
-    sentToFight: isMortarSoldier(f.info) && world.mortars.soldiersAway[f.info.team],
+    mortarJob: hasMortarJob(f, world.fighters, world.mortars),
     upTower: upTower(f),
     paintballs: f.load.paintballs,
     grenades: f.load.grenades,

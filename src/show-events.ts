@@ -1,7 +1,7 @@
 // Plays sounds and shows pictures and messages for the things that happened in the game
 // (SPEC 10.3 and 13.2). The game rules make the events (src/game.ts); this file reacts.
 
-import type { Role } from './characters/roster';
+import { type Role, roleNames } from './characters/roster';
 import { burstSizes, type Splashes } from './combat/paint-view';
 import { bases, type TeamName } from './field/layout';
 import type { Point3 } from './combat/rays';
@@ -20,19 +20,11 @@ import {
 } from './sound';
 import { mortar } from './settings';
 
-/** Each giver's name, for messages. */
-const giverName: Readonly<Record<Role, string>> = {
-  squadLeader: 'Squad leader',
-  soldier: 'Soldier',
-  medic: 'Medic',
-  supportGunner: 'Support gunner',
-};
-
 /** The message for asking a giver (SPEC 10.3). Getting the item needs no message. */
 function askMessage(giver: Role, result: AskResult): string | null {
   switch (result.kind) {
     case 'frozen':
-      return `${giverName[giver]} is frozen`;
+      return `${roleNames[giver]} is frozen`;
     case 'wait':
       return `Wait ${result.seconds}s`;
     case 'full':

@@ -81,8 +81,6 @@ export const mortar = {
   nearLoss: 100, // lose 100%, so a close hit freezes (James, play test; it was 30).
   farSteps: 10, // James: over 6 to 10 steps,
   farLoss: 50, // lose 50% (James, play test; it was 15).
-  /** The fifth soldier on each team is the mortar soldier (James, question 24). */
-  aiSoldierNumber: 5,
   /** The AI fires at a group of this many enemies, this close together (question 24). */
   aiGroupSize: 3,
   aiGroupSteps: 6,
@@ -102,12 +100,43 @@ export const givers = {
   grenadeBoxReachSteps: 2, // Starting value (SPEC 15, question 9)
 } as const;
 
-/** How many of each role are on each team (SPEC 18.2). James chose 10, after trying 16. */
-export const teamSize = {
-  squadLeader: 1,
-  soldier: 5,
-  medic: 2,
-  supportGunner: 2,
+/**
+ * The game options (SPEC 18.14): how many of each role a team has. Both teams use the
+ * same numbers (James, question 27).
+ */
+export const teamMakeup = {
+  /** When the game first opens: 10 a side, as before (James, question 26). */
+  starting: {
+    squadLeader: 1,
+    rifleman: 4,
+    subMachineGunner: 0,
+    medic: 2,
+    supportGunner: 2,
+    mortarSoldier: 1,
+  },
+  fewest: {
+    squadLeader: 1,
+    rifleman: 1,
+    subMachineGunner: 0,
+    medic: 0,
+    supportGunner: 0,
+    mortarSoldier: 0,
+  },
+  most: {
+    squadLeader: 1,
+    rifleman: 9,
+    subMachineGunner: 9,
+    medic: 4,
+    supportGunner: 4,
+    mortarSoldier: 1,
+  },
+  /** A team has 2 to 10 characters, so the game stays fast on the iPad (Dad, 18.14). */
+  smallestTeam: 2,
+  biggestTeam: 10,
+  /** The player's role when the game first opens (James, question 28). */
+  playerRole: 'rifleman',
+  /** "Remember these options" starts ticked (James, question 29). */
+  remember: true,
 } as const;
 
 /** The start: a grid around the spawn point, rows going back from it (SPEC 18.2). */
@@ -191,7 +220,9 @@ export const obstacleSizes = {
 
 /** Movement speeds in steps per second (SPEC 3.2). The order was set by James. */
 export const speeds = {
-  soldier: 5.0,
+  rifleman: 5.0,
+  subMachineGunner: 5.0,
+  mortarSoldier: 5.0,
   medic: 4.5,
   squadLeader: 4.0,
   supportGunner: 3.5,

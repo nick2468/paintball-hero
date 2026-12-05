@@ -33,7 +33,7 @@ describe('givers (SPEC 7.2 and 18.2)', () => {
   });
   it('the squad leader and the soldiers give nothing', () => {
     expect(giftFrom('squadLeader', empty)).toBeNull();
-    expect(giftFrom('soldier', empty)).toBeNull();
+    expect(giftFrom('rifleman', empty)).toBeNull();
   });
   it('never goes over the most a character can carry', () => {
     const nearlyFull = load.mostPaintballs - 10;
@@ -66,7 +66,7 @@ describe('givers (SPEC 7.2 and 18.2)', () => {
     expect(askGiver(empty, giver('medic', true), undefined, 100)).toEqual({ kind: 'frozen' });
   });
   it('reports a soldier, who gives nothing', () => {
-    expect(askGiver(empty, giver('soldier'), undefined, 100)).toEqual({ kind: 'givesNothing' });
+    expect(askGiver(empty, giver('rifleman'), undefined, 100)).toEqual({ kind: 'givesNothing' });
   });
 });
 

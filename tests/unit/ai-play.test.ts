@@ -57,9 +57,9 @@ function worldOf(state: GameState): World {
 
 describe('AI players in the game (SPEC 11)', () => {
   it('a blue player who sees the player shoots at them', () => {
-    const g = place(newGame(), 'blue-soldier-1', 30, 35, west);
+    const g = place(newGame(), 'blue-rifleman-1', 30, 35, west);
     const r = play(g, 3);
-    expect(r.events.some((e) => e.kind === 'shot' && e.characterId === 'blue-soldier-1')).toBe(
+    expect(r.events.some((e) => e.kind === 'shot' && e.characterId === 'blue-rifleman-1')).toBe(
       true,
     );
   });
@@ -68,17 +68,17 @@ describe('AI players in the game (SPEC 11)', () => {
     // Blue soldier 1 looks west at the player. Blue soldier 2 stands in between.
     const player = fighter(newGame(), playerId).mover.position;
     const shooterAt = { x: player.x + 12, z: player.z };
-    let g = place(newGame(), 'blue-soldier-1', shooterAt.x, shooterAt.z, west);
+    let g = place(newGame(), 'blue-rifleman-1', shooterAt.x, shooterAt.z, west);
     // No grenades, so it does not throw one at the red team standing together.
-    g = change(g, 'blue-soldier-1', (f) => ({ ...f, load: { ...f.load, grenades: 0 } }));
-    g = place(g, 'blue-soldier-2', shooterAt.x - 6, shooterAt.z);
+    g = change(g, 'blue-rifleman-1', (f) => ({ ...f, load: { ...f.load, grenades: 0 } }));
+    g = place(g, 'blue-rifleman-2', shooterAt.x - 6, shooterAt.z);
     const shoots = (state: GameState) => {
       const world = worldOf(state);
-      return think(fighter(state, 'blue-soldier-1'), freshMind, world, frame).input.shoot;
+      return think(fighter(state, 'blue-rifleman-1'), freshMind, world, frame).input.shoot;
     };
     expect(shoots(g)).toBe(false);
     // The teammate steps 4 steps to the side: the way is clear.
-    g = place(g, 'blue-soldier-2', shooterAt.x - 6, shooterAt.z + 4);
+    g = place(g, 'blue-rifleman-2', shooterAt.x - 6, shooterAt.z + 4);
     expect(shoots(g)).toBe(true);
   });
 
@@ -99,14 +99,14 @@ describe('AI players in the game (SPEC 11)', () => {
   });
 
   it('attacking blue soldiers walk west, towards the red flag, and stay out of the river', () => {
-    const start = fighter(newGame(), 'blue-soldier-2').mover.position;
+    const start = fighter(newGame(), 'blue-rifleman-2').mover.position;
     let g = newGame();
     let wet = false;
     for (let i = 0; i < 10; i++) {
       g = play(g, 1).state;
-      wet ||= inRiver(fighter(g, 'blue-soldier-2').mover.position);
+      wet ||= inRiver(fighter(g, 'blue-rifleman-2').mover.position);
     }
-    expect(fighter(g, 'blue-soldier-2').mover.position.x).toBeLessThan(start.x - 20);
+    expect(fighter(g, 'blue-rifleman-2').mover.position.x).toBeLessThan(start.x - 20);
     expect(wet).toBe(false);
   });
 
@@ -140,9 +140,9 @@ describe('AI players in the game (SPEC 11)', () => {
 
   it('a medic walks to a frozen teammate and heals them', () => {
     let g = newGame();
-    for (let i = 0; i < hitsToFreeze(); i++) g = paintHit(g, 'blue-soldier-2', 'red').state;
+    for (let i = 0; i < hitsToFreeze(); i++) g = paintHit(g, 'blue-rifleman-2', 'red').state;
     const r = play(g, 12);
-    expect(r.events).toContainEqual({ kind: 'healed', characterId: 'blue-soldier-2' });
+    expect(r.events).toContainEqual({ kind: 'healed', characterId: 'blue-rifleman-2' });
   });
 
   it('the medic walks a long way to heal a frozen teammate, who waits for it', () => {
@@ -174,12 +174,12 @@ describe('AI players in the game (SPEC 11)', () => {
   });
 
   it('an AI player carrying the red flag takes it home and captures it', () => {
-    let g = place(newGame(), 'blue-soldier-2', 80, 35);
+    let g = place(newGame(), 'blue-rifleman-2', 80, 35);
     g = {
       ...g,
       flags: {
         ...g.flags,
-        red: { where: 'carried', carrierId: 'blue-soldier-2', pointsMoved: 15 },
+        red: { where: 'carried', carrierId: 'blue-rifleman-2', pointsMoved: 15 },
       },
     };
     const r = play(g, 15);

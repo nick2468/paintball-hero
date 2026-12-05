@@ -4,15 +4,17 @@
 // | Role            | Attack                              | Defend                  |
 // | Squad leader    | Go for the enemy flag               | Guard own flag circle   |
 // | Soldiers (AI)   | Go for the enemy flag               | Guard own flag area     |
+// | Mortar soldier  | Stay at the mortar                  | Stay at the mortar      |
 // | Medics          | 1 follows the attackers, 1 stays    | Stay in own flag area   |
 // | Support gunners | Go for the enemy flag               | Guard own flag area     |
-// (SPEC 11.2, with James's changes for 16 players in 18.2.)
+// (SPEC 11.2, with James's changes in 18.2, 18.13 and 18.14.) Soldiers are riflemen and
+// sub-machine gunners. A mortar soldier the player sent into the fight is a soldier.
 //
 // Before the job come: carrying a flag home, healing (medics), a dropped flag close by,
 // and looking after themselves (brushes from a medic, paintballs from the ammo box,
 // grenades from the grenade box).
 
-import { isMortarSoldier, type Place, teamPlaces } from '../characters/roster';
+import { isMortarSoldier, type Place, roles } from '../characters/roster';
 import { bases, flagCircleRadius, type TeamName, teams, towardsNoMansLand } from '../field/layout';
 import { carriedFlag, type Flags } from '../flags';
 import { distance, type Point } from '../geometry';
@@ -35,8 +37,12 @@ export interface Member {
   readonly brushes: number;
   /** True while standing in the enemy flag circle, counting up to take the flag. */
   readonly takingFlag: boolean;
-  /** True for a mortar soldier the player sent into the fight (James, play test). */
-  readonly sentToFight: boolean;
+  /**
+   * True while this character's job is the team's mortar (SPEC 18.13 and 18.14): the AI
+   * mortar soldier, unless the player sent him into the fight, or the rifleman who fires
+   * it while a player mortar soldier is away. src/ai/mortar-soldier.ts decides.
+   */
+  readonly mortarJob: boolean;
 }
 
 /** Why an AI player is going somewhere. Handy for tests and for watching the AI. */
@@ -62,28 +68,30 @@ export interface Goal {
   readonly askId?: string;
 }
 
+/** How many different guard spots the spread gives, in a row from north to south. */
+const spreadSpots = 11;
+
 /**
  * Spreads teammates out, so they do not all stand on one spot: each place in the team
- * gets its own distance north (-) or south (+), in steps.
+ * gets its own distance north (-) or south (+), in steps. It works for any team makeup
+ * (SPEC 18.14), so two places can now and then share a spot. They bump apart.
  */
 function spread(place: Place): number {
-  const i = teamPlaces.findIndex((p) => p.role === place.role && p.number === place.number);
-  return (i - (teamPlaces.length - 1) / 2) * ai.spreadSteps;
+  const i = (roles.indexOf(place.role) * 3 + place.number) % spreadSpots;
+  return (i - (spreadSpots - 1) / 2) * ai.spreadSteps;
 }
 
 /**
- * True if the mortar soldier stays at its mortar (James, SPEC 18.13). The player can send
- * him into the fight; then he does a soldier's job until he is frozen (James, play test).
+ * True if this character goes for the enemy flag under the order (SPEC 11.2, 18.2 and
+ * 18.14). Whoever has the mortar job stays at the mortar under both orders (18.13). With
+ * no mortar job given, the mortar soldier has it.
  */
-function staysAtMortar(place: Place, sentToFight: boolean): boolean {
-  return isMortarSoldier(place) && !sentToFight;
-}
-
-/** True if this character goes for the enemy flag under the order (SPEC 11.2 and 18.2). */
-export function attacks(place: Place, order: Order, sentToFight = false): boolean {
+export function attacks(place: Place, order: Order, mortarJob = isMortarSoldier(place)): boolean {
+  if (mortarJob) return false;
   switch (place.role) {
-    case 'soldier':
-      if (staysAtMortar(place, sentToFight)) return false;
+    case 'rifleman':
+    case 'subMachineGunner':
+    case 'mortarSoldier':
       return order === 'attack' || place.number <= ai.soldiersAttackingOnDefend;
     case 'squadLeader':
     case 'supportGunner':
@@ -203,11 +211,9 @@ export function goalFor(
   if (me.grenades === 0) return { to: bases[me.team].grenadeBox, reason: 'getGrenades' };
 
   // The job (SPEC 11.2).
-  if (attacks(me.place, order, me.sentToFight)) return attackGoal(me, flags, everyone, gathering);
+  if (attacks(me.place, order, me.mortarJob)) return attackGoal(me, flags, everyone, gathering);
   const guardArea: Goal = { to: guardAreaSpot(me.team, me.place), reason: 'guardArea' };
-  if (staysAtMortar(me.place, me.sentToFight)) {
-    return { to: mortarGuardSpot(me.team), reason: 'mortar' };
-  }
+  if (me.mortarJob) return { to: mortarGuardSpot(me.team), reason: 'mortar' };
   switch (me.place.role) {
     case 'squadLeader':
       return { to: guardCircleSpot(me.team, me.place), reason: 'guardCircle' };
@@ -221,7 +227,7 @@ export function goalFor(
         me,
         everyone,
         Infinity,
-        (m) => !m.frozen && !m.upTower && attacks(m.place, order, m.sentToFight),
+        (m) => !m.frozen && !m.upTower && attacks(m.place, order, m.mortarJob),
       );
       const behind = {
         x: (attacker?.position.x ?? 0) - towardsNoMansLand(me.team) * 3,
