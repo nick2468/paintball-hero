@@ -519,6 +519,8 @@ Show a ring around the aiming dot that fills up while:
 | P | Pause |
 | M | Turn the sound on or off |
 | C | Crouch, or stand up (James, play test) |
+| E | Use the mortar (James, 18.13) |
+| O | Squad leader only: switch red's order between Attack and Defend (James, 18.14) |
 
 - The player moves with the keys only, not the mouse.
 - Click on the 3D view to lock the mouse to the game. Press Esc to unlock it. Esc also
@@ -786,19 +788,35 @@ answer. The builder asks James first and writes his answers here.
     the same as today, 10 a side: 1 squad leader, 4 riflemen, 0 sub-machine gunners,
     2 medics, 2 support gunners and 1 mortar soldier. (Dad's example was 1 squad
     leader, 3 riflemen, 1 sub-machine gunner and 1 medic.)
+    **James: the starting answer, 10 a side as today (5 December 2026).**
 27. Do both teams always have the same numbers, or can red and blue be set apart (for
     example, a smaller blue team to make it easier)? Starting answer: one set of
     numbers for both teams, so it stays fair.
+    **James: yes, the starting answer (5 December 2026).**
 28. Which role is the player? Starting answer: always a rifleman, as now. So red needs
     at least 1 rifleman. (The weapons box in phase 19 lets the player change guns.)
+    **James: no. He picks his role, in a "Your role" row in the Game options panel
+    (5 December 2026).** The role does what that role's AI player does, with these
+    answers:
+    - Squad leader: the O key switches red's order between Attack and Defend. On a
+      touch screen, an Order button does the same.
+    - Medic or support gunner: AI teammates come to the player for items and ask, the
+      same as with an AI medic or support gunner. A medic player heals frozen
+      teammates the same way as an AI medic.
+    - Mortar soldier: when the player is away from the red mortar, one red AI rifleman
+      goes to the mortar and fires it, the same as the AI mortar soldier. When the
+      player comes back in reach, the rifleman goes back to his own job.
+    - "Remember these options" saves the role too.
 29. When the game first opens, is "Remember these options" ticked? Starting answer:
     no. Then trying a different team does not stick, unless you tick it.
+    **James: ticked (5 December 2026).**
 33. The mortar is very strong after the phase 16 play test (a 3-second load, and 100%
     within 6 steps). In the phase 16 review, 2 minutes of AI play froze red characters
     about 68 times (about 22 before the mortar) and blue about 35 (about 21). Blue's
     mortar fired about twice as often as red's, and blue made 2 captures to red's 0 in
     all 3 runs. Do you want to soften it? Starting answer: keep it as it is. You can
     change the load time in the settings panel (18.15) after phase 18.
+    **James: keep it as it is (5 December 2026).**
 
 **For James, before phase 20 (see 18.16):** Dad asked for an action replay, seen from
 above. Each question has a starting answer. The builder asks James first and writes
@@ -829,6 +847,10 @@ his answers here.
 11. James's mounted machine gun (his rules, section 13) is phase 21, after the replay.
     Its spot needs a change when it is planned: 6 steps in front of the flag pole is 1
     step from the ammo box (5 December 2026).
+12. James asked for profiles (his rules, section 13, "Profiles"): a named favourite
+    setup that saves the game options (18.14) and the settings (18.15), to pick again
+    later. It needs the settings panel, so it cannot come before phase 18. Which phase
+    builds it? (Asked in phase 17, 5 December 2026.)
 
 **For Dad, before phase 14:**
 5. Where is the best score saved? Starting answer: in the browser's local storage, the
@@ -1252,8 +1274,17 @@ builder changes this section to match.
   is its own role, and a team with 0 mortar soldiers never fires its mortar.
 - A team has 2 to 10 characters. The most is 10, so the game stays fast enough on the
   iPad (18.1). The "Most" column is a starting value; the total limit wins.
-- The player is a rifleman on the red team (question 28), so red always has at least 1
-  rifleman.
+- The player picks their role on the red team (question 28, James). The starting role
+  is rifleman. The team always has at least 1 of the player's role: the number for
+  that role cannot go below 1, and a role that would make the team bigger than 10
+  cannot be picked. Red's first character of the player's role is the player, and
+  stands on the spawn point.
+- The player as squad leader gives red's orders with the O key (a new key in 12.1, and
+  it can be changed in 12.2), or an Order button on a touch screen. The game does not
+  change red's order by itself then. Blue's squad leader is always the AI.
+- The player as mortar soldier: when the player is out of reach of the red mortar,
+  red's first AI rifleman goes to the mortar and fires it as the mortar soldier does
+  (18.13). When the player is back in reach, the rifleman goes back to his job.
 - Both teams use the same numbers (question 27).
 - With 0 medics, nobody heals frozen characters, so they wait for the respawn rules
   (6). With 0 support gunners, the ammo box is the only place for paintballs.
@@ -1266,9 +1297,11 @@ builder changes this section to match.
   a limit.
 - The buttons are big enough to tap on the iPad (17.2), and the panel shows on touch
   screens too.
-- A "Remember these options" tick box (question 29). Ticked: the options are saved in
-  local storage and come back the next time the game opens. Not ticked: the next time
-  the game opens, the starting numbers come back. The tick box itself is saved.
+- A "Your role" row: the player's role, with buttons to pick the one before or after.
+- A "Remember these options" tick box (question 29). It starts ticked (James). Ticked:
+  the options, and the player's role, are saved in local storage and come back the next
+  time the game opens. Not ticked: the next time the game opens, the starting numbers
+  and the rifleman role come back. The tick box itself is saved.
 - A "Back" button closes the panel. The options apply when Play is pressed. "Play
   again" on the end screen uses the same options.
 - The start group (18.2) and the victory dance ring (18.2) work for any team size from
