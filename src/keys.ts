@@ -94,5 +94,6 @@ export function hintLines(keys: KeyTable): string[] {
       `${k('askGiver')} twice asks a teammate for items.`,
     `${k('crouch')} crouches. ${k('useMortar')} uses the mortar, standing beside it. ` +
       `${k('pause')} or Esc pauses. ${k('toggleSound')} turns the sound on or off.`,
+    `As the squad leader, ${k('switchOrder')} switches between Attack and Defend.`,
   ];
 }
