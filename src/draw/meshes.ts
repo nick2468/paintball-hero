@@ -104,11 +104,39 @@ export function limb(
   colour: string,
   hand: { readonly radius: number; readonly colour: string },
 ): void {
-  const direction = to.clone().sub(from);
-  const middle = from.clone().add(to).multiplyScalar(0.5);
-  const box = new THREE.BoxGeometry(thickness, thickness, direction.length());
-  const arm = solid(parent, box, colour, middle.toArray());
-  // The box is long along z. Turn z to point from "from" to "to".
-  arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), direction.normalize());
+  const box = new THREE.BoxGeometry(thickness, thickness, from.distanceTo(to));
+  stretched(parent, box, colour, from, to);
   solid(parent, new THREE.SphereGeometry(hand.radius, 12, 10), hand.colour, to.toArray());
+}
+
+/** Makes a round rod, like a pipe or a leg, from one point to another. */
+export function rod(
+  parent: THREE.Object3D,
+  from: THREE.Vector3,
+  to: THREE.Vector3,
+  radius: number,
+  colour: string,
+): THREE.Mesh {
+  // A cylinder stands along y. Lay it along z, the way stretched() wants it.
+  const shape = new THREE.CylinderGeometry(radius, radius, from.distanceTo(to), 12);
+  return stretched(parent, shape.rotateX(Math.PI / 2), colour, from, to);
+}
+
+/**
+ * Places a solid shape that is long along z so that it reaches from one point to
+ * another. Both points are in the parent's own space. Arms and rods both use it.
+ */
+function stretched(
+  parent: THREE.Object3D,
+  geometry: THREE.BufferGeometry,
+  colour: string,
+  from: THREE.Vector3,
+  to: THREE.Vector3,
+): THREE.Mesh {
+  const middle = from.clone().add(to).multiplyScalar(0.5);
+  const mesh = solid(parent, geometry, colour, middle.toArray());
+  // Turn z to point from "from" to "to".
+  const direction = to.clone().sub(from).normalize();
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), direction);
+  return mesh;
 }

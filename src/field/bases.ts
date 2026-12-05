@@ -3,8 +3,9 @@
 
 import * as THREE from 'three';
 import type { Point } from '../geometry';
-import { base, mortar } from '../settings';
-import { type Base, bases, flagCircleRadius, towardsNoMansLand } from './layout';
+import { base } from '../settings';
+import { type Base, bases, flagCircleRadius } from './layout';
+import { buildMortar } from './mortar-model';
 import { groundMark, markHeight, solid } from '../draw/meshes';
 import { palette } from '../draw/palette';
 
@@ -15,9 +16,6 @@ const boxSize = { x: 1, y: 0.6, z: 0.7 };
 const lidHeight = 0.12;
 const grenadeMarkRadius = 0.16;
 const spawnLineWidth = 0.2;
-const plateHeight = 0.15;
-const tubeRadius = 0.28;
-const tubeTiltDegrees = 35;
 
 /** The flag pole. The flag itself moves, so src/field/flag-view.ts draws it. */
 function buildFlagPole(parent: THREE.Object3D, b: Base): void {
@@ -62,24 +60,6 @@ function buildGrenadeBox(parent: THREE.Object3D, at: Point, colour: string): voi
   solid(parent, pin, palette.grenadeMark, [at.x, top + grenadeMarkRadius * 1.6, at.z]);
 }
 
-/**
- * The paint mortar (SPEC 18.13): a short, wide tube in the team colour, tilted up towards
- * No Man's Land, on a dark base plate. Its mouth is at the mortar's height.
- */
-function buildMortar(parent: THREE.Object3D, b: Base, colour: string): void {
-  const { x, z } = b.mortar;
-  const size = mortar.sizeSteps;
-  const plate = new THREE.BoxGeometry(size, plateHeight, size);
-  solid(parent, plate, palette.gunMetalDark, [x, plateHeight / 2, z]);
-  const tilt = (tubeTiltDegrees * Math.PI) / 180;
-  const length = (mortar.heightSteps - plateHeight) / Math.cos(tilt);
-  const tube = new THREE.CylinderGeometry(tubeRadius, tubeRadius * 1.15, length, 16);
-  const lean = towardsNoMansLand(b.team) * (length / 2) * Math.sin(tilt);
-  const middle = plateHeight + (mortar.heightSteps - plateHeight) / 2;
-  const mesh = solid(parent, tube, colour, [x + lean, middle, z]);
-  mesh.rotation.z = -towardsNoMansLand(b.team) * tilt;
-}
-
 /** A white circle with a cross, painted on the grass (SPEC 4.4). */
 function buildSpawnMark(parent: THREE.Object3D, at: Point): void {
   const r = base.spawnMarkRadiusSteps;
@@ -101,7 +81,7 @@ export function buildBases(): THREE.Group {
     buildFlagPole(group, b);
     buildBox(group, b.ammoBox, palette.ammoBox, palette.ammoBoxLid);
     buildGrenadeBox(group, b.grenadeBox, colour);
-    buildMortar(group, b, colour);
+    buildMortar(group, b.team);
     buildSpawnMark(group, b.farSpawn);
   }
   return group;
