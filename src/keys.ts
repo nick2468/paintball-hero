@@ -25,6 +25,7 @@ export const actionNames: Readonly<Record<Action, string>> = {
   pause: 'Pause (Esc pauses too)',
   toggleSound: 'Turn the sound on or off',
   crouch: 'Crouch (tap again to stand up)',
+  switchOrder: 'Switch Attack and Defend (as the squad leader)',
 };
 
 /** Every action, in the order of the key table. */

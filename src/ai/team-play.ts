@@ -7,7 +7,7 @@ import type { TeamName } from '../field/layout';
 import type { Flags } from '../flags';
 import type { Score } from '../points';
 import { type Decision, freshMind, type Mind, think } from './brain';
-import { firstOrders, type Orders, updateOrders } from './orders';
+import { firstOrders, type Orders, teamLedByPlayer, updateOrders } from './orders';
 import { gathering, updateWave, type Wave } from './waves';
 
 export interface AiState {
@@ -51,7 +51,7 @@ export function aiTurn(
   state: AiState,
   seconds: number,
 ): { ai: AiState; decisions: ReadonlyMap<string, Decision> } {
-  const orders = updateOrders(state.orders, view.score, seconds);
+  const orders = updateOrders(state.orders, view.score, seconds, teamLedByPlayer(view.fighters));
   const waves = {
     red: updateWave(state.waves.red, 'red', attackersOf('red', view, state), seconds),
     blue: updateWave(state.waves.blue, 'blue', attackersOf('blue', view, state), seconds),

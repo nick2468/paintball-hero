@@ -27,6 +27,7 @@ export function readPlayerInput(
     ask: controls.takeDoublePress('askGiver'),
     crouch: controls.takePress('crouch'),
     fireMortarAt: null,
+    switchOrder: controls.takePress('switchOrder'),
     yaw,
     pitch,
   };

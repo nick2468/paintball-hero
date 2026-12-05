@@ -2,7 +2,7 @@
 // Each frame it moves everything on and reports what happened. It holds no 3D drawing,
 // so tests can check it.
 
-import { makeTeams } from './characters/roster';
+import { type GameOptions, makeTeams, startingOptions } from './characters/roster';
 import type { Grenade } from './combat/grenades';
 import { mortarSoldiersHome, mortarsLoaded } from './combat/mortar';
 import { fly, type Paintball } from './combat/paintballs';
@@ -32,7 +32,7 @@ import {
 } from './game-steps';
 import type { TeamName } from './field/layout';
 import { carriedFlag, type Flags, flagsAtHome, spawnPointFor, updateFlags } from './flags';
-import { updateOrders } from './ai/orders';
+import { switchOrder, teamLedByPlayer, updateOrders } from './ai/orders';
 import { aiTurn, type AiState, firstAi } from './ai/team-play';
 import { facing } from './movement';
 import {
@@ -76,10 +76,11 @@ export interface GameState {
   readonly ai: AiState;
 }
 
-export function newGame(): GameState {
+/** A new game, with the teams made from the game options (SPEC 18.14). */
+export function newGame(options: GameOptions = startingOptions): GameState {
   return {
     time: 0,
-    fighters: makeTeams().map(newFighter),
+    fighters: makeTeams(options).map(newFighter),
     paintballs: [],
     score: startingScore,
     won: noPointsWon,
@@ -117,12 +118,24 @@ export function update(
   };
   // Tests of the player's own actions can switch the AI players off, so they stand still.
   // The squad leaders still check the score, so the order on the HUD stays right.
-  const brains = options.aiPlayers
+  const ledByPlayer = teamLedByPlayer(state.fighters);
+  const thought = options.aiPlayers
     ? aiTurn(view, state.ai, seconds)
     : {
-        ai: { ...state.ai, orders: updateOrders(state.ai.orders, state.score, seconds) },
+        ai: {
+          ...state.ai,
+          orders: updateOrders(state.ai.orders, state.score, seconds, ledByPlayer),
+        },
         decisions: new Map(),
       };
+  // The player as squad leader switches the order with O (James, SPEC 18.14).
+  const brains =
+    input.switchOrder && ledByPlayer
+      ? {
+          ...thought,
+          ai: { ...thought.ai, orders: switchOrder(thought.ai.orders, ledByPlayer) },
+        }
+      : thought;
   const inputs = new Map<string, PlayerInput>();
   let fighters: readonly Fighter[] = state.fighters.map((f) => {
     const own = f.info.isPlayer ? input : brains.decisions.get(f.info.id)?.input;

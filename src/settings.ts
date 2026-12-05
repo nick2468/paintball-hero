@@ -425,7 +425,8 @@ export type Action =
   | 'askGiver'
   | 'pause'
   | 'toggleSound'
-  | 'crouch';
+  | 'crouch'
+  | 'switchOrder';
 
 /**
  * The starting keys (SPEC 12.1). Values are KeyboardEvent.code names.
@@ -446,4 +447,5 @@ export const defaultKeys: Readonly<Record<Action, string>> = {
   pause: 'KeyP',
   toggleSound: 'KeyM',
   crouch: 'KeyC', // James, play test
+  switchOrder: 'KeyO', // James (question 28): only when the player is the squad leader
 };
