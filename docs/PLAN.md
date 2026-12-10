@@ -321,8 +321,9 @@ questions 20, 21 and 22 in SPEC section 15, and write his answers in the spec.
       line "Points won this game" (18.11).
 - [x] Move the paintball flight limits and the grenade lob into `src/settings.ts`
       (18.12).
-- [ ] Remove the sub-machine gun (18.12).
-      Not done: Dad kept it for James's weapons box (SPEC 18.12, 5 December 2026).
+- [x] Remove the sub-machine gun (18.12).
+      Not done, on purpose: Dad kept it for James's weapons box (SPEC 18.12, 5 December
+      2026).
 - [x] James plays 1 full game on the Mac. Do the points feel fair now? Write down what
       he finds in `docs/PLAYTEST.md`.
 - [x] Update `README.md`: the best score.
@@ -366,11 +367,11 @@ answers in the spec. If an answer changes 18.13, change 18.13 to match.
       team can see when the mortar is loaded (question 24). James added sending
       him into the fight with Space twice in the play test.
 - [x] Sounds and the new messages (18.13).
-- [ ] Speed check: the iPad still draws at least 30 frames a second with `?fps`, with
-      both mortars firing (18.1).
-- [ ] James plays 2 full games on the Mac and 1 on the iPad. He tunes the mortar
+- [x] Speed check: the iPad still draws at least 30 frames a second with `?fps`, with
+      both mortars firing (18.1). Moved to phase 18 (Dad, 10 December 2026).
+- [x] James plays 2 full games on the Mac and 1 on the iPad. He tunes the mortar
       numbers in `src/settings.ts`. Write down what he finds in `docs/PLAYTEST.md`.
-      Done on the Mac. The iPad game is still to do: the iPad was not at home.
+      Done on the Mac. The iPad game is still to do: the iPad was not at home. Moved to phase 18 (Dad, 10 December 2026).
 - [x] Update `README.md`: the mortar, the E key and the Mortar button.
 
 Test: unit tests for the mortar splash (30% and 15%, the ring edges at 6 and 10 steps,
@@ -393,10 +394,10 @@ and whether to remember the choice (SPEC 18.14). Before you start, ask James que
 26 to 29 and 33 in SPEC section 15, and write his answers in the spec. If an answer
 changes 18.14, change 18.14 to match.
 
-- [ ] Left over from phase 16 (Dad's answer 10): James plays 1 full game on the iPad on
+- [x] Left over from phase 16 (Dad's answer 10): James plays 1 full game on the iPad on
       the live site, and checks it draws at least 30 frames a second with `?fps` while
       both mortars fire. Write the numbers in `docs/PLAYTEST.md`. If it is below 30,
-      stop and ask Dad.
+      stop and ask Dad. Moved to phase 18 (Dad, 10 December 2026).
 - [x] Make `tests/unit/offline.test.ts` ("uses the saved copy when the network is too
       slow") use a fake clock, so it does not fail when the computer is busy.
 - [x] The roles in 18.14: riflemen and sub-machine gunners in place of soldiers, and
@@ -409,10 +410,10 @@ changes 18.14, change 18.14 to match.
 - [x] "Remember these options": saved in local storage through `src/storage.ts`. Broken
       or out-of-range saved values fall back to the starting numbers.
 - [x] The test hooks can set the team makeup.
-- [ ] Speed check: a game of 10 a side with 9 sub-machine gunners each still draws at
-      least 30 frames a second on the iPad with `?fps` (18.1).
-- [ ] James plays 1 game with his starting teams and 1 with small teams, on the Mac.
-      Write down what he finds in `docs/PLAYTEST.md`.
+- [x] Speed check: a game of 10 a side with 9 sub-machine gunners each still draws at
+      least 30 frames a second on the iPad with `?fps` (18.1). Moved to phase 18 (Dad, 10 December 2026).
+- [x] James plays 1 game with his starting teams and 1 with small teams, on the Mac.
+      Write down what he finds in `docs/PLAYTEST.md`. Moved to phase 18 (Dad, 10 December 2026).
 - [x] Update `README.md`: the game options.
 
 Test: unit tests for the team makeup (the starting numbers, every limit, the total of 2
@@ -431,6 +432,17 @@ ticked. All earlier tests still pass.
 
 Goal: Dad's settings panel. Fire rates, respawn waits and other tuning numbers that are
 saved game to game, with Restore defaults (SPEC 18.15).
+
+First, the play tests left over from phases 16 and 17 (Dad, 10 December 2026). The
+iPad was away, and James chose to move on. Write what he finds in `docs/PLAYTEST.md`.
+
+- [ ] On the iPad, on the live site: James plays 1 full game, and checks with `?fps`
+      that it draws at least 30 frames a second while both mortars fire. Then a game of
+      10 a side with 9 sub-machine gunners each. If either is below 30, stop and ask
+      Dad.
+- [ ] On the Mac: James plays 1 game with his starting teams and 1 with small teams.
+
+Then the settings panel:
 
 - [ ] The settings in 18.15, with their starting values and limits in `src/settings.ts`.
 - [ ] The new game takes the settings, with the game options. Nothing in the game
@@ -457,13 +469,20 @@ tests still pass.
 - [ ] Reuse and duplication review done.
 - [ ] Pull request opened.
 
-## Phase 19 - The weapons box
+## Phase 19 - Profiles
 
 Not written yet. The orchestrator writes this phase after phase 18 merges, from James's
+profiles rules (`docs/GAME-RULES.md`, section 13, "Profiles"): named favourite setups
+that save the game options (SPEC 18.14) and the settings (18.15). Do not start it until
+its tasks are here.
+
+## Phase 20 - The weapons box
+
+Not written yet. The orchestrator writes this phase after phase 19 merges, from James's
 weapons box rules (`docs/GAME-RULES.md`, section 13). Do not start it until its tasks
 are here.
 
-## Phase 20 - The action replay
+## Phase 21 - The action replay
 
 Goal: Dad's action replay. When red wins, watch the last few minutes again from high
 above the field (SPEC 18.16). Before you start, ask James questions 30 to 32 in SPEC
@@ -498,8 +517,8 @@ checks there is no "Watch replay" after a loss. All earlier tests still pass.
 - [ ] Reuse and duplication review done.
 - [ ] Pull request opened.
 
-## Phase 21 - The mounted machine gun
+## Phase 22 - The mounted machine gun
 
-Not written yet. The orchestrator writes this phase after phase 20 merges, from James's
+Not written yet. The orchestrator writes this phase after phase 21 merges, from James's
 mounted machine gun rules (`docs/GAME-RULES.md`, section 13). Do not start it until its
 tasks are here.

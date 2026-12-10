@@ -794,7 +794,7 @@ answer. The builder asks James first and writes his answers here.
     numbers for both teams, so it stays fair.
     **James: yes, the starting answer (5 December 2026).**
 28. Which role is the player? Starting answer: always a rifleman, as now. So red needs
-    at least 1 rifleman. (The weapons box in phase 19 lets the player change guns.)
+    at least 1 rifleman. (The weapons box in phase 20 lets the player change guns.)
     **James: no. He picks his role, in a "Your role" row in the Game options panel
     (5 December 2026).** The role does what that role's AI player does, with these
     answers:
@@ -818,7 +818,7 @@ answer. The builder asks James first and writes his answers here.
     change the load time in the settings panel (18.15) after phase 18.
     **James: keep it as it is (5 December 2026).**
 
-**For James, before phase 20 (see 18.16):** Dad asked for an action replay, seen from
+**For James, before phase 21 (see 18.16):** Dad asked for an action replay, seen from
 above. Each question has a starting answer. The builder asks James first and writes
 his answers here.
 30. When is the replay offered? Starting answer: when red wins, as Dad asked. The end
@@ -839,18 +839,21 @@ his answers here.
    lost per hit, the mortar load time, the game length, the captures to win, and the AI
    sight distance.
 8. Game options come in phase 17 and the settings panel in phase 18. The weapons box
-   moves to phase 19, because it builds on the new roles.
-9. The action replay (18.16) is phase 20, after the weapons box. The replay length is a
+   moves to phase 20 (19 before answer 12), because it builds on the new roles.
+9. The action replay (18.16) is phase 21, after the weapons box. The replay length is a
    setting in the settings panel (18.15).
 10. Phase 16 merged before the iPad game and the iPad speed check, because the iPad was
     away. James does both at the start of phase 17, on the live site (5 December 2026).
-11. James's mounted machine gun (his rules, section 13) is phase 21, after the replay.
+11. James's mounted machine gun (his rules, section 13) is phase 22, after the replay.
     Its spot needs a change when it is planned: 6 steps in front of the flag pole is 1
     step from the ammo box (5 December 2026).
 12. James asked for profiles (his rules, section 13, "Profiles"): a named favourite
     setup that saves the game options (18.14) and the settings (18.15), to pick again
     later. It needs the settings panel, so it cannot come before phase 18. Which phase
     builds it? (Asked in phase 17, 5 December 2026.)
+    **Dad: phase 19, straight after the settings panel (10 December 2026).** The weapons
+    box moves to phase 20, the replay to 21 and the mounted machine gun to 22. Phase
+    numbers in answers 8, 9 and 11 above were updated to match.
 
 **For Dad, before phase 14:**
 5. Where is the best score saved? Starting answer: in the browser's local storage, the
@@ -957,7 +960,7 @@ is still the web game, in Safari. It is not the app version in section 16.
 - The home screen app and offline play need the real web address (`https`), so test
   them on GitHub Pages after the merge.
 
-## 18. Changes after version 1 (phases 13 to 20)
+## 18. Changes after version 1 (phases 13 to 21)
 
 James changed his rules after he played version 1. The changes are in
 `docs/GAME-RULES.md`: each old answer has a "Change after version 1" note under it, and
@@ -1369,7 +1372,7 @@ Dad asked for a settings panel for the numbers that tune every game (questions 6
 - Use one shared way to draw a row with minus and plus buttons, for both panels. Use
   one shared way to load, check and save a set of numbers, for both panels.
 
-### 18.16 The action replay (Dad, phase 20)
+### 18.16 The action replay (Dad, phase 21)
 
 Dad asked for an action replay: the last few minutes of the game, played again from
 above, offered at victory. James chooses the details (questions 30 to 32). If James

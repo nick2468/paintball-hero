@@ -1,12 +1,12 @@
 // The AI mortar soldier (James, SPEC 18.13, question 24). It stays beside its team's
 // mortar, unless the player sent it into the fight (James, play test). When the player is
-// the mortar soldier and is away from the mortar, a rifleman does the job (18.14). When the mortar has loaded, it fires at the middle of the biggest group of
-// enemies its team can see: 3 or more within 6 steps of one another. It holds no 3D
-// drawing, so tests can check it.
+// the mortar soldier and is away from the mortar, a rifleman does the job (18.14). When
+// the mortar has loaded, it fires at the middle of the biggest group of enemies its team
+// can see: 3 or more within 6 steps of one another. It holds no 3D drawing, so tests can
+// check it.
 
 import { isMortarSoldier } from '../characters/roster';
-import { inMortarReach } from '../combat/mortar';
-import { isLoaded } from '../combat/mortar';
+import { inMortarReach, isLoaded } from '../combat/mortar';
 import type { Fighter } from '../fighters';
 import type { Flags } from '../flags';
 import { canUseMortar, type Mortars } from '../game-steps';
