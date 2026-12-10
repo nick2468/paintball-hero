@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bases } from '../../src/field/layout';
 import { distance } from '../../src/geometry';
 import { facing } from '../../src/movement';
-import { teamPlaces } from '../../src/characters/roster';
-import { body, victory } from '../../src/settings';
+import { body, teamMakeup, victory } from '../../src/settings';
 import { between, danceCamera, danceSpots, flight } from '../../src/victory';
 
 describe('the victory dance (SPEC 10.5)', () => {
@@ -14,15 +13,17 @@ describe('the victory dance (SPEC 10.5)', () => {
       expect(distance(s.at, bases.red.flagPole)).toBeCloseTo(victory.danceCircleSteps);
     }
   });
-  it('fits the whole team of 10 without overlapping, and clear of the boxes (18.2)', () => {
-    const spots = danceSpots('red', teamPlaces.length);
-    expect(spots).toHaveLength(10);
-    for (const a of spots) {
-      for (const b of spots) {
-        if (a !== b) expect(distance(a.at, b.at)).toBeGreaterThan(body.radiusSteps * 4);
+  it('fits any team of 2 to 10 without overlapping, and clear of the boxes (18.2, 18.14)', () => {
+    for (let count = teamMakeup.smallestTeam; count <= teamMakeup.biggestTeam; count++) {
+      const spots = danceSpots('red', count);
+      expect(spots).toHaveLength(count);
+      for (const a of spots) {
+        for (const b of spots) {
+          if (a !== b) expect(distance(a.at, b.at)).toBeGreaterThan(body.radiusSteps * 4);
+        }
+        expect(distance(a.at, bases.red.grenadeBox)).toBeGreaterThan(body.radiusSteps + 0.5);
+        expect(distance(a.at, bases.red.ammoBox)).toBeGreaterThan(body.radiusSteps + 0.5);
       }
-      expect(distance(a.at, bases.red.grenadeBox)).toBeGreaterThan(body.radiusSteps + 0.5);
-      expect(distance(a.at, bases.red.ammoBox)).toBeGreaterThan(body.radiusSteps + 0.5);
     }
   });
   it('has every dancer face the camera', () => {

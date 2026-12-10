@@ -65,15 +65,15 @@ describe('AI players take cover', () => {
     g = {
       ...g,
       fighters: g.fighters.map((f) =>
-        f.info.id === 'blue-soldier-1'
+        f.info.id === 'blue-rifleman-1'
           ? { ...f, mover: { ...f.mover, position: { x: box.maxX + 0.5, z: crate.centre.z } } }
           : f,
       ),
     };
     g = update(g, idle, frame, noStray).state; // The AI player notes its health.
-    g = paintHit(g, 'blue-soldier-1', 'red').state;
+    g = paintHit(g, 'blue-rifleman-1', 'red').state;
     for (let i = 0; i < 3; i++) g = update(g, idle, frame, noStray).state;
-    expect(fighter(g, 'blue-soldier-1').crouching).toBe(true);
+    expect(fighter(g, 'blue-rifleman-1').crouching).toBe(true);
   });
 });
 

@@ -14,13 +14,14 @@ describe('teams', () => {
   });
 
   it.each(['red', 'blue'] as const)(
-    'gives the %s team 1 squad leader, 5 soldiers, 2 medics and 2 support gunners',
+    'gives the %s team 1 squad leader, 4 riflemen, 2 medics, 2 support gunners and 1 mortar soldier',
     (team) => {
       const roles = everyone.filter((c) => c.team === team).map((c) => c.role);
       const count = (role: string) => roles.filter((r) => r === role).length;
       expect(roles).toHaveLength(10);
       expect(count('squadLeader')).toBe(1);
-      expect(count('soldier')).toBe(5);
+      expect(count('rifleman')).toBe(4);
+      expect(count('mortarSoldier')).toBe(1);
       expect(count('medic')).toBe(2);
       expect(count('supportGunner')).toBe(2);
     },
@@ -32,11 +33,11 @@ describe('teams', () => {
     expect(medics.map((c) => c.id)).toEqual(['blue-medic-1', 'blue-medic-2']);
   });
 
-  it('makes the player red soldier 1, on the spawn point, and nobody else', () => {
+  it('makes the player red rifleman 1, on the spawn point, and nobody else', () => {
     const players = everyone.filter((c) => c.isPlayer);
     expect(players).toHaveLength(1);
     expect(players[0]?.id).toBe(playerId);
-    expect(playerId).toBe('red-soldier-1');
+    expect(playerId).toBe('red-rifleman-1');
     expect(players[0]?.start).toEqual(bases.red.normalSpawn);
   });
 
@@ -47,7 +48,9 @@ describe('teams', () => {
     expect(leader?.speed).toBe(speeds.squadLeader);
     expect(gunner?.gun).toBe('machineGun');
     expect(gunner?.speed).toBe(speeds.supportGunner);
-    expect(everyone.filter((c) => c.role === 'soldier').every((c) => c.gun === 'rifle')).toBe(true);
+    expect(everyone.filter((c) => c.role === 'rifleman').every((c) => c.gun === 'rifle')).toBe(
+      true,
+    );
     expect(everyone.find((c) => c.role === 'medic')?.gun).toBe('rifle');
   });
 

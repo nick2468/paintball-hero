@@ -2,6 +2,8 @@
 // the finished game (npm run build).
 
 import { clearBest } from './best-score';
+import type { Cast } from './cast';
+import type { GameOptions } from './characters/roster';
 import type { TeamName } from './field/layout';
 import type { Fighter, GameState } from './game';
 import { isHidden } from './hiding';
@@ -29,6 +31,8 @@ export interface TestHooks {
   message(text: string): void;
   /** Switches the AI players on or off. Off, they stand still. */
   setAiPlayers(on: boolean): void;
+  /** Sets the game options (SPEC 18.14), and starts a fresh game with them. */
+  setOptions(options: GameOptions): void;
   /** Game seconds since the start. */
   time(): number;
   /** Makes a character crouch, or stand up. */
@@ -57,13 +61,29 @@ export function showTestData(view: HTMLElement, mode: string, player: Fighter): 
   view.dataset.playerPaintballs = String(player.load.paintballs);
 }
 
-export function addTestHooks(
-  get: () => GameState,
-  set: (state: GameState) => void,
-  hit: (id: string, team: TeamName) => void,
-  message: (text: string) => void,
-  setAiPlayers: (on: boolean) => void,
-): void {
+/** How many characters there are, and how many models (not the player's own). */
+export function showCastData(view: HTMLElement, game: GameState, cast: Cast): void {
+  view.dataset.characters = String(game.fighters.length);
+  // Not counting the player's own model, which shows only in the victory dance.
+  view.dataset.characterModels = String(cast.models.size - 1);
+  view.dataset.playerId = cast.you.id;
+}
+
+export function addTestHooks({
+  get,
+  set,
+  hit,
+  message,
+  setAiPlayers,
+  setOptions,
+}: {
+  get: () => GameState;
+  set: (state: GameState) => void;
+  hit: (id: string, team: TeamName) => void;
+  message: (text: string) => void;
+  setAiPlayers: (on: boolean) => void;
+  setOptions: (options: GameOptions) => void;
+}): void {
   if (!import.meta.env.DEV) return;
   window.paintballHeroTest = {
     characters: () =>
@@ -89,6 +109,7 @@ export function addTestHooks(
     hit,
     message,
     setAiPlayers,
+    setOptions,
     time: () => get().time,
     setCrouching(id, on) {
       const state = get();

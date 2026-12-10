@@ -558,6 +558,14 @@ Add anything here that the questions did not ask about.
 > - It has no shield. You can be hit like normal while you use it.
 > - The AI players only use it when the order is Defend.
 
+**Profiles (James, 5 December 2026: to build in a later phase)**
+
+> - A profile is a favourite setup with a name, like "Big battle" or "Small fight".
+> - It remembers the game options (the team numbers and my role) and the settings.
+> - To make one, I type a name and press Save. To use one, I pick it from a list, and
+>   all its options and settings come back. A Delete button removes one.
+> - I can save as many as I like.
+
 **The look**
 
 > The game is 3D and cartoony.

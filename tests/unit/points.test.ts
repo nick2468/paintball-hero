@@ -106,18 +106,18 @@ describe('the points won in a game (SPEC 18.11)', () => {
   const start = { score: startingScore, won: noPointsWon };
   it('adds up freezes, enemy paint on their own teammates and enemy respawns', () => {
     const t = scored(start, [
-      { kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' },
+      { kind: 'froze', characterId: 'blue-rifleman-1', team: 'blue', byTeam: 'red' },
       { kind: 'friendlyPaint', shooterTeam: 'blue' },
-      { kind: 'respawned', characterId: 'blue-soldier-1', team: 'blue' },
+      { kind: 'respawned', characterId: 'blue-rifleman-1', team: 'blue' },
     ]);
     expect(t.won.red).toBe(points.freeze + points.friendlyPaint + points.respawn);
     expect(t.won.blue).toBe(0);
   });
   it('does not take away points the team loses', () => {
     const t = scored(start, [
-      { kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' },
-      { kind: 'froze', characterId: 'red-soldier-2', team: 'red', byTeam: 'blue' },
-      { kind: 'froze', characterId: 'red-soldier-3', team: 'red', byTeam: 'blue' },
+      { kind: 'froze', characterId: 'blue-rifleman-1', team: 'blue', byTeam: 'red' },
+      { kind: 'froze', characterId: 'red-rifleman-2', team: 'red', byTeam: 'blue' },
+      { kind: 'froze', characterId: 'red-rifleman-3', team: 'red', byTeam: 'blue' },
     ]);
     expect(t.score.red).toBe(game.startingPoints + points.freeze - 2 * points.freeze);
     expect(t.won.red).toBe(points.freeze);
@@ -125,7 +125,7 @@ describe('the points won in a game (SPEC 18.11)', () => {
   });
   it('counts the full points, even when the zero limit cut what moved (James, question 23)', () => {
     const t = scored({ score: { red: 20, blue: 3 }, won: noPointsWon }, [
-      { kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' },
+      { kind: 'froze', characterId: 'blue-rifleman-1', team: 'blue', byTeam: 'red' },
     ]);
     expect(t.score).toEqual({ red: 23, blue: 0 });
     expect(t.won.red).toBe(points.freeze);
@@ -134,14 +134,16 @@ describe('the points won in a game (SPEC 18.11)', () => {
     let t = start;
     for (let i = 0; i < 4; i++) {
       t = scored(t, [
-        { kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' },
+        { kind: 'froze', characterId: 'blue-rifleman-1', team: 'blue', byTeam: 'red' },
       ]);
-      t = scored(t, [{ kind: 'froze', characterId: 'red-soldier-2', team: 'red', byTeam: 'blue' }]);
+      t = scored(t, [
+        { kind: 'froze', characterId: 'red-rifleman-2', team: 'red', byTeam: 'blue' },
+      ]);
     }
     expect(t.won.red).toBe(4 * points.freeze);
-    t = scored(t, [{ kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' }]);
-    t = scored(t, [{ kind: 'froze', characterId: 'blue-soldier-2', team: 'blue', byTeam: 'red' }]);
-    t = scored(t, [{ kind: 'froze', characterId: 'blue-soldier-3', team: 'blue', byTeam: 'red' }]);
+    t = scored(t, [{ kind: 'froze', characterId: 'blue-rifleman-1', team: 'blue', byTeam: 'red' }]);
+    t = scored(t, [{ kind: 'froze', characterId: 'blue-rifleman-2', team: 'blue', byTeam: 'red' }]);
+    t = scored(t, [{ kind: 'froze', characterId: 'blue-rifleman-3', team: 'blue', byTeam: 'red' }]);
     // Red can never have more than 50 points, but it can win more than 50.
     expect(t.won.red).toBeGreaterThan(50);
   });

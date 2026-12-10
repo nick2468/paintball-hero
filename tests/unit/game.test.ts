@@ -50,12 +50,14 @@ describe('the game', () => {
   });
 
   it('uses 1 paintball for each shot, and the paintball hits an enemy in front', () => {
-    const g = place(newGame(), 'blue-soldier-1', 31, 35);
+    const g = place(newGame(), 'blue-rifleman-1', 31, 35);
     const { state, events } = shootOnce(g);
     expect(fighter(state, playerId).load.paintballs).toBe(load.mostPaintballs - 1);
     expect(events.filter((e) => e.kind === 'shot')).toHaveLength(1);
-    expect(events.some((e) => e.kind === 'splat' && e.characterId === 'blue-soldier-1')).toBe(true);
-    const enemy = fighter(state, 'blue-soldier-1');
+    expect(events.some((e) => e.kind === 'splat' && e.characterId === 'blue-rifleman-1')).toBe(
+      true,
+    );
+    const enemy = fighter(state, 'blue-rifleman-1');
     expect(enemy.status.health).toBe(health.full - health.lostPerPaintballHit);
     expect(enemy.status.paint).toHaveLength(1);
     expect(enemy.status.paint[0]?.team).toBe('red');
@@ -71,16 +73,16 @@ describe('the game', () => {
   });
 
   it('freezes an enemy after 50 hits, and reports who froze them', () => {
-    let g = place(newGame(), 'blue-soldier-1', 31, 35);
+    let g = place(newGame(), 'blue-rifleman-1', 31, 35);
     const events = [];
     for (let i = 0; i < hitsToFreeze(); i++) {
       const r = shootOnce(g);
       g = r.state;
       events.push(...r.events);
     }
-    expect(fighter(g, 'blue-soldier-1').status.frozen).toBe(true);
+    expect(fighter(g, 'blue-rifleman-1').status.frozen).toBe(true);
     expect(events.filter((e) => e.kind === 'froze')).toEqual([
-      { kind: 'froze', characterId: 'blue-soldier-1', team: 'blue', byTeam: 'red' },
+      { kind: 'froze', characterId: 'blue-rifleman-1', team: 'blue', byTeam: 'red' },
     ]);
     // Freezing an enemy moves 10 points to the red team.
     expect(g.score).toEqual({ red: 35, blue: 15 });

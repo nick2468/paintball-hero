@@ -25,6 +25,7 @@ export const actionNames: Readonly<Record<Action, string>> = {
   pause: 'Pause (Esc pauses too)',
   toggleSound: 'Turn the sound on or off',
   crouch: 'Crouch (tap again to stand up)',
+  switchOrder: 'Switch Attack and Defend (as the squad leader)',
 };
 
 /** Every action, in the order of the key table. */
@@ -93,5 +94,6 @@ export function hintLines(keys: KeyTable): string[] {
       `${k('askGiver')} twice asks a teammate for items.`,
     `${k('crouch')} crouches. ${k('useMortar')} uses the mortar, standing beside it. ` +
       `${k('pause')} or Esc pauses. ${k('toggleSound')} turns the sound on or off.`,
+    `As the squad leader, ${k('switchOrder')} switches between Attack and Defend.`,
   ];
 }

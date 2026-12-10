@@ -112,8 +112,8 @@ describe('the mortar itself (SPEC 18.13)', () => {
 describe('firing the mortar in the game (SPEC 18.13)', () => {
   it('fires at the spot picked, and the shot freezes or hurts enemies 3 seconds later', () => {
     let g = atMortar();
-    g = place(g, 'blue-soldier-1', 60, 30);
-    g = place(g, 'blue-soldier-2', 68, 30);
+    g = place(g, 'blue-rifleman-1', 60, 30);
+    g = place(g, 'blue-rifleman-2', 68, 30);
     const r = play(g, mortar.flightSeconds + 0.1, fireAt(60, 30));
     expect(r.events).toContainEqual({ kind: 'mortarFired', team: 'red' });
     expect(r.events).toContainEqual({
@@ -122,9 +122,9 @@ describe('firing the mortar in the game (SPEC 18.13)', () => {
       team: 'red',
       weapon: 'mortar',
     });
-    expect(fighter(r.state, 'blue-soldier-1').status.frozen).toBe(true);
-    expect(fighter(r.state, 'blue-soldier-2').status.health).toBe(health.full - 50);
-    expect(fighter(r.state, 'blue-soldier-2').status.frozen).toBe(false);
+    expect(fighter(r.state, 'blue-rifleman-1').status.frozen).toBe(true);
+    expect(fighter(r.state, 'blue-rifleman-2').status.health).toBe(health.full - 50);
+    expect(fighter(r.state, 'blue-rifleman-2').status.frozen).toBe(false);
   });
   it('does not fire again while it loads, and fires once it has loaded', () => {
     const first = play(atMortar(), 1, fireAt(60, 30));
@@ -169,28 +169,28 @@ describe('firing the mortar in the game (SPEC 18.13)', () => {
 describe('the enemies a team can see (SPEC 18.13, question 25)', () => {
   it('includes enemies that any teammate sees, and not enemies nobody sees', () => {
     // Red soldier 2 looks east and sees blue soldier 1 in front of it.
-    let g = place(newGame(), 'red-soldier-2', 40, 20, east);
-    g = place(g, 'blue-soldier-1', 50, 20);
+    let g = place(newGame(), 'red-rifleman-2', 40, 20, east);
+    g = place(g, 'blue-rifleman-1', 50, 20);
     const seen = seenByTeam('red', g.fighters).map((f) => f.info.id);
-    expect(seen).toContain('blue-soldier-1');
+    expect(seen).toContain('blue-rifleman-1');
     // Blue soldier 2 stays at the blue start, far from every red player.
-    expect(seen).not.toContain('blue-soldier-2');
+    expect(seen).not.toContain('blue-rifleman-2');
   });
   it('does not count what a frozen teammate sees', () => {
-    let g = place(newGame(), 'red-soldier-2', 40, 20, east);
-    g = place(g, 'blue-soldier-1', 50, 20);
-    g = change(g, 'red-soldier-2', (f) => ({ ...f, status: { ...f.status, frozen: true } }));
-    expect(seenByTeam('red', g.fighters).map((f) => f.info.id)).not.toContain('blue-soldier-1');
+    let g = place(newGame(), 'red-rifleman-2', 40, 20, east);
+    g = place(g, 'blue-rifleman-1', 50, 20);
+    g = change(g, 'red-rifleman-2', (f) => ({ ...f, status: { ...f.status, frozen: true } }));
+    expect(seenByTeam('red', g.fighters).map((f) => f.info.id)).not.toContain('blue-rifleman-1');
   });
 });
 
 describe('the AI mortar soldier (SPEC 18.13, question 24)', () => {
-  const soldier = 'red-soldier-5';
+  const soldier = 'red-mortarSoldier-1';
   /** The red mortar soldier at its mortar. A red spotter looks east at 2 or 3 blues. */
   function scene(blues: number): GameState {
     let g = place(newGame(), soldier, redMortar.x + 1.5, redMortar.z, east);
-    g = place(g, 'red-soldier-2', 40, 20, east);
-    const ids = ['blue-soldier-1', 'blue-soldier-2', 'blue-soldier-3'].slice(0, blues);
+    g = place(g, 'red-rifleman-2', 40, 20, east);
+    const ids = ['blue-rifleman-1', 'blue-rifleman-2', 'blue-rifleman-3'].slice(0, blues);
     ids.forEach((id, i) => (g = place(g, id, 50, 18 + i * 2)));
     return g;
   }
@@ -212,8 +212,8 @@ describe('the AI mortar soldier (SPEC 18.13, question 24)', () => {
   });
   it('only the mortar soldier fires it', () => {
     let g = scene(3);
-    g = place(g, 'red-soldier-4', redMortar.x - 1.5, redMortar.z, east);
-    expect(mortarTarget(fighter(g, 'red-soldier-4'), g.fighters, g.flags, g.mortars)).toBeNull();
+    g = place(g, 'red-rifleman-4', redMortar.x - 1.5, redMortar.z, east);
+    expect(mortarTarget(fighter(g, 'red-rifleman-4'), g.fighters, g.flags, g.mortars)).toBeNull();
   });
   it('fires in a real game, with the AI players on', () => {
     let g = scene(3);
@@ -233,7 +233,7 @@ describe('the AI mortar soldier (SPEC 18.13, question 24)', () => {
 });
 
 describe('sending the mortar soldier into the fight (James, play test)', () => {
-  const soldier = 'red-soldier-5';
+  const soldier = 'red-mortarSoldier-1';
   /** The player stands 2 steps west of the red mortar soldier and looks at him. */
   function facingSoldier(): GameState {
     let g = place(newGame(), soldier, 40, 30);
@@ -249,7 +249,7 @@ describe('sending the mortar soldier into the fight (James, play test)', () => {
     expect(r.events.some((e) => e.kind === 'asked')).toBe(false);
   });
   it('asking another soldier sends nobody', () => {
-    let g = place(newGame(), 'red-soldier-4', 40, 30);
+    let g = place(newGame(), 'red-rifleman-4', 40, 30);
     g = place(g, playerId, 38, 30, east);
     const r = play(g, frame, ask);
     expect(r.state.mortars.soldiersAway.red).toBe(false);
@@ -262,9 +262,10 @@ describe('sending the mortar soldier into the fight (James, play test)', () => {
     expect(play(g, frame, ask).state.mortars.soldiersAway.red).toBe(false);
   });
   it('once sent, he attacks under Attack and guards under Defend, like the other soldiers', () => {
-    const place5 = { role: 'soldier' as const, number: mortar.aiSoldierNumber };
-    expect(attacks(place5, 'attack', true)).toBe(true);
-    expect(attacks(place5, 'defend', true)).toBe(false);
+    // Sent away, he has no mortar job.
+    const mortarSoldier = { role: 'mortarSoldier' as const, number: 1 };
+    expect(attacks(mortarSoldier, 'attack', false)).toBe(true);
+    expect(attacks(mortarSoldier, 'defend', false)).toBe(false);
     const g = play(facingSoldier(), frame, ask).state;
     const r = update(g, idle, frame, () => 0);
     expect(r.state.ai.minds[soldier]?.reason).toBeDefined();
@@ -273,8 +274,8 @@ describe('sending the mortar soldier into the fight (James, play test)', () => {
   it('while he is away, the AI does not fire the mortar, but the player can', () => {
     let g = play(facingSoldier(), frame, ask).state;
     g = place(g, soldier, redMortar.x + 1.5, redMortar.z, east);
-    g = place(g, 'red-soldier-2', 40, 20, east);
-    ['blue-soldier-1', 'blue-soldier-2', 'blue-soldier-3'].forEach(
+    g = place(g, 'red-rifleman-2', 40, 20, east);
+    ['blue-rifleman-1', 'blue-rifleman-2', 'blue-rifleman-3'].forEach(
       (id, i) => (g = place(g, id, 50, 18 + i * 2)),
     );
     expect(mortarTarget(fighter(g, soldier), g.fighters, g.flags, g.mortars)).toBeNull();

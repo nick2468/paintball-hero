@@ -1,8 +1,8 @@
 # Paintball Hero
 
 Paintball Hero is a 3D, first-person capture-the-flag game that you play in a web
-browser. You are a soldier on the red team. Your team of 10 must capture the blue
-team's flag 3 times before they capture yours.
+browser. You play on the red team. Your team must capture the blue team's flag 3 times
+before they capture yours.
 
 Nobody gets hurt. When paint hits you, you lose health. At 0% you freeze, until a medic
 heals you or you respawn. Brushes clean the paint off.
@@ -27,6 +27,7 @@ with his dad and with Claude.
 | E | Use the mortar: open its map, or shut it (stand beside your mortar) |
 | B | Use a brush |
 | Space, twice | Ask a teammate for an item |
+| O | Switch between Attack and Defend (only as the squad leader) |
 | P | Pause |
 | M | Sound on or off |
 
@@ -34,8 +35,15 @@ You can change the keys on the controls screen.
 
 ### Your team
 
-Each team has 10 players: 1 squad leader, 5 soldiers, 2 medics and 2 support gunners.
-You are one of the red soldiers.
+At the start, each team has 10 players: 1 squad leader, 4 riflemen, 2 medics, 2 support
+gunners and 1 mortar soldier. You are a rifleman.
+
+- **Squad leader:** has a pistol and gives the orders: Attack or Defend.
+- **Rifleman:** has a rifle.
+- **Sub-machine gunner:** has a sub-machine gun.
+- **Medic:** has a rifle, gives brushes, and heals frozen teammates.
+- **Support gunner:** has a machine gun, and gives paintballs.
+- **Mortar soldier:** has a rifle, and fires the paint mortar.
 
 - **Paintballs:** walk to the ammo box at your flag, or ask a support gunner (90
   paintballs, once every 1.5 minutes from each one).
@@ -43,9 +51,25 @@ You are one of the red soldiers.
   to 3. Soldiers do not give items any more.
 - **Brushes:** ask a medic. Medics also heal you when you are frozen.
 
-The fifth soldier on each team is the mortar soldier. It stays beside its mortar. To
-send the red mortar soldier into the fight, aim at him and press Space twice. He goes
-back to the mortar after he is frozen.
+The mortar soldier stays beside its mortar. To send the red mortar soldier into the
+fight, aim at him and press Space twice. He goes back to the mortar after he is frozen.
+
+### Game options
+
+Press **Game options** on the start screen to choose the teams before you play:
+
+- Press **-** or **+** to change how many of each role a team has. Both teams always
+  have the same players. A team has 2 to 10 players. A grey button would break a limit.
+- **Your role:** press **<** or **>** to pick your own role. Your team always has at
+  least 1 of your role.
+  - As the **squad leader**, you give red's orders: press O (or tap Order on an iPad).
+  - As a **medic** or **support gunner**, your AI teammates come to you and ask for
+    items. A medic also heals frozen teammates.
+  - As the **mortar soldier**, when you walk away from the mortar, a red rifleman fires
+    it until you come back.
+- **Remember these options:** while it is ticked, the game keeps your options and your
+  role for next time. Untick it to start with the usual teams each time.
+- Press **Back**, then **Play**. "Play again" uses the same options.
 
 ### The paint mortar
 
@@ -93,6 +117,7 @@ On a touch screen the game has touch controls:
 - **Shoot:** hold the big Shoot button in the lower right.
 - **Grenade, Brush, Crouch, Jump:** the small buttons above Shoot.
 - **Mortar:** shows beside Grenade while you stand at your mortar.
+- **Order:** shows when you are the squad leader. Tap it to switch Attack and Defend.
 - **Ask:** tap twice to ask a teammate for items.
 - **Pause:** the II button at the top left.
 

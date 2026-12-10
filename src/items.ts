@@ -19,7 +19,9 @@ export function giftFrom(role: Role, receiver: Load): Load | null {
     case 'medic':
       return { ...receiver, brushes: load.mostBrushes };
     case 'squadLeader':
-    case 'soldier':
+    case 'rifleman':
+    case 'subMachineGunner':
+    case 'mortarSoldier':
       return null;
   }
 }

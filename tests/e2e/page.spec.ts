@@ -88,14 +88,14 @@ test('shooting an enemy takes their health, and uses paintballs', async ({ page 
   const view = await openGame(page);
   // Stand a blue soldier 8 steps in front of the player, who faces east. (Not much longer,
   // or he would take the red flag: he is in the red flag circle.)
-  await page.evaluate(() => window.paintballHeroTest?.place('blue-soldier-1', 26, 35));
+  await page.evaluate(() => window.paintballHeroTest?.place('blue-rifleman-1', 26, 35));
 
   // Tap F until a paintball hits. Each shot strays a little, so some may miss.
   await expect
     .poll(
       async () => {
         await page.keyboard.press('KeyF');
-        return healthOf(page, 'blue-soldier-1');
+        return healthOf(page, 'blue-rifleman-1');
       },
       { timeout: 20000, intervals: [400] },
     )

@@ -21,7 +21,7 @@ const frame = 1 / 60;
 function run(state: MoverState, input: Partial<MoveInput>, seconds: number): MoverState {
   let s = state;
   for (let t = 0; t < seconds; t += frame)
-    s = step(s, { ...still, ...input }, speeds.soldier, frame);
+    s = step(s, { ...still, ...input }, speeds.rifleman, frame);
   return s;
 }
 
@@ -42,7 +42,7 @@ describe('facing', () => {
 describe('walking', () => {
   it('walks forward at soldier speed', () => {
     const s = run(startState({ x: 20, z: 30 }), { forward: true }, 1);
-    expect(s.position.x).toBeCloseTo(20 + speeds.soldier, 0);
+    expect(s.position.x).toBeCloseTo(20 + speeds.rifleman, 0);
   });
 
   it('stands still with no keys pressed', () => {
@@ -100,7 +100,7 @@ describe('jumping', () => {
     let s = startState({ x: 20, z: 30 });
     let highest = 0;
     for (let t = 0; t < 2; t += frame) {
-      s = step(s, { ...still, jump: t === 0 }, speeds.soldier, frame);
+      s = step(s, { ...still, jump: t === 0 }, speeds.rifleman, frame);
       highest = Math.max(highest, s.feetY);
     }
     expect(highest).toBeCloseTo(movement.jumpHeightSteps, 1);
@@ -112,7 +112,7 @@ describe('jumping', () => {
     let s = startState({ x: 20, z: 30 });
     let airSeconds = 0;
     for (let t = 0; t < 2; t += frame) {
-      s = step(s, { ...still, jump: t === 0 }, speeds.soldier, frame);
+      s = step(s, { ...still, jump: t === 0 }, speeds.rifleman, frame);
       if (s.feetY > 0) airSeconds += frame;
     }
     // Up and down again: 2 x the square root of (2 x height / gravity).
