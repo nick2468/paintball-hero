@@ -425,7 +425,7 @@ ticked. All earlier tests still pass.
 
 - [x] All checks pass.
 - [x] Reuse and duplication review done.
-- [ ] Pull request opened.
+- [x] Pull request opened.
 
 ## Phase 18 - The settings panel
 
